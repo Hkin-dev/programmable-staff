@@ -1,0 +1,16 @@
+{
+  "type": "programmable_staff:staff_upgrade",
+  "addition": {
+    "item": "minecraft:gold_ingot"
+  },
+  "base": {
+    "item": "programmable_staff:apprentice_staff_v2"
+  },
+  "result": {
+    "count": 1,
+    "id": "programmable_staff:sorcerer_staff"
+  },
+  "template": {
+    "item": "programmable_staff:slot_upgrade_component"
+  }
+}

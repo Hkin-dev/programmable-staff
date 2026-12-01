@@ -1,0 +1,12 @@
+{
+  "type": "programmable_staff:staff_upgrade",
+  "addition": {
+    "item": "minecraft:amethyst_shard"
+  },
+  "base": {
+    "item": "programmable_staff:apprentice_staff_v2"
+  },
+  "template": {
+    "item": "programmable_staff:slot_upgrade_component"
+  }
+}

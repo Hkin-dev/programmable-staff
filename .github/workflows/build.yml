@@ -1,0 +1,28 @@
+name: Build and test
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build mod and run GameTests
+        run: sh ./gradlew build runGameTestServer --console=plain
+      - name: Verify release JAR
+        run: python3 tools/check_release.py
+      - name: Save verified player JAR
+        uses: actions/upload-artifact@v7
+        with:
+          name: programmable-staff
+          path: build/libs/programmable_staff-*.jar
+          if-no-files-found: error

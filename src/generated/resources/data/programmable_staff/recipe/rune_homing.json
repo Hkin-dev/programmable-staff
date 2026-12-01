@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": {
+      "item": "minecraft:ender_eye"
+    },
+    "R": {
+      "item": "programmable_staff:spell_rune_v2"
+    }
+  },
+  "pattern": [
+    " E ",
+    "ERE",
+    " E "
+  ],
+  "result": {
+    "count": 3,
+    "id": "programmable_staff:rune_homing"
+  }
+}

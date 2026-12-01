@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "L": {
+      "item": "minecraft:lapis_lazuli"
+    }
+  },
+  "pattern": [
+    "CAC",
+    "ALA",
+    "CAC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "programmable_staff:slot_upgrade_component"
+  }
+}

@@ -1,0 +1,58 @@
+### Gradle ###
+.gradle
+build/
+CODEX_AREA/tools/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/**/build/
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/**/out/
+
+.run/
+
+### Eclipse ###
+.apt_generated
+.classpath
+.eclipse/
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/**/bin/
+
+### VS Code ###
+.vscode/
+
+### Mac OS ###
+.DS_Store
+
+### Minecraft Modding ###
+run/
+!**/src/**/run/
+**/src/generated/**/.cache/
+repo/
+!**/src/**/repo/
+
+# Local project materials, QA worlds, release binaries and machine-specific tools
+/CODEX_AREA/
+/USER_AREA/
+/错误报告/
+/AGENTS.md
+/PROJECT_LAYOUT.md
+/run-data/
+/runs/
+/logs/
+/crash-reports/
+*.log
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+__pycache__/
+.env
+.env.*

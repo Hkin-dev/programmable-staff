@@ -1,0 +1,13 @@
+{
+  "type": "programmable_staff:staff_upgrade",
+  "addition": {
+    "item": "minecraft:diamond"
+  },
+  "base": {
+    "item": "programmable_staff:apprentice_staff_v2"
+  },
+  "required_upgrades": 1,
+  "template": {
+    "item": "programmable_staff:slot_upgrade_component"
+  }
+}

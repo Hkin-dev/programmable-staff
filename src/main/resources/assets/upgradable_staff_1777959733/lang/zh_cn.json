@@ -1,0 +1,25 @@
+{
+    "item.upgradable_staff_1777959733.apprentice_staff_v2": "基础法杖",
+    "item.upgradable_staff_1777959733.slot_upgrade_component": "符文槽位升级组件",
+    "item.upgradable_staff_1777959733.spell_rune_v2": "法术符文",
+    "item.upgradable_staff_1777959733.rune_damage_boost": "伤害增幅符文",
+    "item.upgradable_staff_1777959733.rune_effect_amp": "效果增幅符文（旧版）",
+    "item.upgradable_staff_1777959733.rune_homing": "追踪符文",
+    "item.upgradable_staff_1777959733.rune_speed_boost": "加速符文",
+    "item.upgradable_staff_1777959733.rune_speed_reduce": "减速符文",
+
+    "itemGroup.upgradable_staff_1777959733": "可升级法杖",
+
+    "tooltip.upgradable_staff_1777959733.slots": "符文槽位: %s/%s",
+    "tooltip.upgradable_staff_1777959733.rune_slot": "  - 槽位 %s: %s",
+    "tooltip.upgradable_staff_1777959733.upgrades": "已升级 %s 次",
+
+    "message.upgradable_staff_1777959733.slots_full": "所有符文槽位已满！升级法杖以增加更多槽位。",
+    "message.upgradable_staff_1777959733.rune_installed": "符文已安装！",
+    "message.upgradable_staff_1777959733.rune_removed": "符文已移除！",
+    "message.upgradable_staff_1777959733.cast_spell": "释放法术！激活 %s 个符文！",
+    "message.upgradable_staff_1777959733.no_runes": "法杖上没有安装符文！",
+    "message.upgradable_staff_1777959733.need_spell_rune": "需要至少一枚法术符文才能施法！",
+    "message.upgradable_staff_1777959733.rune_use_hint": "潜行+右键：用副手符文安装/卸下；主手右键：向准星方向施法（至少一枚法术符文）",
+    "message.upgradable_staff_1777959733.upgrade_done": "法杖已升级！新增一个符文槽位！"
+}

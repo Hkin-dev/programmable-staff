@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "programmable_staff:spell_rune_v2"
+    },
+    {
+      "item": "minecraft:wolf_armor"
+    }
+  ],
+  "result": {
+    "count": 2,
+    "id": "programmable_staff:rune_spawn_wolf"
+  }
+}

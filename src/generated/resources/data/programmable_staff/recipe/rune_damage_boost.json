@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": {
+      "item": "minecraft:netherite_scrap"
+    },
+    "R": {
+      "item": "programmable_staff:spell_rune_v2"
+    }
+  },
+  "pattern": [
+    " N ",
+    "NRN",
+    " N "
+  ],
+  "result": {
+    "count": 3,
+    "id": "programmable_staff:rune_damage_boost"
+  }
+}

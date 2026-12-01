@@ -1,0 +1,25 @@
+{
+    "item.upgradable_staff_1777959733.apprentice_staff_v2": "Apprentice Staff",
+    "item.upgradable_staff_1777959733.slot_upgrade_component": "Rune Slot Upgrade Component",
+    "item.upgradable_staff_1777959733.spell_rune_v2": "Spell Rune",
+    "item.upgradable_staff_1777959733.rune_damage_boost": "Damage Boost Rune",
+    "item.upgradable_staff_1777959733.rune_effect_amp": "Effect Amplification Rune (Legacy)",
+    "item.upgradable_staff_1777959733.rune_homing": "Homing Rune",
+    "item.upgradable_staff_1777959733.rune_speed_boost": "Speed Boost Rune",
+    "item.upgradable_staff_1777959733.rune_speed_reduce": "Slow Rune",
+
+    "itemGroup.upgradable_staff_1777959733": "Upgradable Staff",
+
+    "tooltip.upgradable_staff_1777959733.slots": "Rune Slots: %s/%s",
+    "tooltip.upgradable_staff_1777959733.rune_slot": "  - Slot %s: %s",
+    "tooltip.upgradable_staff_1777959733.upgrades": "Upgraded %s times",
+
+    "message.upgradable_staff_1777959733.slots_full": "All rune slots are full! Upgrade the staff to add more slots.",
+    "message.upgradable_staff_1777959733.rune_installed": "Rune installed!",
+    "message.upgradable_staff_1777959733.rune_removed": "Rune removed!",
+    "message.upgradable_staff_1777959733.cast_spell": "Cast spell! Activated %s runes!",
+    "message.upgradable_staff_1777959733.no_runes": "No runes installed on this staff!",
+    "message.upgradable_staff_1777959733.need_spell_rune": "You need at least one Spell Rune to cast!",
+    "message.upgradable_staff_1777959733.rune_use_hint": "Sneak+use: install/remove runes from offhand. Use: cast toward crosshair (needs a Spell Rune)",
+    "message.upgradable_staff_1777959733.upgrade_done": "Staff upgraded! New rune slot added!"
+}

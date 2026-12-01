@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.hkin.programmable_staff.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["StaffHumanoidPoseMixin", "StaffHeldLayerMixin", "StaffHeldItemMixin"],
+  "injectors": {"defaultRequire": 1}
+}

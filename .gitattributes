@@ -1,0 +1,15 @@
+# Disable autocrlf on generated files, they always generate with LF
+# Add any extra files or paths here to make git stop saying they
+# are changed when only line endings change.
+src/generated/**/.cache/* text eol=lf
+src/generated/**/*.json text eol=lf
+gradlew text eol=lf
+gradlew.bat text eol=crlf
+*.jar binary
+*.png binary
+*.nbt binary
+src/main/resources/** -text
+src/main/templates/** text eol=lf
+LICENSE text eol=lf
+THIRD_PARTY_NOTICES.md text eol=lf
+licenses/*.txt text eol=lf
