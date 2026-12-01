@@ -1,5 +1,11 @@
 # 版本记录 · Changelog
 
+## 0.19.4 Beta · Minecraft 1.21.1 / NeoForge
+
+新增俄语、乌克兰语、波兰语、土耳其语、意大利语、荷兰语和印度尼西亚语。17 个游戏语言地区随同一个 JAR 分发，均包含 721 个词条，涵盖法杖编辑器、符文名称、施法参数和召唤物。可在 Minecraft 的语言设置中切换。
+
+Added Russian, Ukrainian, Polish, Turkish, Italian, Dutch and Indonesian. All 17 locales ship in one JAR with 721 entries each, covering the staff editor, rune and summon names, and spell stats. Choose a locale in Minecraft’s language settings.
+
 ## 0.19.3 Beta · Minecraft 1.21.1 / NeoForge
 
 使用命令召唤魔法弹或锯片时，游戏会用当前语言显示实体名称。此版本包含 0.19.2 的全部符文与属性翻译。

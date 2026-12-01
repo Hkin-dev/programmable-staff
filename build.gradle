@@ -231,4 +231,5 @@ neoForge.runs.configureEach {
 neoForge.runs.named('gameTestServer') {
     loadedMods = [gameTestMod.get()]
     gameDirectory = layout.buildDirectory.dir('gameTestServer')
+    systemProperty 'programmable_staff.testLocales', project.release_locales
 }

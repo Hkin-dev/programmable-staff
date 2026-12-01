@@ -30,7 +30,9 @@ public class LocalizationGameTests {
     @GameTest(template = "survival_qa_room")
     public static void registeredNamesAndRuneTextUseClientTranslations(GameTestHelper helper) throws IOException {
         var dictionaries = new ArrayList<JsonObject>();
-        for (String locale : List.of("zh_cn", "zh_tw", "zh_hk", "en_us", "de_de", "es_es", "fr_fr", "ja_jp", "ko_kr", "pt_br")) {
+        String locales = Objects.requireNonNull(System.getProperty("programmable_staff.testLocales"),
+                "Missing release_locales in the GameTest launch configuration");
+        for (String locale : locales.split(",")) {
             dictionaries.add(readLanguage(locale));
         }
         for (var entry : ModEntities.ENTITY_TYPES.getEntries()) {
