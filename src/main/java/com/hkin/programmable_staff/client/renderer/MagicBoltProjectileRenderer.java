@@ -49,7 +49,7 @@ public final class MagicBoltProjectileRenderer extends EntityRenderer<MagicBoltP
         poseStack.pushPose();
         poseStack.mulPose(Axis.XP.rotationDegrees(67.5F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(-age * 12.0F));
-        renderCage(poseStack, energy, 0.225F, 0.27F, 0xA9B44DFF);
+        renderCage(poseStack, energy, 0.225F, 0.27F, 0x9A35D7BA);
         poseStack.popPose();
 
         poseStack.popPose();

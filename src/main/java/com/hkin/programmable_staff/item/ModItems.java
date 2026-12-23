@@ -143,6 +143,10 @@ public class ModItems {
     public static final DeferredItem<Item> RUNE_SAW_BLADE_TIMER = spell("rune_saw_blade_timer", "saw_blade_timer", Rarity.UNCOMMON);
     public static final DeferredItem<Item> RUNE_SAW_BLADE_EXPIRE = spell("rune_saw_blade_expire", "saw_blade_expire", Rarity.UNCOMMON);
 
+    public static final DeferredItem<Item> RUNE_TIME_STOP = spell("rune_time_stop", "time_stop", Rarity.EPIC);
+    public static final DeferredItem<Item> RUNE_SUPERNOVA = spell("rune_supernova", "supernova", Rarity.EPIC);
+    public static final DeferredItem<Item> RUNE_SCARLET_WASTES = spell("rune_scarlet_wastes", "scarlet_wastes", Rarity.EPIC);
+    public static final DeferredItem<Item> RUNE_HEAVEN_GATE = spell("rune_heaven_gate", "heaven_gate", Rarity.EPIC);
     public static final DeferredItem<Item> RUNE_LIGHTSABER = spell("rune_lightsaber", "lightsaber", Rarity.RARE);
     public static final DeferredItem<Item> RUNE_LIGHTSABER_COLLISION = spell("rune_lightsaber_collision", "lightsaber_collision", Rarity.RARE);
     public static final DeferredItem<Item> RUNE_LIGHTSABER_TIMER = spell("rune_lightsaber_timer", "lightsaber_timer", Rarity.RARE);
@@ -354,6 +358,7 @@ public class ModItems {
             RUNE_MAGIC_ARROW, RUNE_MAGIC_ARROW_COLLISION, RUNE_MAGIC_ARROW_TIMER, RUNE_MAGIC_ARROW_EXPIRE,
             RUNE_MAGIC_BOLT, RUNE_MAGIC_BOLT_COLLISION, RUNE_MAGIC_BOLT_TIMER, RUNE_MAGIC_BOLT_EXPIRE,
             RUNE_SAW_BLADE, RUNE_SAW_BLADE_COLLISION, RUNE_SAW_BLADE_TIMER, RUNE_SAW_BLADE_EXPIRE,
+            RUNE_HEAVEN_GATE, RUNE_SCARLET_WASTES, RUNE_SUPERNOVA, RUNE_TIME_STOP,
             RUNE_LIGHTSABER, RUNE_LIGHTSABER_COLLISION, RUNE_LIGHTSABER_TIMER, RUNE_LIGHTSABER_EXPIRE,
             RUNE_DAMAGE_BOOST, RUNE_HOMING, RUNE_SPEED_BOOST, RUNE_SPEED_REDUCE,
             RUNE_SPLIT_TWO, RUNE_SPLIT_THREE, RUNE_SPLIT_TEN,

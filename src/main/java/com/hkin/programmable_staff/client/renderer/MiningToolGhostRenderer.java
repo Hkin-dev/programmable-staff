@@ -220,7 +220,7 @@ public final class MiningToolGhostRenderer {
             double offsetY = (minecraft.player.getRandom().nextDouble() - 0.5D) * 0.16D;
             double offsetZ = (minecraft.player.getRandom().nextDouble() - 0.5D) * 0.16D;
             minecraft.level.addParticle(
-                    ParticleTypes.WITCH,
+                    ParticleTypes.CRIT,
                     impact.x + offsetX,
                     impact.y + offsetY,
                     impact.z + offsetZ,

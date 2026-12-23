@@ -5,12 +5,15 @@ import com.google.gson.JsonParser;
 import com.hkin.programmable_staff.entity.ModEntities;
 import com.hkin.programmable_staff.item.ModItems;
 import com.hkin.programmable_staff.item.ModifierRuneItem;
+import com.hkin.programmable_staff.item.SpellRuneItem;
 import com.hkin.programmable_staff.spell.StaffCasting;
 import com.hkin.programmable_staff.tab.ModTabs;
+import net.minecraft.ChatFormatting;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
@@ -65,6 +68,33 @@ public class LocalizationGameTests {
                 }
             }
         }
+        helper.succeed();
+    }
+
+    @GameTest(template = "survival_qa_room")
+    public static void onlyLargeSpellsShowExperimentalWarnings(GameTestHelper helper) {
+        var largeSpells = List.of(ModItems.RUNE_HEAVEN_GATE.get(), ModItems.RUNE_SCARLET_WASTES.get(),
+                ModItems.RUNE_SUPERNOVA.get(), ModItems.RUNE_TIME_STOP.get());
+        int warnings = 0;
+        for (var entry : ModItems.ITEMS.getEntries()) {
+            if (!(entry.get() instanceof SpellRuneItem rune)) continue;
+            var lines = new ArrayList<Component>();
+            rune.appendHoverText(rune.getDefaultInstance(), Item.TooltipContext.of(helper.getLevel()), lines, TooltipFlag.NORMAL);
+            boolean experimental = largeSpells.contains(rune);
+            String type = experimental ? "experimental" : "spell";
+            helper.assertTrue(lines.size() == (experimental ? 5 : 4)
+                    && lines.getFirst().getContents() instanceof TranslatableContents label
+                    && label.getKey().equals("tooltip.programmable_staff.rune_type." + type),
+                    "Wrong spell label for " + entry.getId());
+            if (!experimental) continue;
+            helper.assertTrue(lines.get(1).getContents() instanceof TranslatableContents risk
+                    && risk.getKey().equals("tooltip.programmable_staff.risk." + rune.getRuneType())
+                    && TextColor.fromLegacyFormat(ChatFormatting.GOLD).equals(lines.getFirst().getStyle().getColor())
+                    && TextColor.fromLegacyFormat(ChatFormatting.RED).equals(lines.get(1).getStyle().getColor()),
+                    "Missing experimental warning for " + entry.getId());
+            warnings++;
+        }
+        helper.assertTrue(warnings == largeSpells.size(), "A large spell is missing its warning");
         helper.succeed();
     }
 

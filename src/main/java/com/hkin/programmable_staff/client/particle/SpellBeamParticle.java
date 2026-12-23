@@ -1,5 +1,6 @@
 package com.hkin.programmable_staff.client.particle;
 
+import com.hkin.programmable_staff.client.renderer.StaffTip;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -8,6 +9,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import java.lang.ref.WeakReference;
@@ -16,19 +18,21 @@ import java.util.ArrayDeque;
 /** Entire beam and endpoint flare drawn locally from a single bounded message. */
 public final class SpellBeamParticle extends TextureSheetParticle {
     private final Vec3 delta, side, up;
+    private final LivingEntity shooter;
     private final boolean saber;
-    private final int steps;
+    private final boolean reduced;
     private static final ArrayDeque<WeakReference<SpellBeamParticle>> ACTIVE = new ArrayDeque<>();
 
     private SpellBeamParticle(ClientLevel level, double x, double y, double z,
                               Vec3 delta, boolean saber, SpriteSet sprites, boolean reduced) {
         super(level, x, y, z);
         this.delta = delta;
+        shooter = StaffTip.shooter(new Vec3(x, y, z).subtract(delta.scale(.5)));
         this.saber = saber;
         Vec3 forward = delta.normalize();
         side = forward.cross(Math.abs(forward.y) > .95 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize();
         up = side.cross(forward).normalize();
-        steps = Math.clamp((int) Math.ceil(delta.length() * 6), 8, reduced ? 72 : 144);
+        this.reduced = reduced;
         lifetime = 6; hasPhysics = false; xd = yd = zd = 0;
         pickSprite(sprites);
     }
@@ -39,32 +43,43 @@ public final class SpellBeamParticle extends TextureSheetParticle {
 
     @Override public AABB getRenderBoundingBox(float partialTick) {
         return new AABB(x - delta.x / 2, y - delta.y / 2, z - delta.z / 2,
-                x + delta.x / 2, y + delta.y / 2, z + delta.z / 2).inflate(.5);
+                x + delta.x / 2, y + delta.y / 2, z + delta.z / 2).inflate(2);
     }
 
     @Override public void render(VertexConsumer buffer, Camera camera, float partialTick) {
         Vec3 origin = new Vec3(x, y, z).subtract(delta.scale(.5)).subtract(camera.getPosition());
-        alpha = .85F * Math.clamp((lifetime - age - partialTick) / 4, 0, 1);
-        for (int i = 1; i <= steps; i++) {
-            double t = (double) i / steps;
-            double px = origin.x + delta.x * t, py = origin.y + delta.y * t, pz = origin.z + delta.z * t;
-            spark(buffer, camera, px, py, pz, saber ? 0xE9FBFF : 0x55E6FF, .04F, partialTick);
-            if (saber) {
-                double width = .045 + .015 * Math.sin(t * Math.PI * 10);
-                spark(buffer, camera, px + side.x * width, py + side.y * width, pz + side.z * width,
-                        0xB14DFF, .032F, partialTick);
-                spark(buffer, camera, px - side.x * width, py - side.y * width, pz - side.z * width,
-                        0xB14DFF, .032F, partialTick);
-            }
-        }
-        for (int i = 0; i < 16; i++) {
-            double angle = Math.PI * 2 * i / 16;
-            double r = (saber ? .28 : .16) * (1 + age * .08);
+        Vec3 end = origin.add(delta);
+        Vec3 start = StaffTip.start(shooter, camera, origin, delta);
+        Vec3 across = end.subtract(start).cross(start).normalize();
+        float fade = Math.clamp((lifetime - age - partialTick) / 4, 0, 1);
+        int rim = saber ? 0xFFA72D : 0x447DFF;
+        if (!reduced) ribbon(buffer, start, end, across.scale(saber ? .030 : .022), rim, .32F * fade);
+        ribbon(buffer, start, end, across.scale(saber ? .012 : .008), saber ? 0xFFE488 : 0x55E6FF, .92F * fade);
+        alpha = .85F * fade;
+        int count = reduced ? 6 : 12;
+        for (int i = 0; i < count; i++) {
+            double angle = Math.PI * 2 * i / count;
+            double r = (saber ? .23 : .14) * (1 + (age + partialTick) * .12);
             spark(buffer, camera, origin.x + delta.x + (side.x * Math.cos(angle) + up.x * Math.sin(angle)) * r,
                     origin.y + delta.y + (side.y * Math.cos(angle) + up.y * Math.sin(angle)) * r,
                     origin.z + delta.z + (side.z * Math.cos(angle) + up.z * Math.sin(angle)) * r,
-                    saber ? 0xB14DFF : 0x55E6FF, .03F, partialTick);
+                    saber ? 0xFFA72D : 0x55E6FF, .03F, partialTick);
         }
+    }
+
+    // A single camera-facing strip avoids gaps on long beams and hundreds of overlapping sprites.
+    private void ribbon(VertexConsumer out, Vec3 a, Vec3 b, Vec3 offset, int color, float opacity) {
+        int argb = (Math.round(opacity * 255) << 24) | color;
+        corner(out, a.subtract(offset), argb);
+        corner(out, b.subtract(offset), argb);
+        corner(out, b.add(offset), argb);
+        corner(out, a.add(offset), argb);
+    }
+
+    private void corner(VertexConsumer out, Vec3 point, int argb) {
+        out.addVertex((float)point.x, (float)point.y, (float)point.z)
+                .setUv(sprite.getU(.5625F), sprite.getV(.5625F))
+                .setColor(argb).setLight(LightTexture.FULL_BRIGHT);
     }
 
     private void spark(VertexConsumer buffer, Camera camera, double px, double py, double pz,

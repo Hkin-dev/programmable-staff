@@ -23,9 +23,9 @@ public final class StaffHandVisuals {
             float lift = motion.lift();
             // Keep locomotion on the resting arm. The casting arm follows the owner's gaze.
             arm.xRot = Mth.lerp(lift, arm.xRot * .35F - .26F,
-                    -1.31F + Mth.clamp(model.head.xRot, -1.2F, 1.2F)) - motion.thrust() * .05F;
+                    -1.31F + Mth.clamp(model.head.xRot, -1.2F, 1.2F)) - motion.thrust() * .11F;
             arm.yRot = Mth.lerp(lift, arm.yRot, Mth.clamp(model.head.yRot, -.75F, .75F));
-            arm.zRot = -sign * Mth.lerp(lift, .10F, .035F);
+            arm.zRot = -sign * (Mth.lerp(lift, .10F, .035F) + .13F * motion.roll());
         }
     }
 }

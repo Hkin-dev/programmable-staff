@@ -377,7 +377,7 @@ public final class ModProjectileEvents {
                 continue;
             }
             other.discard();
-            entity.level().addParticle(ParticleTypes.PORTAL, other.getX(), other.getY(), other.getZ(), 0.0D, 0.0D, 0.0D);
+            entity.level().addParticle(ParticleTypes.ELECTRIC_SPARK, other.getX(), other.getY(), other.getZ(), 0.0D, 0.0D, 0.0D);
         }
     }
 

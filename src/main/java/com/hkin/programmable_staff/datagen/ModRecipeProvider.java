@@ -142,6 +142,10 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
         saveProjectileVariants(output, ModItems.RUNE_SAW_BLADE, ModItems.RUNE_SAW_BLADE_COLLISION,
                 ModItems.RUNE_SAW_BLADE_TIMER, ModItems.RUNE_SAW_BLADE_EXPIRE);
 
+        saveRuneRecipe(output, ModItems.RUNE_TIME_STOP, Items.NETHER_STAR, Items.CLOCK, Items.AMETHYST_SHARD);
+        saveRuneRecipe(output, ModItems.RUNE_SUPERNOVA, Items.NETHER_STAR, Items.CRYING_OBSIDIAN, Items.END_CRYSTAL);
+        saveRuneRecipe(output, ModItems.RUNE_SCARLET_WASTES, Items.NETHER_STAR, Items.WITHER_ROSE, Items.ROSE_BUSH);
+        saveRuneRecipe(output, ModItems.RUNE_HEAVEN_GATE, Items.NETHER_STAR, Items.GOLD_BLOCK);
         saveRuneRecipe(output, ModItems.RUNE_LIGHTSABER, Items.DIAMOND_SWORD, Items.GLOWSTONE_DUST);
         saveProjectileVariants(output, ModItems.RUNE_LIGHTSABER, ModItems.RUNE_LIGHTSABER_COLLISION,
                 ModItems.RUNE_LIGHTSABER_TIMER, ModItems.RUNE_LIGHTSABER_EXPIRE);

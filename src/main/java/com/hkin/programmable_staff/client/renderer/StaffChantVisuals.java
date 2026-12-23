@@ -12,7 +12,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -123,24 +122,6 @@ public final class StaffChantVisuals {
         currentZoom = Mth.lerp(response, currentZoom, zoomTarget);
         if (currentZoom < 0.001F && zoomTarget == 0.0F) {
             currentZoom = 0.0F;
-        }
-        if (context == null || context.targets().isEmpty() || minecraft.level.getGameTime() % 4L != 0L) {
-            return;
-        }
-        for (int index = 0; index < context.targets().size(); index++) {
-            if (index == 0 && context.progress() >= 1.0F) {
-                continue;
-            }
-            LivingEntity living = context.targets().get(index);
-            Vec3 target = StaffTargeting.targetPoint(living);
-            double radius = 0.20D + living.getBbWidth() * 0.35D;
-            double angle = minecraft.level.getGameTime() * 0.45D + index * 0.85D;
-            minecraft.level.addParticle(
-                    ParticleTypes.WITCH,
-                    target.x + Math.cos(angle) * radius,
-                    target.y,
-                    target.z + Math.sin(angle) * radius,
-                    0.0D, 0.015D, 0.0D);
         }
     }
 

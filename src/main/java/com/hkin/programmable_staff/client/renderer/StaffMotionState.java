@@ -21,8 +21,8 @@ public final class StaffMotionState {
     private static final class State {
         Item item;
         boolean using;
-        int lastUseTicks;
-        float initialLift, endLift;
+        int lastUseTicks, requiredTicks;
+        StaffMotionCurve.Pose initial = StaffMotionCurve.IDLE, end = StaffMotionCurve.IDLE;
         double endTick = -100;
         boolean fired;
     }
@@ -48,7 +48,7 @@ public final class StaffMotionState {
                 State s = state(player, hand);
                 boolean using = player.isUsingItem() && player.getUsedItemHand() == hand;
                 if (using && (!s.using || player.getTicksUsingItem() < s.lastUseTicks)) {
-                    s.initialLift = StaffMotionCurve.release((float)(player.tickCount - s.endTick), s.endLift, s.fired).lift();
+                    s.initial = StaffMotionCurve.release((float)(player.tickCount - s.endTick), s.end, s.fired);
                     s.endTick = -100;
                     s.fired = false;
                 }
@@ -56,7 +56,11 @@ public final class StaffMotionState {
                     s.endTick = player.tickCount;
                     // Last rendered charge is retained so a cancelled short chant eases back too.
                 }
-                if (using) s.endLift = StaffMotionCurve.charge(player.getTicksUsingItem(), staff.chantDurationTicks(player.getItemInHand(hand)), s.initialLift).lift();
+                if (using && !s.fired) {
+                    // Arm, hand and shadow passes share this tick's rune-program calculation.
+                    s.requiredTicks = staff.chantDurationTicks(player.getItemInHand(hand));
+                    s.end = StaffMotionCurve.charge(player.getTicksUsingItem(), s.requiredTicks, s.initial);
+                }
                 s.using = using;
                 s.lastUseTicks = using ? player.getTicksUsingItem() : 0;
             }
@@ -66,7 +70,7 @@ public final class StaffMotionState {
         if (!(entity.getItemInHand(hand).getItem() instanceof StaffItem) || !entity.isAlive()) return;
         State s = state(entity, hand);
         s.endTick = entity.tickCount + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
-        s.endLift = 1;
+        s.end = StaffMotionCurve.charge(1, 1, StaffMotionCurve.IDLE);
         s.fired = true;
         s.using = entity.isUsingItem() && entity.getUsedItemHand() == hand;
     }
@@ -74,10 +78,11 @@ public final class StaffMotionState {
         if (entity == null || !entity.isAlive() || !(entity.getItemInHand(hand).getItem() instanceof StaffItem staff)) return StaffMotionCurve.IDLE;
         State s = state(entity, hand);
         float age = (float)(entity.tickCount + partial - s.endTick);
-        if (s.fired && age < StaffMotionCurve.RELEASE_TICKS) return StaffMotionCurve.release(Math.max(0, age), s.endLift, true);
+        if (s.fired) return StaffMotionCurve.release(Math.max(0, age), s.end, true);
         if (entity.isUsingItem() && entity.getUsedItemHand() == hand) {
-            return StaffMotionCurve.charge(entity.getTicksUsingItem() + partial, staff.chantDurationTicks(entity.getItemInHand(hand)), s.initialLift);
+            int required = s.using && s.requiredTicks > 0 ? s.requiredTicks : staff.chantDurationTicks(entity.getItemInHand(hand));
+            return StaffMotionCurve.charge(entity.getTicksUsingItem() + partial, required, s.initial);
         }
-        return StaffMotionCurve.release(Math.max(0, age), s.endLift, false);
+        return StaffMotionCurve.release(Math.max(0, age), s.end, false);
     }
 }

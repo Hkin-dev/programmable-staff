@@ -12,6 +12,8 @@ import com.hkin.programmable_staff.event.ToolRuneUtilityEvents;
 import com.hkin.programmable_staff.recipe.ModRecipes;
 import com.hkin.programmable_staff.tab.ModTabs;
 import com.hkin.programmable_staff.spell.SurvivalSummons;
+import com.hkin.programmable_staff.spell.FlowerRot;
+import com.hkin.programmable_staff.spell.StellarSounds;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -30,6 +32,8 @@ public class ProgrammableStaff {
         ModEntities.ENTITY_TYPES.register(modEventBus);
         ModParticles.PARTICLES.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
+        FlowerRot.EFFECTS.register(modEventBus);
+        StellarSounds.SOUNDS.register(modEventBus);
         StaffEditMenu.MENUS.register(modEventBus);
         ModTabs.CREATIVE_TABS.register(modEventBus);
         ModRecipes.RECIPE_SERIALIZERS.register(modEventBus);

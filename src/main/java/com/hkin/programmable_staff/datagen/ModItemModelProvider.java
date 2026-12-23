@@ -60,6 +60,10 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.RUNE_SAW_BLADE_COLLISION.get());
         basicItem(ModItems.RUNE_SAW_BLADE_TIMER.get());
         basicItem(ModItems.RUNE_SAW_BLADE_EXPIRE.get());
+        basicItem(ModItems.RUNE_SUPERNOVA.get());
+        basicItem(ModItems.RUNE_TIME_STOP.get());
+        basicItem(ModItems.RUNE_SCARLET_WASTES.get());
+        basicItem(ModItems.RUNE_HEAVEN_GATE.get());
         basicItem(ModItems.RUNE_LIGHTSABER.get());
         basicItem(ModItems.RUNE_LIGHTSABER_COLLISION.get());
         basicItem(ModItems.RUNE_LIGHTSABER_TIMER.get());

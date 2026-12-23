@@ -9,10 +9,10 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-62B47A?style=flat-square)
 ![NeoForge](https://img.shields.io/badge/NeoForge-21.1.x-E07A2E?style=flat-square)
 ![Java](https://img.shields.io/badge/Java-21-5382A1?style=flat-square)
-![Version](https://img.shields.io/badge/Version-0.19.3%20Beta-7C4DFF?style=flat-square)
+![Version](https://img.shields.io/badge/Version-0.25.0%20Beta-7C4DFF?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)
 
-[⬇️ 下载模组 JAR](https://github.com/Hkin-dev/programmable-staff/releases/download/v0.19.3/programmable_staff-0.19.3.jar) · [📝 发布说明与校验值](https://github.com/Hkin-dev/programmable-staff/releases/tag/v0.19.3) · [📖 游戏指南](docs/guide.zh-CN.md) · [🌐 English](README.en.md)
+[⬇️ 下载模组 JAR](https://github.com/Hkin-dev/programmable-staff/releases/download/v0.25.0/programmable_staff-0.25.0.jar) · [📝 发布说明与校验值](https://github.com/Hkin-dev/programmable-staff/releases/tag/v0.25.0) · [📖 游戏指南](docs/guide.zh-CN.md) · [🌐 English](README.en.md)
 
 </div>
 
@@ -25,7 +25,7 @@
 - **顺序即逻辑**：法杖从第一格起从左到右读取符文，排列顺序直接决定弹道、触发时机与后续效果（详见[法杖运行逻辑](#staff-logic)）。
 - **可串联的触发链**：修饰符放在弹体前面改写轨迹；碰撞触发符文会把后续法术带到撞击处再释放。
 - **四阶生存成长**：从学徒法杖一路扩槽、升阶到大师法杖，已装符文、槽位顺序和扩出的格子都会保留。
-- **开箱即用的多语言**：单个 JAR 内置 10 个语言地区，随游戏语言自动切换。
+- **开箱即用的多语言**：单个 JAR 内置 17 个语言地区，随游戏语言自动切换。
 
 ## 🧩 符文怎么工作
 
@@ -51,6 +51,22 @@ flowchart LR
 *专家法杖的符文编辑器：8 个槽位中的第一格装着魔法弹符文*
 
 </div>
+
+## 实验性大型魔法
+
+四枚符文可直接合成、装入和施放。将鼠标悬停在符文或已装配的法杖上，即可看到金色的「实验性」标注和红色风险提示。
+
+> [!WARNING]
+> 建议先备份存档。花腐病会随感染者走出花雨，黑洞能永久摧毁地形和箱内物品。
+
+| 法术 | 法力 | 效果与风险 |
+| --- | ---: | --- |
+| 天国之门 | 320 | 十二道圣光环绕法阵，中央光柱最终扩至约 61 格半径。露天敌对生物可能被外环和主光柱先后击中。 |
+| 万里赤土 | 400 | 血红蔷薇在天幕绽放，半径 192 格，花期 3 小时。施法者也可能感染花腐病，喝牛奶无法治愈。感染者死后化为玫瑰。 |
+| 黑洞·超新星 | 480 | 黑洞牵引半径 84 格内的生物和物品，随后爆发。施法者可能丧命，冲击波能掀走最远 160 格处的表层方块。 |
+| 时停空间 | 440 | 半径 128 格内的时间停滞 30 秒，施法者也会被定住。时间恢复时箭矢继续飞行，近战伤害一起结算。 |
+
+[查看四枚符文的合成材料和吟唱时间](docs/guide.zh-CN.md#large-spells)
 
 <a id="staff-logic"></a>
 ## ⚙️ 法杖运行逻辑
@@ -78,6 +94,7 @@ flowchart TD
 | 多重施法（双重 / 三重 / 四重 / 八重 / 穷尽） | 只作用于**下一枚**投射物，使其连发 N 次，同时本次施法数量上限 `+(N-1)`。 | 否（反而增加） |
 | 分裂（一分为二 / 三 / 十） | 让每次发射变为多枚散射弹，效果持续保留到本轮读取结束。 | 否 |
 | 投射物符文 | 按当前状态发射对应投射物。 | 是（占 1 次） |
+| 实验性大型魔法 | 可单独施放，也可放在触发投射物之后。 | 是（占 1 次） |
 | 触发投射物（碰撞 / 定时 / 消失触发） | 发射后本轮读取**立即结束**，其后所有符文装入该弹体；条件满足时从弹体位置沿飞行方向继续执行（不受施法数量限制），并继承追踪、穿刺、无重力等弹道修饰与状态效果（加速和伤害增幅**不会**被继承）。 | 是（占 1 次） |
 | 数字符文 N | 跳转到第 N 格继续读取；每枚数字符文每次施法只生效一次，单次读取最多执行「槽位数 × 3」步以防死循环。 | 是（占 1 次） |
 | 自身 / 特殊符文 | **额外魔力** +50 法力；**恢复生命** +1 颗心；**法术复制**将本次已释放过的每种投射物各重放一次；**阿尔法**重放本次第一枚投射物。 | 否 |
@@ -101,9 +118,9 @@ flowchart TD
 
 ### 法力、冷却与耐久
 
-- **施法前检查**：耐久只剩最后 `1` 点时法杖会进入「耗尽」状态（不会碎裂，可在铁砧修理）而无法施法；法杖内必须至少有一枚投射物符文，不在冷却中，且当前法力 ≥ 整套符文的总法力消耗，才会开始吟唱。
-- **整套结算与恢复**：投射物符文消耗 `15～50` 法力，其他大多数符文消耗 `5` 法力，恢复法力符文返还 `20` 法力；松手施放时一次性扣除总消耗。法力按法杖的「每秒恢复」随游戏时间自动回复，不需要一直拿在手上。
-- **吟唱时间与取消**：吟唱公式为 `ceil((10 + 每枚符文吟唱时间之和) / 法杖吟唱速度)`，最少 `4` 刻（`20` 刻 = `1` 秒）。其中投射物符文 `+3～10` 刻，大多数修饰符 `+1` 刻，分裂、追踪、多重施法等强力符文 `+2～12` 刻，缩短充能时间符文 `−10` 刻。吟唱期间提前松手会取消施法，不消耗法力、耐久或冷却。
+- **施法前检查**：耐久只剩最后 `1` 点时法杖会进入「耗尽」状态（不会碎裂，可在铁砧修理）而无法施法；法杖内必须至少有一枚投射物或大型魔法符文，不在冷却中，且当前法力 ≥ 整套符文的总法力消耗，才会开始吟唱。
+- **整套结算与恢复**：普通投射物消耗 `15～50` 法力，大型魔法消耗 `320～480` 法力，其他大多数符文消耗 `5` 法力，恢复法力符文返还 `20` 法力；松手施放时一次性扣除总消耗。法力按法杖的「每秒恢复」随游戏时间自动回复，不需要一直拿在手上。
+- **吟唱时间与取消**：吟唱公式为 `ceil((10 + 每枚符文吟唱时间之和) / 法杖吟唱速度)`，最少 `4` 刻（`20` 刻 = `1` 秒）。其中普通投射物 `+3～10` 刻，大型魔法 `+40～70` 刻，大多数修饰符 `+1` 刻，分裂、追踪、多重施法等强力符文 `+2～12` 刻，缩短充能时间符文 `−10` 刻。吟唱期间提前松手会取消施法，不消耗法力、耐久或冷却。
 - **耐久与独立冷却**：每次成功施法耐久 `-1`；冷却时间为 `法杖基础冷却 − 每枚减少冷却符文 1 秒`（最低为 `0`）。冷却按单根法杖单独计算，不同法杖之间不共享。
 - **准星与目标选取**：默认按准星方向施法；装入**远见符文**可启用远距离单目标自动选取，装入**广域感知符文**可启用近距离多目标选取，选中的目标按顺序轮流分配给发射出的弹体。
 
@@ -149,14 +166,14 @@ flowchart TD
 | 模组加载器 | NeoForge `21.1.x` |
 | Java 环境 | Java `21` |
 
-1. 从 [Release 页面](https://github.com/Hkin-dev/programmable-staff/releases/tag/v0.19.3) 下载 `programmable_staff-0.19.3.jar`。
+1. 从 [Release 页面](https://github.com/Hkin-dev/programmable-staff/releases/tag/v0.25.0) 下载 `programmable_staff-0.25.0.jar`。
 2. 将文件放入游戏实例的 `mods` 目录；若是从旧版本升级，请先停用旧包再重启游戏。
 
 > [!IMPORTANT]
 > 多人联机时，请确保服务器和每位玩家的客户端安装了完全相同的模组版本。
 
 <details>
-<summary>查看内置的 10 个语言地区</summary>
+<summary>查看内置的 17 个语言地区</summary>
 
 单个 JAR 已包含以下语言翻译，可在 Minecraft 的语言设置中直接切换：
 
@@ -170,6 +187,13 @@ flowchart TD
 - 葡萄牙语（巴西）(`pt_br`)
 - 法语 (`fr_fr`)
 - 德语 (`de_de`)
+- 意大利语 (`it_it`)
+- 荷兰语 (`nl_nl`)
+- 波兰语 (`pl_pl`)
+- 俄语 (`ru_ru`)
+- 乌克兰语 (`uk_ua`)
+- 土耳其语 (`tr_tr`)
+- 印度尼西亚语 (`id_id`)
 
 </details>
 
@@ -182,7 +206,7 @@ flowchart TD
 | Windows PowerShell | `.\gradlew.bat build` |
 | Linux / macOS | `sh ./gradlew build` |
 
-构建产物输出在 `build/libs/programmable_staff-0.19.3.jar`。
+构建产物输出在 `build/libs/programmable_staff-0.25.0.jar`。
 
 <details>
 <summary>开发测试（GameTest）</summary>
@@ -196,7 +220,7 @@ flowchart TD
 
 ## 🔗 更多资料
 
-[版本记录](CHANGELOG.md) · [兼容版本与移植计划](docs/compatibility.md) · [多语言发布资料](docs/listings/README.md) · [MIT 许可证](LICENSE) · [第三方声明](THIRD_PARTY_NOTICES.md)
+[版本记录](CHANGELOG.md) · [文档目录](docs/README.md) · [兼容版本与移植计划](docs/compatibility.md) · [多语言发布资料](docs/listings/README.md) · [MIT 许可证](LICENSE) · [第三方声明](THIRD_PARTY_NOTICES.md)
 
 ---
 

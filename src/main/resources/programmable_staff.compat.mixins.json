@@ -5,7 +5,18 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "EntityLoadMixin",
-    "AdvancementLookupMixin"
+    "AdvancementLookupMixin",
+    "TimeBlockMixin",
+    "TimeConnectionMixin",
+    "TimeDamageMixin",
+    "TimeFluidMixin",
+    "TimeMotionMixin",
+    "TimeRandomTickMixin",
+    "TimeScheduleMixin",
+    "TimeServerPlayerMixin",
+    "TimeTickMixin"
   ],
-  "injectors": {"defaultRequire": 1}
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

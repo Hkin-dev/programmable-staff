@@ -47,3 +47,20 @@ At a smithing table, place the **template on the left, the staff in the middle a
 To experiment in Creative, open the **Programmable Staff** tab for all four staffs and the rune selection.
 
 ![The creative tab in Simplified Chinese, showing the four Survival staffs, the upgrade template and projectile runes](images/creative-tab.png)
+
+<a id="large-spells"></a>
+## Experimental large-scale spells
+
+Combine one **Spark Bolt Rune**, one **Nether Star** and one of each additional ingredient below in any arrangement on a crafting table. Add the listed ticks to the chant time of the whole chain before applying the staff’s cast speed.
+
+| Rune | Additional ingredients | Mana | Chant ticks |
+| --- | --- | ---: | ---: |
+| Heaven’s Gate | Block of Gold | 320 | 40 |
+| Scarlet Wastes | Wither Rose, Rose Bush | 400 | 60 |
+| Black Hole · Supernova | Crying Obsidian, End Crystal | 480 | 70 |
+| Time Stop | Clock, Amethyst Shard | 440 | 50 |
+
+A fully charged Expert Staff can cast Heaven’s Gate or Scarlet Wastes on its own. A Master Staff has enough mana for Black Hole · Supernova or Time Stop. Count the cost of every rune when building a chain.
+
+> [!WARNING]
+> Back up your world first. The caster can become infected, fall into the black hole or freeze in time. Infected creatures remain contagious after leaving the petal rain. Blocks, dropped items and container contents swallowed by the black hole are lost permanently.

@@ -5,30 +5,25 @@ import java.util.List;
 
 /** Unit-independent geometry shared by the particle and the offline regression test. */
 public final class SpellCircleGeometry {
-    public static final int LIFETIME = 16;
-    public static final List<Point> POINTS = create();
-    private static final int CYAN = 0x60EAFF, VIOLET = 0xBC7BFF;
+    public static final int LIFETIME = 11;
+    public static final List<Point> POINTS = create(false);
+    public static final List<Point> REDUCED = create(true);
+    private static final int CYAN = 0x60EAFF, GOLD = 0xFFD570;
 
-    public record Point(float x, float y, float depth, float size, float spin, int color, boolean flash) { }
+    public record Point(float x, float y, float depth, float size, float spin, int color, boolean accent) { }
 
     private SpellCircleGeometry() { }
 
-    private static List<Point> create() {
+    private static List<Point> create(boolean reduced) {
         List<Point> points = new ArrayList<>();
-        ring(points, 72, .67F, 0, .032F, .055F, CYAN);
-        ring(points, 48, .43F, .10F, .027F, -.085F, VIOLET);
-        for (int triangle = 0; triangle < 2; triangle++) {
-            for (int side = 0; side < 3; side++) {
-                double a = Math.PI / 2 + triangle * Math.PI / 3 + side * Math.PI * 2 / 3;
-                double b = a + Math.PI * 2 / 3;
-                line(points, .54 * Math.cos(a), .54 * Math.sin(a),
-                        .54 * Math.cos(b), .54 * Math.sin(b), 10, .035F, .022F, .055F, VIOLET);
-            }
-        }
-        for (int node = 0; node < 6; node++) {
-            double angle = Math.PI * 2 * node / 6;
-            line(points, .59 * Math.cos(angle), .59 * Math.sin(angle),
-                    .69 * Math.cos(angle), .69 * Math.sin(angle), 4, 0, .025F, .055F, CYAN);
+        // A hollow diamond with four moving tips. Leave the sight line clear.
+        ring(points, reduced ? 24 : 48, .48F, 0, .041F, .045F, CYAN);
+        for (int i = 0; i < 4; i++) {
+            double a = Math.PI * i / 2;
+            double x = Math.cos(a), y = Math.sin(a);
+            line(points, x * .40, y * .40, -y * .40, x * .40,
+                    reduced ? 4 : 9, .045F, .036F, -.055F, GOLD);
+            points.add(new Point((float)x * .53F, (float)y * .53F, 0, .063F, -.055F, CYAN, true));
         }
         return List.copyOf(points);
     }
@@ -56,15 +51,14 @@ public final class SpellCircleGeometry {
         float t = Math.clamp(age, 0, LIFETIME);
         float open = Math.clamp(t / 3.0F, 0, 1);
         open = 1 - (1 - open) * (1 - open) * (1 - open);
-        float scale = .25F + .75F * open + .05F * t / LIFETIME;
+        float scale = .65F + .35F * open + .12F * t / LIFETIME;
         double angle = t * point.spin();
         float c = (float) Math.cos(angle), s = (float) Math.sin(angle);
         out[0] = (point.x() * c - point.y() * s) * scale;
         out[1] = (point.x() * s + point.y() * c) * scale;
-        out[2] = point.depth() + t * .004F;
+        out[2] = point.depth() + t * .018F;
         out[3] = point.size() * (.7F + .3F * open);
-        float fade = Math.clamp((LIFETIME - t) / 10, 0, 1);
-        out[4] = point.flash() ? .8F * Math.clamp(1 - t / 3, 0, 1)
-                : .82F * fade * Math.clamp((t + .5F) / 2, 0, 1);
+        float fade = Math.clamp((LIFETIME - t) / 8, 0, 1);
+        out[4] = (point.accent() ? .95F : .70F) * fade * Math.clamp(t + .35F, 0, 1);
     }
 }

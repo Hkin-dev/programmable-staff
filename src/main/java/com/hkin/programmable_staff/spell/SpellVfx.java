@@ -36,13 +36,12 @@ public final class SpellVfx {
     private static boolean allowEvent(ServerLevel level) {
         return WORLD_BUDGETS.computeIfAbsent(level, ignored -> new VisualBudget()).event(level.getGameTime());
     }
-    private static final DustParticleOptions ARCANE_CYAN = dust(0x55E6FF, 0.72F);
+    private static final DustParticleOptions ARCANE_CYAN = dust(0x55E6FF, 0.44F);
     private static final DustParticleOptions ARCANE_BLUE = dust(0x4B72FF, 0.62F);
-    private static final DustParticleOptions ARCANE_PURPLE = dust(0xB14DFF, 0.66F);
-    private static final DustParticleOptions ARCANE_WHITE = dust(0xE9FBFF, 0.52F);
+    private static final DustParticleOptions ARCANE_TEAL = dust(0x34CDB9, 0.38F);
     private static final DustParticleOptions TRIGGER_COLLISION = dust(0xFF5A66, 0.50F);
     private static final DustParticleOptions TRIGGER_TIMER = dust(0xFFD45A, 0.50F);
-    private static final DustParticleOptions TRIGGER_EXPIRE = dust(0xC76BFF, 0.50F);
+    private static final DustParticleOptions TRIGGER_EXPIRE = dust(0x70F1AD, 0.50F);
     private static final DustParticleOptions STEEL = dust(0xAEB9C8, 0.48F);
     private static final DustParticleOptions FIRE_CORE = dust(0xFFB13B, 0.62F);
 
@@ -50,36 +49,13 @@ public final class SpellVfx {
     }
 
     public static void castCircle(Level level, Vec3 eye, Vec3 direction) {
-        if (!(level instanceof ServerLevel server)) return;
+        if (!(level instanceof ServerLevel server) || !allowEvent(server)) return;
         Vec3 forward = safeDirection(direction);
-        Vec3 center = eye.add(forward.scale(1.15D));
+        Vec3 center = eye.add(forward.scale(1.5D));
         // count=0 sends precisely one particle; offset*speed carries its plane normal.
         // Clients animate all sparks locally, rather than sending hundreds of packets.
         server.sendParticles(ModParticles.CAST_CIRCLE.get(), center.x, center.y, center.z,
                 0, forward.x, forward.y, forward.z, 1.0D);
-    }
-
-    public static void castBurst(Level level, Vec3 origin, Vec3 direction, String kind) {
-        if (!(level instanceof ServerLevel server)) {
-            return;
-        }
-        VisualBudget budget = CURRENT_CAST.get();
-        if (budget != null && !budget.burst()) return;
-        Vec3 forward = safeDirection(direction);
-        Vec3 side = perpendicular(forward);
-        Vec3 up = forward.cross(side).normalize();
-        ParticleOptions primary = switch (kind) {
-            case "fireball", "tnt" -> FIRE_CORE;
-            case "saw_blade" -> STEEL;
-            case "lightsaber" -> ARCANE_PURPLE;
-            default -> ARCANE_CYAN;
-        };
-        for (int i = 0; i < 10; i++) {
-            double angle = Math.PI * 2.0D * i / 10.0D;
-            double radius = 0.10D + (i % 2) * 0.055D;
-            Vec3 point = origin.add(side.scale(Math.cos(angle) * radius)).add(up.scale(Math.sin(angle) * radius));
-            send(server, primary, point, 1, 0.01D, 0.01D, 0.01D, 0.0D);
-        }
     }
 
     public static void trail(Entity entity) {
@@ -95,10 +71,9 @@ public final class SpellVfx {
 
         if (entity instanceof MagicBoltProjectile || entity.getTags().contains(StaffCasting.TAG_MAGIC_BOLT)) {
             send(server, ARCANE_CYAN, position, 1, 0.015D, 0.015D, 0.015D, 0.0D);
-            send(server, ARCANE_PURPLE, position.add(orbit), 1, 0.0D, 0.0D, 0.0D, 0.0D);
             if ((entity.tickCount & 1) == 0) {
-                send(server, ParticleTypes.END_ROD, position.subtract(motion.scale(0.12D)), 1,
-                        0.01D, 0.01D, 0.01D, 0.0D);
+                send(server, ARCANE_TEAL, position.add(orbit).subtract(motion.scale(.18)), 1,
+                        0.0D, 0.0D, 0.0D, 0.0D);
             }
         } else if (entity instanceof SawBladeProjectile || entity.getTags().contains(StaffCasting.TAG_SAW_BLADE)) {
             send(server, ParticleTypes.CRIT, position.subtract(motion.scale(0.10D)), 1,
@@ -139,7 +114,7 @@ public final class SpellVfx {
                 send(server, ParticleTypes.ENCHANT, position.add(orbit), 1, 0.0D, 0.0D, 0.0D, 0.0D);
             }
             if (entity.getTags().contains(StaffCasting.TAG_PHASING)) {
-                send(server, ParticleTypes.PORTAL, position, 2, 0.09D, 0.09D, 0.09D, 0.0D);
+                send(server, ARCANE_BLUE, position, 2, 0.09D, 0.09D, 0.09D, 0.0D);
             }
             if (entity.getTags().contains(StaffCasting.TAG_PIERCING)) {
                 send(server, ParticleTypes.CRIT, position.add(motion.scale(0.16D)), 1, 0.0D, 0.0D, 0.0D, 0.0D);
@@ -148,7 +123,7 @@ public final class SpellVfx {
                 send(server, ParticleTypes.END_ROD, position, 1, 0.05D, 0.05D, 0.05D, 0.0D);
             }
             if (entity.getTags().contains(StaffCasting.TAG_MAGIC_EATER)) {
-                send(server, ParticleTypes.REVERSE_PORTAL, position, 2, 0.22D, 0.22D, 0.22D, 0.0D);
+                send(server, ARCANE_TEAL, position, 2, 0.22D, 0.22D, 0.22D, 0.0D);
             }
             if (entity.getTags().contains(StaffCasting.TAG_WORLD_HEART)) {
                 send(server, ParticleTypes.ENCHANT, position.add(0.0D, -0.18D, 0.0D), 2,
@@ -156,7 +131,7 @@ public final class SpellVfx {
             }
             if (entity.getTags().contains(StaffCasting.TAG_ORBIT)
                     || entity.getTags().contains(StaffCasting.TAG_REPEL)) {
-                send(server, ParticleTypes.WITCH, position.add(orbit.scale(1.5D)), 1, 0.0D, 0.0D, 0.0D, 0.0D);
+                send(server, ARCANE_TEAL, position.add(orbit.scale(1.5D)), 1, 0.0D, 0.0D, 0.0D, 0.0D);
             }
         }
     }
@@ -165,8 +140,8 @@ public final class SpellVfx {
         if (!(entity.level() instanceof ServerLevel server)) {
             return;
         }
-        send(server, ParticleTypes.PORTAL, result.getLocation(), 6, 0.12D, 0.12D, 0.12D, 0.02D);
-        send(server, ARCANE_PURPLE, result.getLocation(), 3, 0.06D, 0.06D, 0.06D, 0.0D);
+        send(server, ARCANE_BLUE, result.getLocation(), 6, 0.12D, 0.12D, 0.12D, 0.02D);
+        send(server, ARCANE_TEAL, result.getLocation(), 3, 0.06D, 0.06D, 0.06D, 0.0D);
     }
 
     public static void impact(Entity entity, HitResult result) {
@@ -178,8 +153,17 @@ public final class SpellVfx {
                 : entity.getTags().contains(StaffCasting.TAG_PROXIMITY_EXPLODE) ? FIRE_CORE
                 : entity.getTags().contains(StaffCasting.TAG_MAGIC_ARROW) ? ARCANE_BLUE
                 : ARCANE_CYAN;
-        ring(server, point, color, 0.34D, 12);
-        send(server, ParticleTypes.POOF, point, 5, 0.10D, 0.10D, 0.10D, 0.025D);
+        // Face the incoming projectile so vertical walls no longer hide half the ring.
+        Vec3 normal = safeDirection(entity.getDeltaMovement());
+        Vec3 side = perpendicular(normal);
+        Vec3 up = normal.cross(side);
+        Vec3 center = point.subtract(normal.scale(.10));
+        for (int i = 0; i < 8; i++) {
+            double angle = i * Math.PI / 4;
+            Vec3 spark = center.add(side.scale(.29 * Math.cos(angle))).add(up.scale(.29 * Math.sin(angle)));
+            send(server, color, spark, 1, 0, 0, 0, 0);
+        }
+        send(server, color, center, 4, .06, .06, .06, .04);
         if (entity.getTags().contains(StaffCasting.TAG_LIGHTNING_RING)) {
             send(server, ParticleTypes.ELECTRIC_SPARK, point, 18, 0.38D, 0.38D, 0.38D, 0.12D);
         }
@@ -190,8 +174,8 @@ public final class SpellVfx {
             return;
         }
         Vec3 point = entity.position().add(0.0D, entity.getBbHeight() * 0.5D, 0.0D);
-        ring(server, point, ARCANE_PURPLE, 0.48D, 16);
-        send(server, ParticleTypes.END_ROD, point, 8, 0.16D, 0.16D, 0.16D, 0.035D);
+        ring(server, point, ARCANE_TEAL, 0.48D, 16);
+        send(server, TRIGGER_EXPIRE, point, 5, 0.16D, 0.16D, 0.16D, 0.035D);
     }
 
     public static void finish(Entity entity) {
@@ -199,10 +183,10 @@ public final class SpellVfx {
             return;
         }
         Vec3 point = entity.position().add(0.0D, entity.getBbHeight() * 0.5D, 0.0D);
-        ParticleOptions color = entity.getTags().contains(StaffCasting.TAG_TELEPORT) ? ARCANE_PURPLE : TRIGGER_EXPIRE;
+        ParticleOptions color = entity.getTags().contains(StaffCasting.TAG_TELEPORT) ? ARCANE_TEAL : TRIGGER_EXPIRE;
         ring(server, point, color, 0.30D, 10);
         if (entity.getTags().contains(StaffCasting.TAG_TELEPORT)) {
-            send(server, ParticleTypes.PORTAL, point, 22, 0.30D, 0.55D, 0.30D, 0.08D);
+            send(server, ARCANE_BLUE, point, 9, 0.30D, 0.55D, 0.30D, 0.08D);
         }
     }
 
@@ -236,7 +220,7 @@ public final class SpellVfx {
         if (!(level instanceof ServerLevel server)) {
             return;
         }
-        ring(server, position, ARCANE_PURPLE, 0.55D, 18);
+        ring(server, position, ARCANE_TEAL, 0.55D, 18);
         send(server, ParticleTypes.POOF, position, 14, 0.32D, 0.12D, 0.32D, 0.04D);
         send(server, ParticleTypes.ENCHANT, position, 18, 0.45D, 0.55D, 0.45D, 0.0D);
     }

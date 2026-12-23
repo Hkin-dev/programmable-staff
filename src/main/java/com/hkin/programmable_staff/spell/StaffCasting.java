@@ -7,6 +7,7 @@ import com.hkin.programmable_staff.item.ModifierRuneItem;
 import com.hkin.programmable_staff.item.ToolRuneResolver;
 import com.hkin.programmable_staff.entity.MagicBoltProjectile;
 import com.hkin.programmable_staff.entity.SawBladeProjectile;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -116,6 +117,13 @@ public final class StaffCasting {
         return runes.stream().filter(rune -> !StaffData.isEmptySlot(rune)).anyMatch(StaffCasting::isProjectileRune);
     }
 
+    // Keep the normal wand cues for other spells, including a projectile carrying a supernova.
+    public static boolean isSilentSupernova(List<ResourceLocation> runes) {
+        ResourceLocation supernova = ModItems.RUNE_SUPERNOVA.getId();
+        return runes.contains(supernova) && runes.stream().noneMatch(rune ->
+                !StaffData.isEmptySlot(rune) && !rune.equals(supernova) && isProjectileRune(rune));
+    }
+
     public static boolean hasRune(StaffData data, Item item) {
         var id = ModItems.getRuneId(item);
         return id != null && data.runes().stream().anyMatch(r -> r.equals(id));
@@ -184,6 +192,7 @@ public final class StaffCasting {
                                   StaffData data, List<ResourceLocation> runeProgram,
                                   int baseCooldownTicks, int castLimit, Vec3 castDirection,
                                   List<Vec3> targetDirections, double rayRange) {
+        if (TimeStop.frozen(player)) return 0;
         if (runeProgram.isEmpty()) {
             player.displayClientMessage(Component.translatable("message.programmable_staff.no_runes"), true);
             return 0;
@@ -191,6 +200,30 @@ public final class StaffCasting {
 
         if (!hasSpellRune(runeProgram)) {
             player.displayClientMessage(Component.translatable("message.programmable_staff.need_spell_rune"), true);
+            return 0;
+        }
+
+        if (level instanceof net.minecraft.server.level.ServerLevel server
+                && runeProgram.contains(ModItems.RUNE_HEAVEN_GATE.getId()) && HeavenGate.active(server, player.getUUID())) {
+            player.displayClientMessage(Component.translatable("message.programmable_staff.gate_active"), true);
+            return 0;
+        }
+
+        if (level instanceof ServerLevel server && runeProgram.contains(ModItems.RUNE_SCARLET_WASTES.getId())
+                && ScarletWastes.active(server, player.getUUID())) {
+            player.displayClientMessage(Component.translatable("message.programmable_staff.bloom_active"), true);
+            return 0;
+        }
+
+        if (level instanceof ServerLevel server && runeProgram.contains(ModItems.RUNE_SUPERNOVA.getId())
+                && Supernova.active(server, player.getUUID())) {
+            player.displayClientMessage(Component.translatable("message.programmable_staff.supernova_active"), true);
+            return 0;
+        }
+
+        if (level instanceof ServerLevel server && runeProgram.contains(ModItems.RUNE_TIME_STOP.getId())
+                && TimeStop.active(server, player.getUUID())) {
+            player.displayClientMessage(Component.translatable("message.programmable_staff.time_stop_active"), true);
             return 0;
         }
 
@@ -222,13 +255,16 @@ public final class StaffCasting {
         }
 
         // Once per successful root cast, never once per multicast projectile or trigger payload.
-        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer
+                && serverPlayer.connection.hasChannel(com.hkin.programmable_staff.network.StaffCastAnimationPayload.TYPE)) {
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(serverPlayer,
                     new com.hkin.programmable_staff.network.StaffCastAnimationPayload(
                             player.getId(), hand == InteractionHand.OFF_HAND));
         }
         SpellVfx.castCircle(level, eye, state.firstVisualDirection == null ? view : state.firstVisualDirection);
-        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.EVOKER_CAST_SPELL, SoundSource.PLAYERS, 0.65F, 1.1F);
+        if (!isSilentSupernova(runeProgram)) {
+            level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.EVOKER_CAST_SPELL, SoundSource.PLAYERS, 0.65F, 1.1F);
+        }
 
         if (!player.getAbilities().instabuild) {
             EquipmentSlot slot = hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
@@ -471,12 +507,43 @@ public final class StaffCasting {
         }
     }
 
+    static Vec3 skyTarget(ServerLevel level, LivingEntity caster, Vec3 origin, Vec3 direction, boolean triggered) {
+        Vec3 base = origin;
+        if (!triggered) {
+            // Stop at the first solid surface. On a miss, project onto the caster's ground plane.
+            Vec3 end = origin;
+            for (int i = 1; i <= 96; i++) {
+                Vec3 next = origin.add(direction.scale(i));
+                if (!level.hasChunkAt(BlockPos.containing(next))) break;
+                end = next;
+            }
+            var hit = level.clip(new ClipContext(origin, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, caster));
+            base = hit.getType() == HitResult.Type.MISS ? new Vec3(end.x, caster.getY(), end.z) : hit.getLocation();
+        }
+        return base;
+    }
+
     private static void castProjectile(Level level, LivingEntity caster, List<ResourceLocation> runes, int runeIndex, Vec3 eye, Vec3 view, CastState state, ProjectileDef def) {
+        if ("time_stop".equals(def.kind) || "supernova".equals(def.kind) || "scarlet_wastes".equals(def.kind) || "heaven_gate".equals(def.kind)) {
+            if (!(level instanceof ServerLevel server)) return;
+            // A single field per owner, even under split or multicast.
+            boolean opened = switch (def.kind) {
+                case "time_stop" -> TimeStop.open(server, caster, eye, view, state.triggered, state.harmless);
+                case "supernova" -> Supernova.open(server, caster, eye, view, state.triggered,
+                        state.damageBoost, state.harmless, state.noBlast);
+                case "scarlet_wastes" -> ScarletWastes.open(server, caster, eye, view, state.triggered, state.harmless);
+                default -> HeavenGate.open(server, caster, eye, view, state.triggered, state.damageBoost, state.harmless);
+            };
+            if (opened) {
+                state.projectilesCast++;
+                if (state.firstVisualDirection == null) state.firstVisualDirection = view;
+            }
+            return;
+        }
         for (int i = 0; i < state.split; i++) {
             Vec3 targetView = state.nextTargetDirection(view);
             Vec3 direction = spread(targetView, i, state.split, def.spreadModifier);
             if (state.firstVisualDirection == null) state.firstVisualDirection = direction;
-            SpellVfx.castBurst(level, eye.add(direction.scale(0.48D)), direction, def.kind);
             switch (def.kind) {
                 case "spark" -> castSpark(level, caster, state, eye, direction, def);
                 case "arrow", "magic_arrow" -> castArrow(level, caster, state, eye, direction, def);
@@ -709,6 +776,7 @@ public final class StaffCasting {
         }
         SpellVfx.triggerRelease(source);
         CastState state = new CastState(9999, true, 9999);
+        state.triggered = true;
         state.split = 1;
         state.homing = source.getTags().contains(TAG_HOMING);
         state.shortHoming = source.getTags().contains(TAG_SHORT_HOMING);
@@ -911,6 +979,10 @@ public final class StaffCasting {
                 || path.startsWith("rune_magic_arrow")
                 || path.startsWith("rune_magic_bolt")
                 || path.startsWith("rune_saw_blade")
+                || path.equals("rune_time_stop")
+                || path.equals("rune_supernova")
+                || path.equals("rune_scarlet_wastes")
+                || path.equals("rune_heaven_gate")
                 || path.startsWith("rune_lightsaber");
     }
 
@@ -942,6 +1014,10 @@ public final class StaffCasting {
             case "magic_arrow" -> new ProjectileDef(kind, mode, 6.0F, 2.2D, 220, 1.0D, 0.0F, 0.0F);
             case "magic_bolt" -> new ProjectileDef(kind, mode, 10.0F, 1.4D, 120, 1.0D, 10.0F, 0.0F);
             case "saw_blade" -> new ProjectileDef(kind, mode, 4.0F, 2.8D, 120, 1.0D, 4.0F, 0.0F);
+            case "time_stop" -> new ProjectileDef(kind, mode, 0, 0, TimeStop.DURATION, 0, 0, 0);
+            case "supernova" -> new ProjectileDef(kind, mode, Supernova.DAMAGE, 0, Supernova.DURATION, 0, 0, 0);
+            case "scarlet_wastes" -> new ProjectileDef(kind, mode, 0, 0, ScarletWastes.DURATION, 0, 0, 0);
+            case "heaven_gate" -> new ProjectileDef(kind, mode, 40.0F, 0, HeavenGate.DURATION, 0, 0, 0);
             case "lightsaber" -> new ProjectileDef(kind, mode, 7.0F, 0.0D, 1, 0.4D, 0.0F, 0.0F);
             case "fireball" -> new ProjectileDef(kind, mode, 6.0F, 0.9D, 100, 1.0D, 0.0F, 2.0F);
             case "arrow" -> new ProjectileDef(kind, mode, 4.0F, 2.4D, 200, 1.0D, 0.0F, 0.0F);
@@ -957,6 +1033,10 @@ public final class StaffCasting {
                 case "magic_bolt" -> 45;
                 case "magic_arrow" -> 35;
                 case "saw_blade" -> 30;
+                case "time_stop" -> 440;
+                case "supernova" -> 480;
+                case "scarlet_wastes" -> 400;
+                case "heaven_gate" -> 320;
                 case "lightsaber" -> 25;
                 case "tnt" -> 50;
                 case "fireball" -> 30;
@@ -982,6 +1062,10 @@ public final class StaffCasting {
         return switch (projectileDef(rune).kind) {
             case "magic_bolt", "tnt" -> 10;
             case "saw_blade" -> 6;
+            case "time_stop" -> 50;
+            case "supernova" -> 70;
+            case "scarlet_wastes" -> 60;
+            case "heaven_gate" -> 40;
             case "lightsaber" -> 3;
             case "magic_arrow" -> 8;
             case "fireball" -> 6;
@@ -1215,6 +1299,7 @@ public final class StaffCasting {
         private boolean deferredProjectile;
         private String nextPayloadKind = "spark";
         private List<ResourceLocation> payloadRunes = List.of();
+        private boolean triggered;
         private String firstProjectileType;
         private Vec3 firstVisualDirection;
         private UUID casterUuid = new UUID(0L, 0L);

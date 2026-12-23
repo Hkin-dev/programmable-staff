@@ -9,10 +9,10 @@ Write a spell with rune slots—slot order decides how your magic behaves.
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-62B47A?style=flat-square)
 ![NeoForge](https://img.shields.io/badge/NeoForge-21.1.x-E07A2E?style=flat-square)
 ![Java](https://img.shields.io/badge/Java-21-5382A1?style=flat-square)
-![Version](https://img.shields.io/badge/Version-0.19.3%20Beta-7C4DFF?style=flat-square)
+![Version](https://img.shields.io/badge/Version-0.25.0%20Beta-7C4DFF?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)
 
-[⬇️ Download Mod JAR](https://github.com/Hkin-dev/programmable-staff/releases/download/v0.19.3/programmable_staff-0.19.3.jar) · [📝 Release Notes & Checksums](https://github.com/Hkin-dev/programmable-staff/releases/tag/v0.19.3) · [📖 Player Guide](docs/guide.en.md) · [🌐 简体中文](README.md)
+[⬇️ Download Mod JAR](https://github.com/Hkin-dev/programmable-staff/releases/download/v0.25.0/programmable_staff-0.25.0.jar) · [📝 Release Notes & Checksums](https://github.com/Hkin-dev/programmable-staff/releases/tag/v0.25.0) · [📖 Player Guide](docs/guide.en.md) · [🌐 简体中文](README.md)
 
 </div>
 
@@ -25,7 +25,7 @@ Write a spell with rune slots—slot order decides how your magic behaves.
 - **Order is logic**: Runes are read from the first slot rightward, so arrangement determines trajectory, triggers, and follow-up effects (see [How the Staff Runs](#staff-logic)).
 - **Chainable triggers**: Modifiers placed before a projectile alter its behavior, while trigger projectiles carry subsequent runes and cast them on collision, timer, or expiration.
 - **Four-tier progression**: Expand slots and upgrade from an Apprentice Staff to a Master Staff while keeping all installed runes, order, and added slots intact.
-- **Ready-to-play localization**: A single JAR ships with 10 locales and follows Minecraft’s language setting automatically.
+- **Ready-to-play localization**: A single JAR ships with 17 locales and follows Minecraft’s language setting automatically.
 
 ## 🧩 How Runes Work
 
@@ -51,6 +51,22 @@ Example combinations:
 *The Expert Staff editor with a Magic Bolt Rune in the first of eight slots*
 
 </div>
+
+## Experimental large-scale spells
+
+All four runes can be crafted, equipped and cast immediately. Hover over a rune or a staff that holds it to see the gold **Experimental** label and a red warning for each distinct spell.
+
+> [!WARNING]
+> Back up your world before casting. Infected creatures can carry the disease beyond the petals, and a black hole can permanently destroy terrain and the contents of chests.
+
+| Spell | Mana | Effects and risks |
+| --- | ---: | --- |
+| Heaven’s Gate | 320 | Twelve shafts of light circle the seal. The central beam expands to a radius of about 61 blocks. An exposed hostile mob can be hit by both the ring and the beam. |
+| Scarlet Wastes | 400 | A crimson rose blooms overhead for three hours with a radius of 192 blocks. Even the caster can become infected. Milk cannot cure the disease. The dead turn into roses. |
+| Black Hole · Supernova | 480 | Pulls in creatures and items within 84 blocks before erupting. The caster can die, and the shock wave can tear up surface blocks up to 160 blocks away. |
+| Time Stop | 440 | Freezes time within 128 blocks for 30 seconds, including the caster. Arrows resume their flight and stored melee hits land together when time restarts. |
+
+[See crafting ingredients and chant times](docs/guide.en.md#large-spells)
 
 <a id="staff-logic"></a>
 ## ⚙️ How the Staff Runs
@@ -78,6 +94,7 @@ flowchart TD
 | Multicast (Double / Triple / Quad / Octal / Exhaust Cast) | Affects only the **next** projectile, firing it N times while increasing this cast’s cast limit by `+(N-1)`. | No (adds casts) |
 | Split (Split Two / Three / Ten) | Turns each shot into multiple spread projectiles; remains active until reading ends. | No |
 | Projectile runes | Fires the projectile using the accumulated cast state. | Yes (1 cast) |
+| Experimental large-scale spells | Cast directly or place after a trigger projectile. | Yes (1 cast) |
 | Trigger projectiles (Collision / Timer / Expire) | **Stops** the current read immediately and stores all following runes inside the projectile; when triggered, the stored chain runs from the projectile along its flight direction without a cast-limit cap, inheriting flight modifiers and status effects such as homing, piercing, and no-gravity (Speed Boost and Damage Boost are **not** inherited). | Yes (1 cast) |
 | Digit Rune N | Jumps to slot N and continues reading; each Digit Rune triggers at most once per cast, and a single read runs at most `slots × 3` steps to prevent infinite loops. | Yes (1 cast) |
 | Self / Special runes | **Extra Mana** grants +50 mana; **Heal Self** restores 1 heart; **Spell Copy** re-casts each projectile type already cast this turn; **Alpha** re-casts the first projectile from this turn. | No |
@@ -101,9 +118,9 @@ Consider a **Sorcerer Staff** (base cast limit `2`) with six slots filled in ord
 
 ### Mana, Cooldown & Durability
 
-- **Pre-cast checks**: At 1 durability remaining a staff becomes exhausted (it will not break, and can be repaired at an anvil) and cannot cast; it also needs at least one projectile rune, must not be on cooldown, and must hold enough mana for the entire chain before chanting begins.
-- **Upfront mana & regen**: Projectile runes cost `15–50` mana, most other runes cost `5`, and Restore Mana Rune refunds `20`; total cost is checked before chanting and deducted once upon release. Mana regenerates automatically over game time at the staff’s regen/s rate without needing to hold it constantly.
-- **Chant duration & canceling**: Chant time is `ceil((10 + sum of rune chant ticks) / staff cast speed)` with a minimum of `4` ticks (`20` ticks = `1` second). Projectiles add `+3–10` ticks, most modifiers add `+1`, strong modifiers (split, homing, multicast, etc.) add `+2–12`, and Charge Reduce Rune subtracts `10`. Releasing early cancels the cast with zero mana, durability, or cooldown cost.
+- **Pre-cast checks**: At 1 durability remaining a staff becomes exhausted (it will not break, and can be repaired at an anvil) and cannot cast; it also needs at least one projectile or large-scale spell rune, must not be on cooldown, and must hold enough mana for the entire chain before chanting begins.
+- **Upfront mana & regen**: Standard projectiles cost `15–50` mana, large-scale spells cost `320–480`, most other runes cost `5`, and Restore Mana Rune refunds `20`; total cost is checked before chanting and deducted once upon release. Mana regenerates automatically over game time at the staff’s regen/s rate without needing to hold it constantly.
+- **Chant duration & canceling**: Chant time is `ceil((10 + sum of rune chant ticks) / staff cast speed)` with a minimum of `4` ticks (`20` ticks = `1` second). Standard projectiles add `+3–10` ticks, large-scale spells add `+40–70`, most modifiers add `+1`, strong modifiers (split, homing, multicast, etc.) add `+2–12`, and Charge Reduce Rune subtracts `10`. Releasing early cancels the cast with zero mana, durability, or cooldown cost.
 - **Durability & per-staff cooldown**: Each successful cast consumes `1` durability; cooldown equals `base cooldown − 1s per Cooldown Reduce Rune` (minimum `0`). Cooldown is tracked independently per staff item.
 - **Aiming & target perception**: Casts aim along your crosshair by default. **Farsight** runes enable long-range single-target selection, while **Wide Perception** runes enable close-range multi-target selection, cycling selected targets across fired projectiles.
 
@@ -149,14 +166,14 @@ To experiment freely, open the **Programmable Staff** tab in Creative for all fo
 | Mod loader | NeoForge `21.1.x` |
 | Java runtime | Java `21` |
 
-1. Download `programmable_staff-0.19.3.jar` from the [Release page](https://github.com/Hkin-dev/programmable-staff/releases/tag/v0.19.3).
+1. Download `programmable_staff-0.25.0.jar` from the [Release page](https://github.com/Hkin-dev/programmable-staff/releases/tag/v0.25.0).
 2. Place it into your instance’s `mods` folder. When updating, disable any older copy and restart the game. Note: the NeoForge mod list shows the official Chinese title **可编程法杖**.
 
 > [!IMPORTANT]
 > For multiplayer, install the exact same mod version on the server and on every player’s client.
 
 <details>
-<summary>View the 10 built-in locales</summary>
+<summary>View the 17 built-in locales</summary>
 
 A single JAR includes translations for all of the following, selectable in Minecraft’s language settings:
 
@@ -170,6 +187,13 @@ A single JAR includes translations for all of the following, selectable in Minec
 - Portuguese, Brazil (`pt_br`)
 - French (`fr_fr`)
 - German (`de_de`)
+- Italian (`it_it`)
+- Dutch (`nl_nl`)
+- Polish (`pl_pl`)
+- Russian (`ru_ru`)
+- Ukrainian (`uk_ua`)
+- Turkish (`tr_tr`)
+- Indonesian (`id_id`)
 
 </details>
 
@@ -182,7 +206,7 @@ Install **JDK 21** and run the included Gradle Wrapper from the repository root 
 | Windows PowerShell | `.\gradlew.bat build` |
 | Linux / macOS | `sh ./gradlew build` |
 
-The compiled mod JAR is written to `build/libs/programmable_staff-0.19.3.jar`.
+The compiled mod JAR is written to `build/libs/programmable_staff-0.25.0.jar`.
 
 <details>
 <summary>Development tests (GameTest)</summary>

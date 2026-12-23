@@ -1,0 +1,47 @@
+{
+  "nova_birth": {
+    "subtitle": "subtitles.programmable_staff.nova_birth",
+    "sounds": [
+      {
+        "name": "programmable_staff:nova_birth",
+        "attenuation_distance": 216
+      }
+    ]
+  },
+  "nova_vortex": {
+    "subtitle": "subtitles.programmable_staff.nova_vortex",
+    "sounds": [
+      {
+        "name": "programmable_staff:nova_vortex",
+        "attenuation_distance": 216
+      }
+    ]
+  },
+  "nova_spiral": {
+    "subtitle": "subtitles.programmable_staff.nova_vortex",
+    "sounds": [
+      {
+        "name": "programmable_staff:nova_spiral",
+        "attenuation_distance": 216
+      }
+    ]
+  },
+  "nova_collapse": {
+    "subtitle": "subtitles.programmable_staff.nova_collapse",
+    "sounds": [
+      {
+        "name": "programmable_staff:nova_collapse",
+        "attenuation_distance": 216
+      }
+    ]
+  },
+  "nova_burst": {
+    "subtitle": "subtitles.programmable_staff.nova_burst",
+    "sounds": [
+      {
+        "name": "programmable_staff:nova_burst",
+        "attenuation_distance": 216
+      }
+    ]
+  }
+}

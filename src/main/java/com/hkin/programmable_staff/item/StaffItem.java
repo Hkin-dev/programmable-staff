@@ -8,7 +8,7 @@ import com.hkin.programmable_staff.spell.StaffTargeting;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -33,6 +33,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 
@@ -189,7 +190,7 @@ public class StaffItem extends Item {
 
     @Override
     public void onUseTick(Level level, LivingEntity livingEntity, ItemStack stack, int remainingUseDuration) {
-        if (!(level instanceof ServerLevel serverLevel)) {
+        if (!(level instanceof ServerLevel)) {
             return;
         }
 
@@ -199,10 +200,9 @@ public class StaffItem extends Item {
             return;
         }
 
-        Vec3 focus = chantFocus(livingEntity);
-        if (usedTicks == requiredTicks) {
-            serverLevel.sendParticles(ParticleTypes.WITCH, focus.x, focus.y, focus.z,
-                    8, 0.18D, 0.18D, 0.18D, 0.03D);
+        if (usedTicks == requiredTicks && !StaffCasting.isSilentSupernova(
+                stack.getOrDefault(ModDataComponents.STAFF_DATA.get(), StaffData.EMPTY).runes())) {
+            Vec3 focus = chantFocus(livingEntity);
             level.playSound(null, focus.x, focus.y, focus.z,
                     SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.75F, 1.35F);
         }
@@ -219,7 +219,9 @@ public class StaffItem extends Item {
         if (right.lengthSqr() > 1.0E-6D) {
             right = right.normalize();
         }
-        double handSide = livingEntity.getUsedItemHand() == InteractionHand.MAIN_HAND ? 0.32D : -0.32D;
+        boolean main = livingEntity.getUsedItemHand() == InteractionHand.MAIN_HAND;
+        boolean rightMain = livingEntity.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;
+        double handSide = main == rightMain ? 0.32D : -0.32D;
         return livingEntity.getEyePosition(1.0F)
                 .add(view.scale(0.65D))
                 .add(right.scale(handSide))
@@ -270,6 +272,7 @@ public class StaffItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         StaffData data = stack.getOrDefault(ModDataComponents.STAFF_DATA.get(), StaffData.EMPTY);
+        appendExperimentalWarnings(data, tooltip);
         tooltip.add(Component.translatable("tooltip.programmable_staff.summary.mana")
                 .withStyle(ChatFormatting.GRAY)
                 .append(Component.literal(Math.max(0, data.mana()) + " / " + stats.maxMana())
@@ -310,6 +313,17 @@ public class StaffItem extends Item {
 
         if (data.upgradeCount() > 0) {
             tooltip.add(Component.translatable("tooltip.programmable_staff.upgrades", data.upgradeCount()));
+        }
+    }
+
+    private static void appendExperimentalWarnings(StaffData data, List<Component> tooltip) {
+        var seen = new HashSet<SpellRuneItem>();
+        for (ResourceLocation id : data.runes()) {
+            if (StaffData.isEmptySlot(id) || !(BuiltInRegistries.ITEM.get(id) instanceof SpellRuneItem spell)
+                    || !spell.isExperimental() || !seen.add(spell)) continue;
+            if (seen.size() == 1) tooltip.add(SpellRuneItem.experimentalLabel());
+            tooltip.add(Component.translatable(spell.getDescriptionId()).withStyle(ChatFormatting.GRAY)
+                    .append(" · ").append(spell.riskWarning()));
         }
     }
 

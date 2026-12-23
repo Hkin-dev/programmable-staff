@@ -3,6 +3,18 @@
   "minVersion": "0.8",
   "package": "com.hkin.programmable_staff.client.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["StaffHumanoidPoseMixin", "StaffHeldLayerMixin", "StaffHeldItemMixin"],
-  "injectors": {"defaultRequire": 1}
+  "client": [
+    "StaffHumanoidPoseMixin",
+    "StaffHeldLayerMixin",
+    "StaffHeldItemMixin",
+    "ScarletCloudMixin",
+    "TimeDropMixin",
+    "TimeInterpolationMixin",
+    "TimeParticleEngineMixin",
+    "TimeParticleMixin",
+    "TimeRiderMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }
