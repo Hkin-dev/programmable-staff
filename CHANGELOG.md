@@ -1,5 +1,21 @@
 # 版本记录 · Changelog
 
+## 0.91.0-beta.5 · GitHub 预发布 / Pre-release
+
+本次下载包含下方 beta.4 的法杖合成与扩槽调整。白化时，每发弹体命中第一物质前的最后一次反弹必须发生在冰、浮冰或蓝冰上。紫水晶块和紫水晶簇不再充当镜面。翠玉残片 IX 的线索已更新。
+
+This release includes the crafting and slot changes listed under beta.4 below. For Albedo, each projectile must make its final bounce off ice, packed ice or blue ice before hitting Prima Materia. Amethyst blocks and clusters no longer count. Updated the clue on Emerald Tablet IX.
+
+## 0.91.0-beta.4 · 内部测试 / Internal testing
+
+取消法杖升阶，四把常规杖改为工作台独立合成。每把法杖均可扩槽 10 次，每次用一张符文槽升级模板和一颗钻石。旧杖已扩次数保留，探索杖固定槽不变。
+
+远古城市普通宝箱和冰箱各有 15% 概率额外生成一张模板。模板无法从零合成。工作台中心放原模板，四角放铜锭，四边放紫水晶碎片，产出两张。
+
+Craft the four regular staffs independently. Each staff allows ten expansions at a smithing table, each costing a Rune Slot Upgrade Template and a diamond. Previous expansions count. Fixed slots stay in place.
+
+Ancient City chests and ice boxes each have a 15% chance to contain a template. To make two copies, place one template in the center of the crafting table, copper ingots in all four corners and amethyst shards along the sides.
+
 ## 0.91.0-beta.3 · NeoForge · Minecraft 1.21.1–1.21.11
 
 11 个游戏版本共用一份 Java 21 模组包。按游戏版本选择注册、存档、配方、物品渲染和施法特效的实现。玩法沿用 beta.2。安装前停用旧版并备份世界。[加载器与验证范围](docs/compatibility.md)

@@ -473,10 +473,31 @@ public class OpusGameTests {
         l.setDayTime(18000);
         try {
             h.assertTrue(MagnumOpus.dark(l,prima),"full moon and darkness");
-            for (var dir:List.of(Direction.EAST,Direction.EAST,Direction.WEST,Direction.SOUTH,Direction.EAST,Direction.WEST,Direction.SOUTH)) {
-                int step=prima.getPersistentData().getInt("test");
-                var outside=BlockPos.containing(center).relative(dir,4);
-                l.setBlock(outside,Blocks.PACKED_ICE.defaultBlockState(),2);
+            record Bounce(Direction direction, net.minecraft.world.level.block.Block block, int expected) {}
+            var bounces=List.of(
+                    new Bounce(Direction.EAST,Blocks.PACKED_ICE,1),
+                    new Bounce(Direction.EAST,Blocks.PACKED_ICE,1),
+                    new Bounce(Direction.WEST,Blocks.PACKED_ICE,2),
+                    new Bounce(Direction.SOUTH,Blocks.PACKED_ICE,0), // illuminated projectile
+                    new Bounce(Direction.EAST,Blocks.ICE,1),
+                    new Bounce(Direction.WEST,Blocks.AMETHYST_BLOCK,0),
+                    new Bounce(Direction.EAST,Blocks.BLUE_ICE,1),
+                    new Bounce(Direction.WEST,Blocks.AMETHYST_CLUSTER,0),
+                    new Bounce(Direction.EAST,Blocks.ICE,1),
+                    new Bounce(Direction.WEST,Blocks.PACKED_ICE,2),
+                    new Bounce(Direction.SOUTH,Blocks.BLUE_ICE,3));
+            for (int step=0;step<bounces.size();step++) {
+                var bounce=bounces.get(step);
+                var dir=bounce.direction();
+                // Keep the cluster's own light out of the target cell.
+                var outside=BlockPos.containing(center).relative(dir,6);
+                var surface=bounce.block().defaultBlockState();
+                if (bounce.block()==Blocks.AMETHYST_CLUSTER) {
+                    l.setBlock(outside.relative(dir),Blocks.STONE.defaultBlockState(),2);
+                    surface=surface.setValue(net.minecraft.world.level.block.AmethystClusterBlock.FACING,dir.getOpposite());
+                }
+                l.setBlock(outside,surface,2);
+                h.assertTrue(MagnumOpus.dark(l,prima),"light changed at "+bounce);
                 var axis=Vec3.atLowerCornerOf(dir.getNormal());
                 var shot=new ElementalProjectile(ModEntities.MINI_MAGIC_BOLT.get(),l);
                 shot.setPos(center.add(axis.scale(2)));
@@ -487,13 +508,15 @@ public class OpusGameTests {
                 shot.addTag(StaffCasting.TAG_CASTER_UUID_PREFIX+p.getUUID());
                 if(step==3)shot.addTag(StaffCasting.TAG_ILLUMINATE);
                 l.addFreshEntity(shot);
-                for (int t=0;t<6 && shot.isAlive();t++) l.tickNonPassenger(shot);
+                for (int t=0;t<10 && shot.isAlive();t++) l.tickNonPassenger(shot);
                 h.assertTrue(!shot.isAlive(),"missed swept hit "+step);
-                h.assertTrue(prima.getItem().is(step==6?MOON.get():PRIMA.get()),"charge result "+step);
-                if (step<6) h.assertTrue(prima.getPersistentData().getCompound("programmable_staff_wash").getInt("hits")==new int[]{1,1,2,0,1,2}[step],"wrong direction count "+step);
-                h.assertTrue(done(p,"albedo") == (step==6),"albedo at "+step);
-                prima.getPersistentData().putInt("test",step+1);
+                boolean complete=bounce.expected()==3;
+                h.assertTrue(prima.getItem().is(complete?MOON.get():PRIMA.get()),"charge result "+bounce);
+                if (!complete) h.assertTrue(prima.getPersistentData().getCompound("programmable_staff_wash")
+                        .getInt("hits")==bounce.expected(),"wrong direction count "+bounce);
+                h.assertTrue(done(p,"albedo") == complete,"albedo at "+bounce);
                 l.setBlock(outside,Blocks.AIR.defaultBlockState(),2);
+                if (bounce.block()==Blocks.AMETHYST_CLUSTER) l.setBlock(outside.relative(dir),Blocks.AIR.defaultBlockState(),2);
             }
         } finally { l.setDayTime(old); prima.discard(); l.getServer().getPlayerList().remove(p); }
         h.succeed();

@@ -10,9 +10,8 @@ public record ContentRules(String creativeIcon, String runeBase, int triggerMana
                            boolean staffPriorWorkPenalty, boolean allowConflictingStaffEnchantments,
                            Item runeUpgradeCorner, List<ItemLike> runeUpgradeSteps,
                            Item collisionIngredient,
-                           Item timerIngredient, Pattern template, int maxUpgrades, List<Expansion> slots) {
-    public record Expansion(String id, String staff, Item material, int requires) {}
-    public record Pattern(List<String> pattern, Map<Character, ItemLike> keys, Item unlock, String criterion) {
+                           Item timerIngredient, Pattern template, int maxUpgrades, Item slotMaterial) {
+    public record Pattern(List<String> pattern, Map<Character, ItemLike> keys, ItemLike unlock, String criterion, int count) {
         public static Pattern read(Definition row) {
             var lines = row.strings("pattern");
             if (lines.isEmpty() || lines.size() > 3 || lines.getFirst().length() > 3
@@ -27,7 +26,9 @@ public record ContentRules(String creativeIcon, String runeBase, int triggerMana
             var used = new HashSet<Character>();
             for (String line : lines) for (char ch : line.toCharArray()) if (ch != ' ') used.add(ch);
             if (!used.equals(keys.keySet())) throw row.error("Crafting grid and keys disagree");
-            var result = new Pattern(lines, Map.copyOf(keys), row.vanilla("unlock"), row.text("criterion"));
+            int count = row.integer("count", 1);
+            if (count < 1 || count > 64) throw row.error("Invalid output count");
+            var result = new Pattern(lines, Map.copyOf(keys), row.ingredient(row.text("unlock")), row.text("criterion"), count);
             row.finish();
             return result;
         }
@@ -37,23 +38,13 @@ public record ContentRules(String creativeIcon, String runeBase, int triggerMana
 
     private static ContentRules read() {
         var row = Definition.file("rules");
-        var slots = new ArrayList<Expansion>();
-        int maxUpgrades = row.positive("maxUpgrades");
-        Set<String> ids = new HashSet<>();
-        for (var entry : row.list("slots")) {
-            var slot = new Expansion(entry.text("id"), entry.text("staff"), entry.vanilla("material"), entry.integer("requires"));
-            if (slot.requires() < 0 || slot.requires() >= maxUpgrades || !ids.add(slot.id()))
-                throw entry.error("Invalid or duplicate expansion " + slot.id());
-            slots.add(slot);
-            entry.finish();
-        }
         float slayerDamage = (float) row.number("slayerDamagePerLevel");
         if (slayerDamage < 0) throw row.error("Negative slayerDamagePerLevel");
         var rules = new ContentRules(row.text("creativeIcon"), row.text("runeBase"), row.integer("triggerMana"), slayerDamage,
                 row.flag("staffPriorWorkPenalty"), row.flag("allowConflictingStaffEnchantments"),
                 row.vanilla("runeUpgradeCorner"), row.strings("runeUpgradeSteps").stream().map(row::ingredient).toList(),
                 row.vanilla("collisionIngredient"), row.vanilla("timerIngredient"),
-                Pattern.read(row.child("template")), maxUpgrades, List.copyOf(slots));
+                Pattern.read(row.child("template")), row.positive("maxUpgrades"), row.vanilla("slotMaterial"));
         row.finish();
         return rules;
     }

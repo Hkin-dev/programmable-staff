@@ -7,4 +7,4 @@
 | GitHub、Modrinth、CurseForge 发布 | [发布手册](publishing.md) · [多语言文案](listings/README.md) · [MC 百科介绍稿](mcmod.zh-CN.md) |
 | 素材与授权 | [项目许可](../LICENSE) · [第三方资源](../THIRD_PARTY_NOTICES.md) |
 
-当前指南对应 0.91.0-beta.3。下载 [0.25.0 Beta](https://github.com/Hkin-dev/programmable-staff/releases/tag/v0.25.0) 的玩家请使用[旧版指南](https://github.com/Hkin-dev/programmable-staff/blob/v0.25.0/docs/guide.zh-CN.md)。
+当前指南对应 0.91.0-beta.5。下载 [0.25.0 Beta](https://github.com/Hkin-dev/programmable-staff/releases/tag/v0.25.0) 的玩家请使用[旧版指南](https://github.com/Hkin-dev/programmable-staff/blob/v0.25.0/docs/guide.zh-CN.md)。

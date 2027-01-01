@@ -20,16 +20,13 @@ import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.conditions.IConditionBuilder;
 import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
-import net.neoforged.neoforge.registries.DeferredItem;
 
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 public class ModRecipeProvider extends RecipeProvider implements IConditionBuilder {
@@ -51,19 +48,17 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
         for (var entry : StaffCatalog.entries()) {
             var staff = ModItems.ref(entry.id());
             if (entry.craft() != null) savePattern(output, RecipeCategory.COMBAT, staff.get(), entry.craft());
-            if (entry.upgrade() != null) {
-                var recipe = entry.upgrade();
-                saveStaffUpgradeRecipe(output, entry.id(), ModItems.ref(recipe.from()), recipe.material(), staff, 0);
-            }
         }
-        for (var slot : rules.slots()) {
-            saveStaffUpgradeRecipe(output, slot.id(), ModItems.ref(slot.staff()), slot.material(), null, slot.requires());
-        }
+        // Include legacy items from existing worlds. Exploration loot carries the master item ID.
+        var bases = Ingredient.of(ModItems.registeredStaffs().toArray(Item[]::new));
+        var expansion = new StaffUpgradeRecipe(Ingredient.of(ModItems.SLOT_UPGRADE.get()),
+                bases, Ingredient.of(rules.slotMaterial()));
+        output.accept(ResourceLocation.fromNamespaceAndPath(ProgrammableStaff.MODID, "staff_slot_upgrade"), expansion, null);
         ModItems.registeredRunes().filter(rune -> rune.recipe().craftable()).forEach(rune -> saveRune(output, rune));
     }
 
     private void savePattern(RecipeOutput output, RecipeCategory category, Item result, ContentRules.Pattern recipe) {
-        var builder = ShapedRecipeBuilder.shaped(category, result);
+        var builder = ShapedRecipeBuilder.shaped(category, result, recipe.count());
         recipe.pattern().forEach(builder::pattern);
         recipe.keys().forEach(builder::define);
         builder.unlockedBy(recipe.criterion(), has(recipe.unlock())).save(output);
@@ -113,13 +108,5 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
         }
         items.forEach(builder::requires);
         builder.save(output);
-    }
-
-    private void saveStaffUpgradeRecipe(RecipeOutput output, String id, DeferredItem<Item> base,
-                                        ItemLike catalyst, DeferredItem<Item> result, int requiredUpgrades) {
-        var recipe = new StaffUpgradeRecipe(
-                Ingredient.of(ModItems.SLOT_UPGRADE.get()), Ingredient.of(base.get()), Ingredient.of(catalyst),
-                Optional.ofNullable(result).map(item -> new ItemStack(item.get())), requiredUpgrades);
-        output.accept(ResourceLocation.fromNamespaceAndPath(ProgrammableStaff.MODID, id), recipe, null);
     }
 }

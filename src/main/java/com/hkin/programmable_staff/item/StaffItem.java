@@ -460,7 +460,7 @@ public class StaffItem extends Item {
             }
         }
         if (data.upgradeCount() > 0) {
-            tooltip.add(ItemTooltip.line("upgrades", ItemTooltip.number(data.upgradeCount())));
+            tooltip.add(ItemTooltip.line("upgrades", ItemTooltip.number(data.upgradeCount() + "/" + ContentRules.INSTANCE.maxUpgrades())));
         }
     }
 

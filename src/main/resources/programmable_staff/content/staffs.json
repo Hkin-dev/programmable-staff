@@ -43,9 +43,19 @@
       "visible": true,
       "repair": "amethyst_shard",
       "thumbnail": "material_staff/{id}",
-      "upgrade": {
-        "from": "apprentice_staff_v2",
-        "material": "gold_ingot"
+      "craft": {
+        "pattern": [
+          " CI",
+          " S ",
+          "S  "
+        ],
+        "keys": {
+          "C": "copper_ingot",
+          "I": "gold_ingot",
+          "S": "stick"
+        },
+        "unlock": "gold_ingot",
+        "criterion": "has_gold_ingot"
       }
     },
     {
@@ -62,9 +72,19 @@
       "visible": true,
       "repair": "quartz",
       "thumbnail": "material_staff/{id}",
-      "upgrade": {
-        "from": "sorcerer_staff",
-        "material": "netherite_ingot"
+      "craft": {
+        "pattern": [
+          " CI",
+          " S ",
+          "S  "
+        ],
+        "keys": {
+          "C": "copper_ingot",
+          "I": "netherite_ingot",
+          "S": "stick"
+        },
+        "unlock": "netherite_ingot",
+        "criterion": "has_netherite_ingot"
       }
     },
     {
@@ -81,9 +101,19 @@
       "visible": true,
       "repair": "blaze_rod",
       "thumbnail": "material_staff/{id}",
-      "upgrade": {
-        "from": "expert_staff",
-        "material": "nether_star"
+      "craft": {
+        "pattern": [
+          " CI",
+          " S ",
+          "S  "
+        ],
+        "keys": {
+          "C": "copper_ingot",
+          "I": "nether_star",
+          "S": "stick"
+        },
+        "unlock": "nether_star",
+        "criterion": "has_nether_star"
       }
     },
     {

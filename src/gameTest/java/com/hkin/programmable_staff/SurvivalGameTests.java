@@ -2,6 +2,9 @@ package com.hkin.programmable_staff;
 
 import com.hkin.programmable_staff.spell.ContentFixtures;
 import static com.hkin.programmable_staff.spell.TriggerFixtures.*;
+import com.hkin.programmable_staff.component.Exploration;
+import com.hkin.programmable_staff.content.ExplorationLoot;
+import com.hkin.programmable_staff.content.StaffCatalog;
 import com.hkin.programmable_staff.component.ModDataComponents;
 import com.hkin.programmable_staff.component.StaffData;
 import com.hkin.programmable_staff.item.ModItems;
@@ -137,15 +140,13 @@ public class SurvivalGameTests {
         staff.set(ModDataComponents.STAFF_DATA.get(), saved);
         var smith = new SmithingMenu(1, player.getInventory());
         smith.getSlot(1).set(staff);
-        smith.getSlot(2).set(new ItemStack(Items.AMETHYST_SHARD));
+        smith.getSlot(2).set(new ItemStack(Items.DIAMOND));
         helper.assertTrue(!smith.getSlot(3).hasItem(), "Template is required");
         smith.getSlot(0).set(new ItemStack(ModItems.SLOT_UPGRADE.get()));
         ItemStack once = smith.getSlot(3).getItem().copy();
         helper.assertTrue(once.is(ContentFixtures.APPRENTICE_STAFF.get()), "First smithing result");
         helper.assertTrue(((StaffItem) once.getItem()).slotCapacity(once) == 5 && once.getDamageValue() == 125, "First expansion");
         smith.getSlot(1).set(once);
-        helper.assertTrue(!smith.getSlot(3).hasItem(), "First expansion cannot repeat");
-        smith.getSlot(2).set(new ItemStack(Items.DIAMOND));
         ItemStack twice = smith.getSlot(3).getItem().copy();
         helper.assertTrue(((StaffItem) twice.getItem()).slotCapacity(twice) == 6, "Second expansion");
         var edit = new StaffEditMenu(2, player.getInventory(), twice, 0);
@@ -154,28 +155,70 @@ public class SurvivalGameTests {
         helper.assertTrue(twice.get(ModDataComponents.STAFF_DATA.get()).runes().get(5).equals(ContentFixtures.RUNE_SPEED_BOOST.getId()),
                 "Expanded slot did not save");
         smith.getSlot(1).set(twice);
-        helper.assertTrue(!smith.getSlot(3).hasItem(), "Second expansion cannot repeat");
-        smith.getSlot(2).set(new ItemStack(Items.GOLD_INGOT));
-        ItemStack sorcerer = smith.getSlot(3).getItem().copy();
-        helper.assertTrue(sorcerer.is(ContentFixtures.SORCERER_STAFF.get()), "Sorcerer upgrade");
-        helper.assertTrue(sorcerer.getHoverName().getString().equals("Legacy Staff") && sorcerer.getDamageValue() == 175, "Name or wear");
-        StaffData after = sorcerer.get(ModDataComponents.STAFF_DATA.get());
-        helper.assertTrue(((StaffItem) sorcerer.getItem()).maxMana(sorcerer) == 350
+        helper.assertTrue(smith.getSlot(3).hasItem(), "Old twice-expanded staffs can continue");
+        var after = twice.get(ModDataComponents.STAFF_DATA.get());
+        helper.assertTrue(twice.getHoverName().getString().equals("Legacy Staff") && twice.getDamageValue() == 125
                 && after.cooldownUntilTick() == 200 && after.mana() == 240 && after.upgradeCount() == 2
-                && after.runes().equals(twice.get(ModDataComponents.STAFF_DATA.get()).runes()), "Program or state lost");
-        smith.getSlot(1).set(sorcerer);
-        smith.getSlot(2).set(new ItemStack(Items.NETHERITE_INGOT));
-        ItemStack expert = smith.getSlot(3).getItem().copy();
-        helper.assertTrue(expert.is(ContentFixtures.EXPERT_STAFF.get()), "Expert upgrade");
-        smith.getSlot(1).set(expert);
-        smith.getSlot(2).set(new ItemStack(Items.NETHER_STAR));
-        ItemStack master = smith.getSlot(3).getItem().copy();
-        helper.assertTrue(master.is(ContentFixtures.MASTER_STAFF.get()) && after.runes().equals(master.get(ModDataComponents.STAFF_DATA.get()).runes()),
-                "Master upgrade lost program");
-        smith.getSlot(3).onTake(player, master);
-        helper.assertTrue(!smith.getSlot(0).hasItem() && !smith.getSlot(1).hasItem()
-                && !smith.getSlot(2).hasItem(), "Smithing inputs must be consumed");
+                && after.runes().subList(0, 3).equals(saved.runes()), "Program or state lost");
         helper.succeed();
+    }
+
+    @GameTest(template = "survival_qa_room")
+    public static void expandAllStaffsWithoutPromotion(GameTestHelper h) {
+        var player = h.makeMockPlayer(GameType.SURVIVAL);
+        var removed = List.of(Items.GOLD_INGOT, Items.NETHERITE_INGOT, Items.NETHER_STAR, Items.AMETHYST_SHARD);
+        var random = net.minecraft.util.RandomSource.create(43);
+        var staffs = new java.util.ArrayList<ItemStack>();
+        // Check the shipped catalog, including hidden legacy items. Test-only probes have no data pack recipes.
+        StaffCatalog.entries().forEach(entry -> staffs.add(ModItems.ref(entry.id()).toStack()));
+        int registered = staffs.size();
+        ExplorationLoot.pools().values().stream().flatMap(List::stream).distinct()
+                .forEach(design -> staffs.add(design.roll(random)));
+        h.assertTrue(registered >= 27 && staffs.size() == registered + 32, "Legacy and exploration staffs");
+        for (var original : staffs) {
+            var roll = Exploration.of(original);
+            var current = original.copy();
+            int start = ((StaffItem) original.getItem()).slotCapacity(original);
+            var smith = new SmithingMenu(1, player.getInventory());
+            smith.getSlot(0).set(ModItems.SLOT_UPGRADE.toStack());
+            smith.getSlot(1).set(current);
+            for (var invalid : removed) {
+                smith.getSlot(2).set(new ItemStack(invalid));
+                h.assertTrue(!smith.getSlot(3).hasItem(), "Old promotion " + invalid);
+            }
+            for (int count = 1; count <= 10; count++) {
+                smith.getSlot(0).set(ModItems.SLOT_UPGRADE.toStack());
+                smith.getSlot(1).set(current);
+                smith.getSlot(2).set(new ItemStack(Items.DIAMOND));
+                var expanded = smith.getSlot(3).remove(1);
+                h.assertTrue(expanded.is(original.getItem()), "Missing expansion " + count + " for " + original);
+                var data = current.getOrDefault(ModDataComponents.STAFF_DATA.get(), StaffData.EMPTY);
+                var expected = current.copy();
+                expected.set(ModDataComponents.STAFF_DATA.get(), data.withUpgradeCount(count));
+                h.assertTrue(ItemStack.isSameItemSameComponents(expanded, expected), "Lost staff components");
+                smith.getSlot(3).onTake(player, expanded);
+                h.assertTrue(!smith.getSlot(0).hasItem() && !smith.getSlot(1).hasItem()
+                        && !smith.getSlot(2).hasItem(), "Smithing inputs must be consumed");
+                current = expanded;
+            }
+            var editor = new StaffEditMenu(2, player.getInventory(), current, 0);
+            h.assertTrue(editor.slotCapacity == start + 10, "Expected ten new slots");
+            for (int i = 0; i < editor.slotCapacity; i++) {
+                h.assertTrue(editor.getSlot(i).mayPickup(player) != roll.fixed(i), "Unexpected lock at " + i);
+            }
+            editor.getSlot(start + 9).set(new ItemStack(ContentFixtures.RUNE_SPEED_BOOST.get()));
+            h.assertTrue(current.get(ModDataComponents.STAFF_DATA.get()).runes().get(start + 9)
+                    .equals(ContentFixtures.RUNE_SPEED_BOOST.getId()), "Last slot did not save");
+            var access = h.getLevel().registryAccess();
+            var loaded = ItemStack.parse(access, current.save(access)).orElseThrow();
+            h.assertTrue(ItemStack.matches(current, loaded), "Expanded program failed to reload");
+            smith.getSlot(0).set(ModItems.SLOT_UPGRADE.toStack());
+            smith.getSlot(1).set(loaded);
+            smith.getSlot(2).set(new ItemStack(Items.DIAMOND));
+            h.assertTrue(!smith.getSlot(3).hasItem(), "Eleventh expansion");
+        }
+        System.out.println("Slot expansion: " + staffs.size() + " staffs x 10, fixed slots, save/reload and cap verified");
+        h.succeed();
     }
 
     @GameTest(template = "survival_qa_room", timeoutTicks = 350, batch = "real_summons")

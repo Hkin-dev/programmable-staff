@@ -11,4 +11,4 @@ python ports/check.py
 .\gradlew.bat runGameTestServer -PstaffUniversalTest
 ~~~
 
-发布时将 **build/libs/programmable_staff-0.91.0-beta.3-universal.jar** 复制为 programmable_staff-0.91.0-beta.3.jar。普通 Gradle JAR 是 1.21.1 中间产物。各版本从 src/main/java 取同一份源码，再应用 ports 中的适配。启动时只注册当前版本的事件和注入，资源覆盖层负责切换配方与模型。最后一条命令将通用包解到测试目录，运行 1.21.1 服务端测试。[验证范围](compatibility.md)
+发布时将 **build/libs/programmable_staff-0.91.0-beta.5-universal.jar** 复制为 programmable_staff-0.91.0-beta.5.jar。普通 Gradle JAR 是 1.21.1 中间产物。各版本从 src/main/java 取同一份源码，再应用 ports 中的适配。启动时只注册当前版本的事件和注入，资源覆盖层负责切换配方与模型。最后一条命令将通用包解到测试目录，运行 1.21.1 服务端测试。[验证范围](compatibility.md)

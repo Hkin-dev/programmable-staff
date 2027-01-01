@@ -1,16 +1,24 @@
 {
-  "type": "programmable_staff:staff_upgrade",
-  "addition": {
-    "item": "minecraft:nether_star"
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "I": {
+      "item": "minecraft:nether_star"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
   },
-  "base": {
-    "item": "programmable_staff:expert_staff"
-  },
+  "pattern": [
+    " CI",
+    " S ",
+    "S  "
+  ],
   "result": {
     "count": 1,
     "id": "programmable_staff:master_staff"
-  },
-  "template": {
-    "item": "programmable_staff:slot_upgrade_component"
   }
 }

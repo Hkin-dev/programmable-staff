@@ -8,17 +8,17 @@
     "C": {
       "item": "minecraft:copper_ingot"
     },
-    "L": {
-      "item": "minecraft:lapis_lazuli"
+    "T": {
+      "item": "programmable_staff:slot_upgrade_component"
     }
   },
   "pattern": [
     "CAC",
-    "ALA",
+    "ATA",
     "CAC"
   ],
   "result": {
-    "count": 1,
+    "count": 2,
     "id": "programmable_staff:slot_upgrade_component"
   }
 }

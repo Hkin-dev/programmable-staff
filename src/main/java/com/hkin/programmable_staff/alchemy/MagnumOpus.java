@@ -154,8 +154,7 @@ public final class MagnumOpus {
         var block = l.getBlockState(pos);
         var tag = shot.getPersistentData();
         tag.remove(MIRROR);
-        if (!(block.is(Blocks.AMETHYST_BLOCK) || block.is(Blocks.AMETHYST_CLUSTER) || block.is(Blocks.ICE)
-                || block.is(Blocks.PACKED_ICE) || block.is(Blocks.BLUE_ICE))) return;
+        if (!(block.is(Blocks.ICE) || block.is(Blocks.PACKED_ICE) || block.is(Blocks.BLUE_ICE))) return;
         tag.putLong(MIRROR,pos.asLong());
         if (!luminous(shot)) {
             int n = tag.getInt(LAST);

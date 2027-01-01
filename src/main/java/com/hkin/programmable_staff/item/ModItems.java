@@ -1,6 +1,7 @@
 package com.hkin.programmable_staff.item;
 
 import com.hkin.programmable_staff.ProgrammableStaff;
+import com.hkin.programmable_staff.content.ContentRules;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.chat.Component;
@@ -38,7 +39,8 @@ public class ModItems {
             () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)) {
                 @Override
                 public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-                    tooltip.add(ItemTooltip.line("slot_template_purpose"));
+                    tooltip.add(ItemTooltip.line("slot_template_purpose", ItemTooltip.number(ContentRules.INSTANCE.maxUpgrades())));
+                    tooltip.add(ItemTooltip.line("slot_template_copy"));
                 }
             });
 

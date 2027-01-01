@@ -1,11 +1,91 @@
 {
   "type": "programmable_staff:staff_upgrade",
   "addition": {
-    "item": "minecraft:amethyst_shard"
+    "item": "minecraft:diamond"
   },
-  "base": {
-    "item": "programmable_staff:apprentice_staff_v2"
-  },
+  "base": [
+    {
+      "item": "programmable_staff:apprentice_staff_v2"
+    },
+    {
+      "item": "programmable_staff:sorcerer_staff"
+    },
+    {
+      "item": "programmable_staff:expert_staff"
+    },
+    {
+      "item": "programmable_staff:master_staff"
+    },
+    {
+      "item": "programmable_staff:gale_staff"
+    },
+    {
+      "item": "programmable_staff:weaver_staff"
+    },
+    {
+      "item": "programmable_staff:siege_staff"
+    },
+    {
+      "item": "programmable_staff:conduit_staff"
+    },
+    {
+      "item": "programmable_staff:chaos_staff"
+    },
+    {
+      "item": "programmable_staff:test_staff"
+    },
+    {
+      "item": "programmable_staff:material_staff_01"
+    },
+    {
+      "item": "programmable_staff:material_staff_02"
+    },
+    {
+      "item": "programmable_staff:material_staff_03"
+    },
+    {
+      "item": "programmable_staff:material_staff_04"
+    },
+    {
+      "item": "programmable_staff:material_staff_05"
+    },
+    {
+      "item": "programmable_staff:material_staff_06"
+    },
+    {
+      "item": "programmable_staff:material_staff_07"
+    },
+    {
+      "item": "programmable_staff:material_staff_08"
+    },
+    {
+      "item": "programmable_staff:material_staff_09"
+    },
+    {
+      "item": "programmable_staff:material_staff_10"
+    },
+    {
+      "item": "programmable_staff:material_staff_11"
+    },
+    {
+      "item": "programmable_staff:material_staff_12"
+    },
+    {
+      "item": "programmable_staff:material_staff_13"
+    },
+    {
+      "item": "programmable_staff:material_staff_14"
+    },
+    {
+      "item": "programmable_staff:material_staff_15"
+    },
+    {
+      "item": "programmable_staff:material_staff_16"
+    },
+    {
+      "item": "programmable_staff:material_staff_17"
+    }
+  ],
   "template": {
     "item": "programmable_staff:slot_upgrade_component"
   }

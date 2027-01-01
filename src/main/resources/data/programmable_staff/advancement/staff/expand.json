@@ -21,18 +21,11 @@
       "conditions": {
         "recipe_id": "programmable_staff:staff_slot_upgrade"
       }
-    },
-    "staff_slot_upgrade_second": {
-      "trigger": "minecraft:recipe_crafted",
-      "conditions": {
-        "recipe_id": "programmable_staff:staff_slot_upgrade_second"
-      }
     }
   },
   "requirements": [
     [
-      "staff_slot_upgrade",
-      "staff_slot_upgrade_second"
+      "staff_slot_upgrade"
     ]
   ]
 }

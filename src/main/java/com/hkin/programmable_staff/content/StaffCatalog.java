@@ -10,9 +10,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 public final class StaffCatalog {
-    public record Upgrade(String from, Item material) {}
     public record Entry(String id, StaffItem.StaffStats stats, Rarity rarity, StaffItem.Traits traits,
-                        ContentRules.Pattern craft, Upgrade upgrade) {
+                        ContentRules.Pattern craft) {
         StaffItem create() {
             return new StaffItem(new Item.Properties().stacksTo(1).durability(stats.durability()).rarity(rarity), stats, traits);
         }
@@ -47,20 +46,13 @@ public final class StaffCatalog {
             var traits = new StaffItem.Traits(row.flag("visible", false), row.has("repair") ? row.vanilla("repair") : null,
                     path -> thumbnail.replace("{id}", path));
             var craft = row.has("craft") ? ContentRules.Pattern.read(row.child("craft")) : null;
-            Upgrade upgrade = null;
-            if (row.has("upgrade")) {
-                if (craft != null) throw row.error("Choose one recipe per staff");
-                var recipe = row.child("upgrade");
-                upgrade = new Upgrade(recipe.text("from"), recipe.vanilla("material"));
-                recipe.finish();
-            }
             if (row.has("appearance")) {
-                if (traits.showInCreative() || craft != null || upgrade != null)
+                if (traits.showInCreative() || craft != null)
                     throw row.error("Numbered appearances must stay out of progression");
                 if (numbered.putIfAbsent(row.positive("appearance"), id) != null)
                     throw row.error("Duplicate appearance number");
             }
-            add(new Entry(id, stats, row.rarity(), traits, craft, upgrade));
+            add(new Entry(id, stats, row.rarity(), traits, craft));
             row.finish();
         }
         readNumbered(root.list("numbered"), numbered);
@@ -69,12 +61,7 @@ public final class StaffCatalog {
         appearances = List.copyOf(numbered.values());
         root.finish();
         require(ContentRules.INSTANCE.creativeIcon());
-        for (var slot : ContentRules.INSTANCE.slots()) require(slot.staff());
         for (var item : entries.values()) {
-            Set<String> path = new LinkedHashSet<>();
-            for (Entry step = item; step.upgrade() != null; step = require(step.upgrade().from())) {
-                if (!path.add(step.id())) throw new IllegalArgumentException("Cyclic staff upgrade " + path);
-            }
             ModItems.register(item.id(), item::create);
         }
     }
@@ -108,7 +95,7 @@ public final class StaffCatalog {
                 var band = bands.ceilingEntry(index);
                 if (band == null) throw new IllegalArgumentException("No stat template for " + id);
                 var template = band.getValue();
-                add(new Entry(id, template.stats(), template.rarity(), StaffItem.Traits.NUMBERED, null, null));
+                add(new Entry(id, template.stats(), template.rarity(), StaffItem.Traits.NUMBERED, null));
             }
         } catch (IOException e) {
             throw new UncheckedIOException(e);

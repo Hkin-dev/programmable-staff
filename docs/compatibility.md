@@ -2,7 +2,7 @@
 
 [首页](../README.md) · [Build](build.en.md) · [从源码构建](build.zh-CN.md)
 
-**0.91.0-beta.3 · Java 21**。下表各版本共用一个 JAR。启动器里先选好对应的 Minecraft 和 NeoForge，实例的 mods 目录仅保留一份可编程法杖。跨游戏版本转移世界前请保留备份。
+**0.91.0-beta.5 · Java 21**。下表中的单人实测记录来自 beta.3，beta.5 的验证范围见表下方。下表各版本共用一个 JAR。启动器里先选好对应的 Minecraft 和 NeoForge，实例的 mods 目录仅保留一份可编程法杖。跨游戏版本转移世界前请保留备份。
 
 **One JAR for all eleven versions.** Install the matching NeoForge build and Java 21. Keep one copy of the mod per instance. Back up worlds before changing game versions.
 
@@ -20,7 +20,13 @@
 | 1.21.10 | 21.10.64 | 21.10.64 | 施法、保存、NBT 核验 / Cast, save, inspect NBT |
 | 1.21.11 | 21.11.45 | 21.11.45 | 施法、保存、NBT 核验 / Cast, save, inspect NBT |
 
-## 验证范围 / Test coverage
+## 0.91.0-beta.5 验证范围 / Test coverage
+
+11 个目标已编译并检查资源覆盖层，每个版本加载的配方集包含 205 条配方。1.21.1 服务端通过 309 项 GameTest，覆盖工作台、锻造台和远古城市战利品。另在 1.21.1 / NeoForge 21.1.235 单人生存世界验证了白化的镜面判定。未对 beta.5 重跑其余十版的客户端，也未验证跨机联机和跨版本存档迁移。
+
+All eleven targets compiled and passed the resource checks, including 205 recipes per version. All 309 server GameTests passed on 1.21.1, including crafting, smithing and Ancient City loot. Albedo was tested in Survival on 1.21.1 / NeoForge 21.1.235. The other ten clients, multiplayer and world migration were not tested on beta.5. The earlier eleven-client results below refer to beta.3.
+
+## 0.91.0-beta.3 验证记录 / Previous results
 
 - 11 个独立单人客户端使用同一候选包。每版进入新世界，核对 206 条配方，测试组件将远视、短距追踪、碰撞触发小型魔法弹和小型魔法弹装入学徒杖。打开编辑菜单，吟唱并施放，观察到两枚弹体，法力从 100 变为 45。11 份存档都核对了法杖、四槽顺序和剩余法力。1.21.1～1.21.7 另用新进程重开存档，确认配装和费用。
 - 打包检查发现候选包漏注册了 1.21.1 的公共 Mixin 配置。发布包仅修正加载器描述，已对照全部文件。修正后验证了 22 项配置和各版注入目标，使用发布包解出的代码及资源在 1.21.1 / NeoForge 21.1.228 上通过 308 项服务端 GameTest。修正后未重跑图形客户端。
@@ -78,7 +84,7 @@
 ## 每个候选的交付条件
 
 1. 为目标锁定 Java、Gradle 插件、游戏、加载器和所需 API 依赖。替换 `ProgrammableStaff`、`ModItems` 的注册与事件入口，移植网络 `StaffCastAnimationPayload`、编辑菜单、`PreviousRelease` 的注册别名与 Mixin；共享施法规则和资源尽量维持同一份。
-2. 对最终 JAR 校验加载器描述、精确游戏范围和实际依赖，检查配方、语言和贴图。分别启动干净客户端与独立服务端，测试玩家连接、符文编辑与同步、释放法术、锻造升阶和旧数据重存。跨大版本不承诺向下打开新世界；用副本验证实际支持的升级路径。
+2. 对最终 JAR 校验加载器描述、精确游戏范围和实际依赖，检查配方、语言和贴图。分别启动干净客户端与独立服务端，测试玩家连接、符文编辑与同步、释放法术、锻造扩槽和旧数据重存。跨大版本不承诺向下打开新世界；用副本验证实际支持的升级路径。
 3. 保存提交、Java/加载器精确版、JAR 哈希、客户端及服务端证据，再将该组合加入已支持清单。例：未来可用 `programmable_staff-<版本>-mc1.21.1-fabric.jar` 与 `programmable_staff-<版本>-mc1.20.1-forge.jar` 并列分发；分别勾选各自通过验证的游戏/加载器、声明依赖。三个分发平台共用匹配的同哈希文件。
 
 ## 重新查询

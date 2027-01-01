@@ -4,7 +4,7 @@
 
 同一版本在 GitHub Releases、Modrinth 和 CurseForge 分发同一份玩家 JAR。代码中的模组 ID 为 `programmable_staff`，中文名为「可编程法杖」，英文名为 **Programmable Staff**。平台上选用同一个项目持续更新，各语言共用一份 JAR。16 套平台简介、正文、安装说明和图注可从[多语言上架文案](listings/README.md)选择。
 
-## 0.91.0-beta.3 通用包
+## 0.91.0-beta.5 通用包
 
 [11 个目标和验证范围](compatibility.md) · [通用构建步骤](build.zh-CN.md)。发布附件只放一份玩家 JAR，另附同一提交的源码 ZIP 和 SHA256SUMS.txt。
 
@@ -40,7 +40,7 @@
 
 ## 版本、分支与发布包
 
-- 本轮版本为 **0.91.0-beta.3**。对应 Git 标签为 `v0.91.0-beta.3`，GitHub 勾选 pre-release，Modrinth 和 CurseForge 选择 Beta。正式版 `1.0.0` 按项目计划另行确定。
+- 本轮版本为 **0.91.0-beta.5**。对应 Git 标签为 `v0.91.0-beta.5`，GitHub 勾选 pre-release，Modrinth 和 CurseForge 选择 Beta。正式版 `1.0.0` 按项目计划另行确定。
 - 从需要发布的提交生成版本。对齐 `gradle.properties` 的 `mod_version`、JAR 内元数据、发布标题、变更记录与文件名。文件已有用户下载后，修订内容请递增版本号。
 - 一个游戏版本和加载器足够时，继续在仓库主分支维护。增加并行维护线时，可使用 `mc/<游戏版本>/<加载器>` 分支，例如 `mc/1.21.1/neoforge`；每条线各自持有正确的依赖、资源格式和测试。
 - 同一发布只包含一个玩家包时，沿用 `programmable_staff-<版本>.jar`。未来一个版本号对应多个不同 JAR 时，可在发布副本文件名加后缀，例如 `programmable_staff-<版本>-mc<游戏版本>-<加载器>.jar`。若多个文件由同一提交构建，可以挂在同一个版本标签下；若来自不同维护分支，为每个目标打独立标签，例如 `v<版本>-mc1.21.1-neoforge`，以便追溯其源码。Modrinth 和 CurseForge 的游戏版本、加载器、更新日志及文件哈希均按实际上传的文件记录。

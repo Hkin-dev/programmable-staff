@@ -1,4 +1,4 @@
-# 施法规则 · 0.91.0-beta.3
+# 施法规则 · 0.91.0-beta.5
 
 [百科首页](README.md) · [符文图鉴](runes.md) · [配装实验](builds.md) · [English](casting.en.md)
 

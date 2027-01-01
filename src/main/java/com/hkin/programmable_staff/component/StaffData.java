@@ -113,8 +113,4 @@ public record StaffData(int mana, int lastRegenTick, int cooldownUntilTick, int 
         newRunes.remove(index);
         return new StaffData(mana, lastRegenTick, cooldownUntilTick, upgradeCount, List.copyOf(newRunes));
     }
-
-    public boolean canUpgrade() {
-        return upgradeCount < 7;
-    }
 }

@@ -1,4 +1,4 @@
-# 配装实验 · 0.91.0-beta.3
+# 配装实验 · 0.91.0-beta.5
 
 [百科首页](README.md) · [符文图鉴](runes.md) · [施法规则](casting.md)
 

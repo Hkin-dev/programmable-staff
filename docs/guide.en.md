@@ -1,4 +1,4 @@
-# Survival guide · 0.91.0-beta.3
+# Survival guide · 0.91.0-beta.5
 
 [Project home](../README.en.md) · [Casting rules](wiki/casting.en.md) · [简体中文指南](guide.zh-CN.md)
 
@@ -30,7 +30,7 @@ Editing a staff requires **Mana Tide**, even in Creative. Combine a glass bottle
 
 **Consumable runes** Black Hole Bolt and TNT runes, including collision, timer and expiration variants, cost one rune per selected slot on a successful cast. Carried spells are paid for at launch. Splitting or triggering again costs no extra runes. Infinity preserves spell runes at full mana cost. All other runes remain reusable, including Supernova.
 
-Reopen the editor with Mana Tide to recover or rearrange runes. If the spell costs more than the staff can hold, remove runes, enchant the staff or upgrade it. Blood Pact can cover a mana shortfall with health, leaving at least half a heart.
+Reopen the editor with Mana Tide to recover or rearrange runes. If the spell costs more than the staff can hold, remove runes, enchant the staff or use another staff. Blood Pact can cover a mana shortfall with health, leaving at least half a heart.
 
 ## Try a two-rune spell
 
@@ -47,18 +47,30 @@ Equip **Front and Back Cast → Magic Bolt → Arrow** in that order. Release on
 
 Place a Blank Rune in the center of the crafting table, lapis lazuli in each corner and a compass on each side. This makes one reusable Front and Back Cast Rune. It adds 20 mana and 2 ticks of chant time. The bolt and arrow setup costs 50 mana in total.
 
-## Add slots or upgrade your staff
+## Craft staffs and expand rune slots
 
-Craft a **Rune Slot Upgrade Template** by placing copper ingots in the four corners, lapis lazuli in the center and amethyst shards in the four remaining spaces. Each smithing operation uses one template.
+Craft any of the four staffs directly at a crafting table. Put a copper ingot in the top middle, the core material from the table below in the top right, and sticks in the center and bottom left.
 
-At a smithing table, place the **template on the left, the staff in the middle and the upgrade material on the right**. Use an amethyst shard to add a fifth slot to the Apprentice Staff, then a diamond for a sixth. You can also go straight to the next staff tier. Installed runes keep their positions, and the extra slots carry over.
+**Find your first Rune Slot Upgrade Template** in an Ancient City chest or ice box. Each has a separate 15% chance to generate one template alongside its other loot.
 
-| Staff | How to obtain it | Base slots | Maximum mana | Anvil repair material |
+**Copy a template** at a crafting table. The grid below consumes one template, four copper ingots and four amethyst shards and yields two templates. Keep one for the next copy.
+
+| Left | Middle | Right |
+| --- | --- | --- |
+| Copper ingot | Amethyst shard | Copper ingot |
+| Amethyst shard | **Template** | Amethyst shard |
+| Copper ingot | Amethyst shard | Copper ingot |
+
+**Add a slot** at a smithing table. Put the **template on the left, the staff in the middle and a diamond on the right**. Each expansion consumes one template and one diamond and adds one editable slot at the end. Every staff allows 10 expansions, including any already applied. Names, enchantments, durability, mana, cooldowns and rune positions stay intact.
+
+All 32 exploration staffs can go from 10 to 20 editable slots. Their 1–3 fixed slots stay in place and are counted separately.
+
+| Staff | Core material | Slots (base → full) | Maximum mana | Anvil repair material |
 | --- | --- | ---: | ---: | --- |
-| Apprentice Staff | Crafting table | 4 | 100 | Copper ingot |
-| Sorcerer Staff | Apprentice Staff + gold ingot | 6 | 200 | Amethyst shard |
-| Expert Staff | Sorcerer Staff + netherite ingot | 8 | 400 | Nether quartz |
-| Master Staff | Expert Staff + nether star | 10 | 800 | Blaze rod |
+| Apprentice Staff | Iron ingot | 4 → 14 | 100 | Copper ingot |
+| Sorcerer Staff | Gold ingot | 6 → 16 | 200 | Amethyst shard |
+| Expert Staff | Netherite ingot | 8 → 18 | 400 | Nether quartz |
+| Master Staff | Nether star | 10 → 20 | 800 | Blaze rod |
 
 To experiment in Creative, open the **Programmable Staff** tab for all four staffs and the rune selection.
 

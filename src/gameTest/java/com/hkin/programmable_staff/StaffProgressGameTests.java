@@ -93,17 +93,35 @@ public class StaffProgressGameTests {
             p.getInventory().setItem(0,staff);
             p.inventoryMenu.broadcastChanges();
             h.assertTrue(done(p,"root") && done(p,"apprentice"), "staff inventory");
-            var steps = List.of("expand","sorcerer","expert","master");
-            var materials = List.of(Items.AMETHYST_SHARD,Items.GOLD_INGOT,Items.NETHERITE_INGOT,Items.NETHER_STAR);
+            for (int i : List.of(1, 3, 7, 9)) craft.getSlot(i).set(new ItemStack(Items.COPPER_INGOT));
+            for (int i : List.of(2, 4, 6, 8)) craft.getSlot(i).set(new ItemStack(Items.AMETHYST_SHARD));
+            craft.getSlot(5).set(new ItemStack(Items.LAPIS_LAZULI));
+            h.assertTrue(!craft.getSlot(0).hasItem(), "Template must not be craftable from scratch");
+            craft.getSlot(5).set(ModItems.SLOT_UPGRADE.toStack());
+            var copies = craft.getSlot(0).remove(2);
+            craft.getSlot(0).onTake(p,copies);
+            h.assertTrue(copies.is(ModItems.SLOT_UPGRADE.get()) && copies.getCount() == 2, "Copy template");
+            for (int i=1; i<=9; i++) h.assertTrue(!craft.getSlot(i).hasItem(), "Unconsumed material " + i);
+            var smith = new SmithingMenu(2,p.getInventory());
+            smith.getSlot(0).set(copies);
+            smith.getSlot(1).set(staff);
+            smith.getSlot(2).set(new ItemStack(Items.DIAMOND));
+            h.assertTrue(!done(p,"expand") && smith.getSlot(3).hasItem(), "expansion preview");
+            var expanded = smith.getSlot(3).remove(1);
+            smith.getSlot(3).onTake(p,expanded);
+            h.assertTrue(done(p,"expand") && smith.getSlot(0).getItem().getCount() == 1, "expansion costs one copy");
+            var steps = List.of("master","expert","sorcerer");
+            var materials = List.of(Items.NETHER_STAR,Items.NETHERITE_INGOT,Items.GOLD_INGOT);
             for (int i=0; i<steps.size(); i++) {
-                var smith = new SmithingMenu(2,p.getInventory());
-                smith.getSlot(0).set(ModItems.SLOT_UPGRADE.toStack());
-                smith.getSlot(1).set(staff);
-                smith.getSlot(2).set(new ItemStack(materials.get(i)));
-                h.assertTrue(!done(p,steps.get(i)) && smith.getSlot(3).hasItem(), "preview " + steps.get(i));
-                staff = smith.getSlot(3).remove(1);
-                smith.getSlot(3).onTake(p,staff);
-                h.assertTrue(done(p,steps.get(i)), "missing " + steps.get(i));
+                var step = steps.get(i);
+                craft.getSlot(2).set(new ItemStack(Items.COPPER_INGOT));
+                craft.getSlot(3).set(new ItemStack(materials.get(i)));
+                craft.getSlot(5).set(new ItemStack(Items.STICK));
+                craft.getSlot(7).set(new ItemStack(Items.STICK));
+                h.assertTrue(!done(p,step) && craft.getSlot(0).hasItem(), "preview " + step);
+                var result = craft.getSlot(0).remove(1);
+                craft.getSlot(0).onTake(p,result);
+                h.assertTrue(result.is(ModItems.ref(step+"_staff").get()) && done(p,step), "craft " + step);
             }
         } finally { p.server.getPlayerList().remove(p); }
         h.succeed();
@@ -179,7 +197,7 @@ public class StaffProgressGameTests {
             var found = ExplorationLoot.pools().values().iterator().next().getFirst().roll(p.getRandom());
             p.setItemInHand(InteractionHand.MAIN_HAND,found);
             p.inventoryMenu.broadcastChanges();
-            h.assertTrue(!done(p,"master"), "loot is not smithing");
+            h.assertTrue(!done(p,"master"), "loot is not crafting");
             cast(p,500,"mini_magic_bolt");
             h.assertTrue(!done(p,"master") && done(p,"cast"), "exploration");
         } finally {

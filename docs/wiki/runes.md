@@ -1,4 +1,4 @@
-# 符文图鉴 · 0.91.0-beta.3
+# 符文图鉴 · 0.91.0-beta.5
 
 [百科首页](README.md) · [配装实验](builds.md) · [附魔与工具](equipment.md)
 

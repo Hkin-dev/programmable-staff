@@ -1,6 +1,6 @@
 # 可编程法杖 · 玩家百科
 
-**0.91.0-beta.3**　Minecraft Java 1.21.1–1.21.11 · NeoForge · Java 21
+**0.91.0-beta.5**　Minecraft Java 1.21.1–1.21.11 · NeoForge · Java 21
 
 第一次玩？从[生存指南](../guide.zh-CN.md)开始，准备学徒杖、火花弹和一瓶魔力瓶。拿到第一把杖后，可以直接照着[配装实验](builds.md)试射。
 
@@ -23,7 +23,7 @@
 
 **为什么法杖还有空格，却只能放一发？** 槽位数决定能装多少枚。施法数量决定这一层能读多少道法术。学徒杖有 4 格，默认每轮只能读 1 道外层法术。
 
-**切换版本后配方对不上？** 先在模组列表核对版本。这里记录的是 0.91.0-beta.3。使用 0.25.0 Beta 时，请按[旧版指南](https://github.com/Hkin-dev/programmable-staff/blob/v0.25.0/docs/guide.zh-CN.md)操作。
+**切换版本后配方对不上？** 先在模组列表核对版本。这里记录的是 0.91.0-beta.5。使用 0.25.0 Beta 时，请按[旧版指南](https://github.com/Hkin-dev/programmable-staff/blob/v0.25.0/docs/guide.zh-CN.md)操作。
 
 ## 隐藏支线
 

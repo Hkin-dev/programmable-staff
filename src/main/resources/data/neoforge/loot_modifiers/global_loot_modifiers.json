@@ -3,6 +3,7 @@
   "entries": [
     "programmable_staff:exploration",
     "programmable_staff:opus",
-    "programmable_staff:ancient_city_runes"
+    "programmable_staff:ancient_city_runes",
+    "programmable_staff:slot_template"
   ]
 }

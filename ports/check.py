@@ -103,7 +103,23 @@ def verify_archive():
                             if n.startswith(layer + base)
                         }
                     )
-            assert sum("/recipe/" in n for n in active) == 206
+            recipes = {
+                n.rsplit("/", 1)[1][:-5]: json.loads(z.read(path))
+                for n, path in active.items() if "/recipe/" in n
+            }
+            assert len(recipes) == 205, v
+            assert [name for name, r in recipes.items() if r["type"] == MOD + ":staff_upgrade"] == ["staff_slot_upgrade"]
+            expansion = recipes["staff_slot_upgrade"]
+            assert expansion["addition"] in ["minecraft:diamond", {"item": "minecraft:diamond"}]
+            assert len(expansion["base"]) == 27 and "result" not in expansion
+            for name in ("apprentice_staff_v2", "sorcerer_staff", "expert_staff", "master_staff"):
+                assert recipes[name]["type"] == "minecraft:crafting_shaped"
+            copy = recipes["slot_upgrade_component"]
+            template = MOD + ":slot_upgrade_component"
+            assert copy["pattern"] == ["CAC", "ATA", "CAC"]
+            assert copy["key"]["T"] in [template, {"item": template}]
+            assert copy["result"] == {"id": template, "count": 2}
+            assert f"data/{MOD}/loot_table/chests/slot_template.json" in active
             assert sum("/models/item/" in n for n in active) == 362
             assert sum("/items/" in n and n.startswith("assets/") for n in active) == (
                 362 if res >= 46 else 0

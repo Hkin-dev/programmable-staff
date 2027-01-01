@@ -12,30 +12,18 @@
   "template": {
     "pattern": [
       "CAC",
-      "ALA",
+      "ATA",
       "CAC"
     ],
     "keys": {
       "C": "copper_ingot",
       "A": "amethyst_shard",
-      "L": "lapis_lazuli"
+      "T": "programmable_staff:slot_upgrade_component"
     },
-    "unlock": "amethyst_shard",
-    "criterion": "has_amethyst"
+    "unlock": "programmable_staff:slot_upgrade_component",
+    "criterion": "has_template",
+    "count": 2
   },
-  "maxUpgrades": 7,
-  "slots": [
-    {
-      "id": "staff_slot_upgrade",
-      "staff": "apprentice_staff_v2",
-      "material": "amethyst_shard",
-      "requires": 0
-    },
-    {
-      "id": "staff_slot_upgrade_second",
-      "staff": "apprentice_staff_v2",
-      "material": "diamond",
-      "requires": 1
-    }
-  ]
+  "maxUpgrades": 10,
+  "slotMaterial": "diamond"
 }
