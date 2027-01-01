@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "programmable_staff:blood_pact",
+    "programmable_staff:soulbound",
+    "programmable_staff:battle_focus",
+    "programmable_staff:mana_barrier"
+  ]
+}

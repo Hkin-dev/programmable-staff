@@ -1,0 +1,23 @@
+{
+  "parent": "programmable_staff:staff/tide",
+  "display": {
+    "icon": {
+      "id": "programmable_staff:spell_rune_v2"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.staff.install.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.staff.install.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

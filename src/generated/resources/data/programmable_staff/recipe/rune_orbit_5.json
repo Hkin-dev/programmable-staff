@@ -1,13 +1,21 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "ingredients": [
-    {
+  "key": {
+    "D": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "R": {
       "item": "programmable_staff:rune_orbit_4"
     },
-    {
-      "item": "minecraft:echo_shard"
+    "X": {
+      "item": "minecraft:netherite_scrap"
     }
+  },
+  "pattern": [
+    "DXD",
+    "XRX",
+    "DXD"
   ],
   "result": {
     "count": 1,

@@ -4,6 +4,11 @@
   "package": "com.hkin.programmable_staff.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "StaffLinkMixin",
+    "StaffTabMixin",
+    "CalmCameraMixin",
+    "SunSightCameraMixin",
+    "SpellLaunchMixin",
     "StaffHumanoidPoseMixin",
     "StaffHeldLayerMixin",
     "StaffHeldItemMixin",

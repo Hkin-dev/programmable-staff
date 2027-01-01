@@ -10,6 +10,10 @@ public class ModDataComponents {
     public static final DeferredRegister.DataComponents DATA_COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, ProgrammableStaff.MODID);
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Exploration>> EXPLORATION =
+            DATA_COMPONENTS.registerComponentType("exploration", builder -> builder.persistent(Exploration.CODEC)
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.fromCodec(Exploration.CODEC)));
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<StaffData>> STAFF_DATA =
             DATA_COMPONENTS.registerComponentType("staff_data",
                     builder -> builder

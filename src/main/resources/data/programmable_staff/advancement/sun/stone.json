@@ -1,0 +1,23 @@
+{
+  "parent": "programmable_staff:sun/seed",
+  "display": {
+    "icon": {
+      "id": "programmable_staff:sun_stone"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.sun.stone.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.sun.stone.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

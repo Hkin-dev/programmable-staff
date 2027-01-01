@@ -1,0 +1,23 @@
+{
+  "parent": "programmable_staff:staff/return_blood",
+  "display": {
+    "icon": {
+      "id": "minecraft:fermented_spider_eye"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.staff.last_heart.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.staff.last_heart.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

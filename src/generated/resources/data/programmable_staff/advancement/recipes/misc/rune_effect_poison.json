@@ -5,7 +5,12 @@
       "conditions": {
         "items": [
           {
-            "items": "minecraft:spider_eye"
+            "components": {
+              "minecraft:potion_contents": {
+                "potion": "minecraft:poison"
+              }
+            },
+            "items": "minecraft:potion"
           }
         ]
       },

@@ -1,0 +1,2472 @@
+[
+  {
+    "id": "rune_damage_boost",
+    "type": "damage_boost",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 5,
+    "stat": "damage_boost",
+    "effects": {
+      "damageBoost": 2.0
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "quartz",
+        "netherite_scrap"
+      ]
+    },
+    "statFrom": "damageBoost"
+  },
+  {
+    "id": "rune_short_homing",
+    "type": "short_homing",
+    "rarity": "rare",
+    "mana": 10,
+    "chant": 5,
+    "stat": "short_homing",
+    "directive": "homing",
+    "value": 6,
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "quartz",
+        "ender_pearl"
+      ]
+    }
+  },
+  {
+    "id": "rune_homing",
+    "type": "homing",
+    "rarity": "rare",
+    "mana": 15,
+    "chant": 5,
+    "stat": "homing",
+    "directive": "homing",
+    "value": 12,
+    "recipe": {
+      "shape": "upgrade",
+      "previous": "rune_short_homing"
+    }
+  },
+  {
+    "id": "rune_blink_homing",
+    "type": "blink_homing",
+    "rarity": "rare",
+    "mana": 20,
+    "chant": 5,
+    "stat": "blink_homing",
+    "directive": "homing",
+    "value": 18,
+    "recipe": {
+      "shape": "upgrade",
+      "previous": "rune_homing"
+    }
+  },
+  {
+    "id": "rune_homing_4",
+    "type": "homing_4",
+    "rarity": "epic",
+    "mana": 25,
+    "chant": 5,
+    "stat": "homing_4",
+    "directive": "homing",
+    "value": 24,
+    "recipe": {
+      "shape": "upgrade",
+      "previous": "rune_blink_homing"
+    }
+  },
+  {
+    "id": "rune_homing_5",
+    "type": "homing_5",
+    "rarity": "epic",
+    "mana": 30,
+    "chant": 5,
+    "stat": "homing_5",
+    "directive": "homing",
+    "value": 32,
+    "recipe": {
+      "shape": "upgrade",
+      "previous": "rune_homing_4"
+    }
+  },
+  {
+    "id": "rune_speed_boost",
+    "type": "speed_boost",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 5,
+    "stat": "speed_boost",
+    "effects": {
+      "speedBoost": 0.25
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "quartz",
+        "sugar"
+      ]
+    },
+    "statFrom": "speedBoost"
+  },
+  {
+    "id": "rune_speed_reduce",
+    "type": "speed_reduce",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 5,
+    "stat": "speed_reduce",
+    "effects": {
+      "speedBoost": -0.2
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "quartz",
+        "ice"
+      ]
+    },
+    "statFrom": "speedBoost"
+  },
+  {
+    "id": "rune_split_two",
+    "type": "split_two",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 10,
+    "stat": "split_two",
+    "effects": {
+      "split": 2
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "redstone",
+        "gold_ingot"
+      ]
+    },
+    "statFrom": "split"
+  },
+  {
+    "id": "rune_split_three",
+    "type": "split_three",
+    "rarity": "uncommon",
+    "mana": 30,
+    "chant": 15,
+    "stat": "split_three",
+    "effects": {
+      "split": 3
+    },
+    "recipe": {
+      "shape": "upgrade",
+      "previous": "rune_split_two"
+    },
+    "statFrom": "split"
+  },
+  {
+    "id": "rune_split_ten",
+    "type": "split_ten",
+    "rarity": "rare",
+    "mana": 100,
+    "chant": 50,
+    "stat": "split_ten",
+    "effects": {
+      "split": 10
+    },
+    "recipe": {
+      "shape": "upgrade",
+      "previous": "rune_split_three"
+    },
+    "statFrom": "split"
+  },
+  {
+    "id": "rune_trigger_burn",
+    "type": "trigger_burn",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 5,
+    "stat": "base",
+    "effects": {
+      "triggerBurn": true
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "quartz",
+        "fire_charge"
+      ]
+    }
+  },
+  {
+    "id": "rune_mana_restore",
+    "type": "mana_restore",
+    "rarity": "uncommon",
+    "mana": -50,
+    "chant": 20,
+    "stat": "mana_restore",
+    "effects": {
+      "mana": 20
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "quartz",
+        "lapis_lazuli"
+      ]
+    }
+  },
+  {
+    "id": "rune_cooldown_reduce",
+    "type": "cooldown_reduce",
+    "rarity": "uncommon",
+    "mana": 10,
+    "chant": 0,
+    "stat": "cooldown_reduce",
+    "effects": {
+      "cooldownReduceTicks": 20
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "quartz",
+        "redstone"
+      ]
+    },
+    "statFrom": "cooldownReduceTicks",
+    "statScale": 0.05
+  },
+  {
+    "id": "rune_charge_reduce",
+    "type": "charge_reduce",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": -50,
+    "stat": "charge_reduce",
+    "directive": "chant",
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "redstone",
+        "sugar"
+      ]
+    }
+  },
+  {
+    "id": "rune_extra_mana",
+    "type": "extra_mana",
+    "rarity": "uncommon",
+    "mana": 0,
+    "chant": 1,
+    "stat": "extra_mana",
+    "effects": {
+      "mana": 50
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "quartz",
+        "lapis_block"
+      ]
+    },
+    "statFrom": "mana"
+  },
+  {
+    "id": "rune_phasing",
+    "type": "phasing",
+    "rarity": "rare",
+    "mana": 100,
+    "chant": 25,
+    "stat": "phasing",
+    "effects": {
+      "phasing": true
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "quartz",
+        "chorus_fruit"
+      ]
+    }
+  },
+  {
+    "id": "rune_no_gravity",
+    "type": "no_gravity",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 5,
+    "stat": "no_gravity",
+    "effects": {
+      "noGravity": true,
+      "gravity": false
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "quartz",
+        "feather"
+      ]
+    }
+  },
+  {
+    "id": "rune_gravity",
+    "type": "gravity",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 5,
+    "stat": "gravity",
+    "effects": {
+      "gravity": true,
+      "noGravity": false
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "quartz",
+        "anvil"
+      ]
+    }
+  },
+  {
+    "id": "rune_piercing",
+    "type": "piercing",
+    "rarity": "uncommon",
+    "mana": 100,
+    "chant": 20,
+    "stat": "piercing",
+    "effects": {
+      "piercing": true
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "quartz",
+        "crossbow"
+      ]
+    }
+  },
+  {
+    "id": "rune_ricochet",
+    "type": "ricochet",
+    "rarity": "uncommon",
+    "mana": 10,
+    "chant": 5,
+    "stat": "base",
+    "flight": "ricochet",
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "iron_nugget",
+        "slime_ball"
+      ]
+    }
+  },
+  {
+    "id": "rune_turnback",
+    "type": "turnback",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 5,
+    "stat": "base",
+    "flight": "turnback",
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "redstone",
+        "compass"
+      ]
+    }
+  },
+  {
+    "id": "rune_spiral",
+    "type": "spiral",
+    "rarity": "uncommon",
+    "mana": 10,
+    "chant": 5,
+    "stat": "base",
+    "flight": "spiral",
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "quartz",
+        "nautilus_shell"
+      ]
+    }
+  },
+  {
+    "id": "rune_wave",
+    "type": "wave",
+    "rarity": "uncommon",
+    "mana": 10,
+    "chant": 5,
+    "stat": "base",
+    "flight": "wave",
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "feather",
+        "prismarine_shard"
+      ]
+    }
+  },
+  {
+    "id": "rune_scatter",
+    "type": "scatter",
+    "rarity": "uncommon",
+    "mana": 10,
+    "chant": 5,
+    "stat": "base",
+    "flight": "scatter",
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "flint",
+        "gunpowder"
+      ]
+    }
+  },
+  {
+    "id": "rune_focus",
+    "type": "focus",
+    "rarity": "rare",
+    "mana": 10,
+    "chant": 5,
+    "stat": "base",
+    "flight": "focus",
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "amethyst_shard",
+        "spyglass"
+      ]
+    }
+  },
+  {
+    "id": "rune_diverge",
+    "type": "diverge",
+    "rarity": "uncommon",
+    "mana": 10,
+    "chant": 5,
+    "stat": "base",
+    "flight": "diverge",
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "gunpowder",
+        "pufferfish"
+      ]
+    }
+  },
+  {
+    "id": "rune_vertical",
+    "type": "vertical",
+    "rarity": "uncommon",
+    "mana": 10,
+    "chant": 5,
+    "stat": "base",
+    "flight": "vertical",
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "firework_rocket",
+        "feather"
+      ]
+    }
+  },
+  {
+    "id": "rune_reverse",
+    "type": "reverse",
+    "rarity": "uncommon",
+    "mana": 10,
+    "chant": 5,
+    "stat": "base",
+    "flight": "reverse",
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "flint",
+        "compass"
+      ]
+    }
+  },
+  {
+    "id": "rune_wall_glide",
+    "type": "wall_glide",
+    "rarity": "uncommon",
+    "mana": 10,
+    "chant": 5,
+    "stat": "base",
+    "flight": "wall_glide",
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "feather",
+        "slime_ball"
+      ]
+    }
+  },
+  {
+    "id": "rune_inertia",
+    "type": "inertia",
+    "rarity": "uncommon",
+    "mana": 10,
+    "chant": 5,
+    "stat": "base",
+    "flight": "inertia",
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "iron_nugget",
+        "rabbit_foot"
+      ]
+    }
+  },
+  {
+    "id": "rune_erratic",
+    "type": "erratic",
+    "rarity": "uncommon",
+    "mana": 10,
+    "chant": 5,
+    "stat": "base",
+    "flight": "erratic",
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "redstone",
+        "chorus_fruit"
+      ]
+    }
+  },
+  {
+    "id": "rune_decay",
+    "type": "decay",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 5,
+    "stat": "base",
+    "flight": "decay",
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "redstone",
+        "wither_rose"
+      ]
+    }
+  },
+  {
+    "id": "rune_adhesive",
+    "type": "adhesive",
+    "rarity": "uncommon",
+    "mana": 10,
+    "chant": 5,
+    "stat": "base",
+    "flight": "adhesive",
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "slime_ball",
+        "honeycomb"
+      ]
+    }
+  },
+  {
+    "id": "rune_stationary",
+    "type": "stationary",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 5,
+    "stat": "base",
+    "flight": "stationary",
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "snowball",
+        "obsidian"
+      ]
+    }
+  },
+  {
+    "id": "rune_invisible_shot",
+    "type": "invisible_shot",
+    "rarity": "rare",
+    "mana": 10,
+    "chant": 5,
+    "stat": "base",
+    "flight": "invisible_shot",
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "glass",
+        "phantom_membrane"
+      ]
+    }
+  },
+  {
+    "id": "rune_heavy",
+    "type": "heavy",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 5,
+    "stat": "base",
+    "flight": "heavy",
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "flint",
+        "iron_block"
+      ]
+    }
+  },
+  {
+    "id": "rune_kinetic",
+    "type": "kinetic",
+    "rarity": "rare",
+    "mana": 20,
+    "chant": 5,
+    "stat": "base",
+    "flight": "kinetic",
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "copper_ingot",
+        "piston"
+      ]
+    }
+  },
+  {
+    "id": "rune_stored_force",
+    "type": "stored_force",
+    "rarity": "rare",
+    "mana": 20,
+    "chant": 5,
+    "stat": "base",
+    "flight": "stored_force",
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "redstone_block",
+        "piston"
+      ]
+    }
+  },
+  {
+    "id": "rune_life_steal",
+    "type": "life_steal",
+    "rarity": "rare",
+    "mana": 50,
+    "chant": 5,
+    "stat": "base",
+    "flight": "life_steal",
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "spider_eye",
+        "ghast_tear"
+      ]
+    }
+  },
+  {
+    "id": "rune_mana_siphon",
+    "type": "mana_siphon",
+    "rarity": "rare",
+    "mana": 0,
+    "chant": 10,
+    "stat": "base",
+    "flight": "mana_siphon",
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "ghast_tear",
+        "lapis_lazuli"
+      ]
+    }
+  },
+  {
+    "id": "rune_periodic",
+    "type": "periodic",
+    "rarity": "rare",
+    "mana": 50,
+    "chant": 10,
+    "stat": "base",
+    "directive": "periodic",
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "repeater",
+        "clock"
+      ]
+    }
+  },
+  {
+    "id": "rune_harmless",
+    "type": "harmless",
+    "rarity": "uncommon",
+    "mana": 100,
+    "chant": 0,
+    "stat": "harmless",
+    "effects": {
+      "harmless": true,
+      "noBlast": true
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "quartz",
+        "white_wool"
+      ]
+    }
+  },
+  {
+    "id": "rune_blast",
+    "type": "blast",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 5,
+    "stat": "base",
+    "flight": "blast",
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "gunpowder",
+        "iron_ingot"
+      ]
+    }
+  },
+  {
+    "id": "rune_no_blast",
+    "type": "no_blast",
+    "rarity": "uncommon",
+    "mana": 50,
+    "chant": 0,
+    "stat": "no_blast",
+    "effects": {
+      "noBlast": true
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "quartz",
+        "obsidian"
+      ]
+    }
+  },
+  {
+    "id": "rune_hover",
+    "type": "hover",
+    "rarity": "uncommon",
+    "mana": 10,
+    "chant": 5,
+    "stat": "hover",
+    "effects": {
+      "hover": true
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "feather",
+        "phantom_membrane"
+      ]
+    }
+  },
+  {
+    "id": "rune_true_strike",
+    "type": "true_strike",
+    "rarity": "rare",
+    "mana": 200,
+    "chant": 5,
+    "stat": "true_strike",
+    "effects": {
+      "trueStrike": true
+    },
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_lifetime_extend",
+    "type": "lifetime_extend",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 5,
+    "stat": "lifetime_extend",
+    "effects": {
+      "lifetimeExtensions": 1
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "lapis_lazuli",
+        "clock"
+      ]
+    },
+    "statFrom": "lifetimeExtensions",
+    "statScale": 100
+  },
+  {
+    "id": "rune_lifetime_reduce",
+    "type": "lifetime_reduce",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 5,
+    "stat": "lifetime_reduce",
+    "effects": {
+      "lifetimeOffsetTicks": -1200
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "redstone",
+        "fermented_spider_eye"
+      ]
+    },
+    "statFrom": "lifetimeOffsetTicks",
+    "statScale": 0.05
+  },
+  {
+    "id": "rune_eternal",
+    "type": "eternal",
+    "rarity": "rare",
+    "mana": 200,
+    "chant": 10,
+    "stat": "eternal",
+    "effects": {
+      "eternal": true
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "quartz",
+        "totem_of_undying"
+      ]
+    }
+  },
+  {
+    "id": "rune_potent",
+    "type": "potent",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 5,
+    "stat": "potent",
+    "effects": {
+      "effectAmp": 1
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "quartz",
+        "glowstone_dust"
+      ]
+    },
+    "statFrom": "effectAmp"
+  },
+  {
+    "id": "rune_persistent",
+    "type": "persistent",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 5,
+    "stat": "persistent",
+    "effects": {
+      "effectDurationTicks": 1200
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "quartz",
+        "redstone_block"
+      ]
+    },
+    "statFrom": "effectDurationTicks",
+    "statScale": 0.05
+  },
+  {
+    "id": "rune_purify",
+    "type": "purify",
+    "rarity": "uncommon",
+    "mana": 50,
+    "chant": 0,
+    "stat": "purify",
+    "effects": {
+      "purify": true
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "quartz",
+        "milk_bucket"
+      ]
+    }
+  },
+  {
+    "id": "rune_illuminate",
+    "type": "illuminate",
+    "rarity": "uncommon",
+    "mana": 10,
+    "chant": 0,
+    "stat": "illuminate",
+    "effects": {
+      "illuminate": true
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "torch",
+        "glow_ink_sac"
+      ]
+    }
+  },
+  {
+    "id": "rune_delegate",
+    "type": "delegate",
+    "rarity": "uncommon",
+    "mana": 10,
+    "chant": 5,
+    "stat": "delegate",
+    "effects": {
+      "delegateRange": 1
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "quartz",
+        "hopper"
+      ]
+    }
+  },
+  {
+    "id": "rune_delegate_2",
+    "type": "delegate_2",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 5,
+    "stat": "delegate_range",
+    "value": 2,
+    "effects": {
+      "delegateRange": 2
+    },
+    "recipe": {
+      "shape": "upgrade",
+      "previous": "rune_delegate"
+    }
+  },
+  {
+    "id": "rune_delegate_3",
+    "type": "delegate_3",
+    "rarity": "uncommon",
+    "mana": 30,
+    "chant": 5,
+    "stat": "delegate_range",
+    "value": 3,
+    "effects": {
+      "delegateRange": 3
+    },
+    "recipe": {
+      "shape": "upgrade",
+      "previous": "rune_delegate_2"
+    }
+  },
+  {
+    "id": "rune_delegate_4",
+    "type": "delegate_4",
+    "rarity": "rare",
+    "mana": 40,
+    "chant": 5,
+    "stat": "delegate_range",
+    "value": 4,
+    "effects": {
+      "delegateRange": 4
+    },
+    "recipe": {
+      "shape": "upgrade",
+      "previous": "rune_delegate_3"
+    }
+  },
+  {
+    "id": "rune_delegate_5",
+    "type": "delegate_5",
+    "rarity": "rare",
+    "mana": 50,
+    "chant": 5,
+    "stat": "delegate_range",
+    "value": 5,
+    "effects": {
+      "delegateRange": 5
+    },
+    "recipe": {
+      "shape": "upgrade",
+      "previous": "rune_delegate_4"
+    }
+  },
+  {
+    "id": "rune_refine",
+    "type": "refine",
+    "rarity": "rare",
+    "mana": 50,
+    "chant": 10,
+    "stat": "refine",
+    "effects": {
+      "refine": true
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "quartz",
+        "experience_bottle"
+      ]
+    }
+  },
+  {
+    "id": "rune_teleport",
+    "type": "teleport",
+    "rarity": "rare",
+    "mana": 100,
+    "chant": 10,
+    "stat": "teleport",
+    "effects": {
+      "teleport": true
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "chorus_fruit",
+        "ender_eye"
+      ]
+    }
+  },
+  {
+    "id": "rune_repel",
+    "type": "repel",
+    "rarity": "uncommon",
+    "mana": 30,
+    "chant": 5,
+    "stat": "repel",
+    "effects": {
+      "repel": true
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "quartz",
+        "shield"
+      ]
+    }
+  },
+  {
+    "id": "rune_orbit_1",
+    "type": "orbit_1",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 5,
+    "stat": "orbit_level",
+    "value": 1,
+    "effects": {
+      "orbitRange": 2
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "quartz",
+        "compass"
+      ]
+    }
+  },
+  {
+    "id": "rune_orbit_2",
+    "type": "orbit_2",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 5,
+    "stat": "orbit_level",
+    "value": 2,
+    "effects": {
+      "orbitRange": 5
+    },
+    "recipe": {
+      "shape": "upgrade",
+      "previous": "rune_orbit_1"
+    }
+  },
+  {
+    "id": "rune_orbit_3",
+    "type": "orbit_3",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 5,
+    "stat": "orbit_level",
+    "value": 3,
+    "effects": {
+      "orbitRange": 10
+    },
+    "recipe": {
+      "shape": "upgrade",
+      "previous": "rune_orbit_2"
+    }
+  },
+  {
+    "id": "rune_orbit_4",
+    "type": "orbit_4",
+    "rarity": "rare",
+    "mana": 20,
+    "chant": 5,
+    "stat": "orbit_level",
+    "value": 4,
+    "effects": {
+      "orbitRange": 25
+    },
+    "recipe": {
+      "shape": "upgrade",
+      "previous": "rune_orbit_3"
+    }
+  },
+  {
+    "id": "rune_orbit_5",
+    "type": "orbit_5",
+    "rarity": "rare",
+    "mana": 20,
+    "chant": 5,
+    "stat": "orbit_level",
+    "value": 5,
+    "effects": {
+      "orbitRange": 50
+    },
+    "recipe": {
+      "shape": "upgrade",
+      "previous": "rune_orbit_4"
+    }
+  },
+  {
+    "id": "rune_magic_eater",
+    "type": "magic_eater",
+    "rarity": "epic",
+    "mana": 100,
+    "chant": 5,
+    "stat": "magic_eater",
+    "effects": {
+      "magicEater": true
+    },
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_world_heart",
+    "type": "world_heart",
+    "rarity": "epic",
+    "mana": 200,
+    "chant": 5,
+    "stat": "world_heart",
+    "effects": {
+      "worldHeart": true
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "echo_shard",
+        "recovery_compass"
+      ]
+    }
+  },
+  {
+    "id": "rune_lightning_ring",
+    "type": "lightning_ring",
+    "rarity": "rare",
+    "mana": 50,
+    "chant": 5,
+    "stat": "lightning_ring",
+    "effects": {
+      "lightningRing": true
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "amethyst_shard",
+        "lightning_rod"
+      ]
+    }
+  },
+  {
+    "id": "rune_farsight_1",
+    "type": "farsight_1",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 5,
+    "stat": "base",
+    "target": {
+      "level": 1,
+      "range": 32,
+      "angle": 0,
+      "count": 0
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "quartz",
+        "spyglass"
+      ]
+    }
+  },
+  {
+    "id": "rune_farsight_2",
+    "type": "farsight_2",
+    "rarity": "uncommon",
+    "mana": 25,
+    "chant": 5,
+    "stat": "base",
+    "target": {
+      "level": 2,
+      "range": 40,
+      "angle": 0,
+      "count": 0
+    },
+    "recipe": {
+      "shape": "upgrade",
+      "previous": "rune_farsight_1"
+    }
+  },
+  {
+    "id": "rune_farsight_3",
+    "type": "farsight_3",
+    "rarity": "rare",
+    "mana": 30,
+    "chant": 5,
+    "stat": "base",
+    "target": {
+      "level": 3,
+      "range": 48,
+      "angle": 0,
+      "count": 0
+    },
+    "recipe": {
+      "shape": "upgrade",
+      "previous": "rune_farsight_2"
+    }
+  },
+  {
+    "id": "rune_farsight_4",
+    "type": "farsight_4",
+    "rarity": "rare",
+    "mana": 35,
+    "chant": 5,
+    "stat": "base",
+    "target": {
+      "level": 4,
+      "range": 60,
+      "angle": 0,
+      "count": 0
+    },
+    "recipe": {
+      "shape": "upgrade",
+      "previous": "rune_farsight_3"
+    }
+  },
+  {
+    "id": "rune_farsight_5",
+    "type": "farsight_5",
+    "rarity": "epic",
+    "mana": 40,
+    "chant": 5,
+    "stat": "base",
+    "target": {
+      "level": 5,
+      "range": 72,
+      "angle": 0,
+      "count": 0
+    },
+    "recipe": {
+      "shape": "upgrade",
+      "previous": "rune_farsight_4"
+    }
+  },
+  {
+    "id": "rune_wide_perception_1",
+    "type": "wide_perception_1",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 5,
+    "stat": "base",
+    "target": {
+      "level": 1,
+      "range": 0,
+      "angle": 12,
+      "count": 2
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "quartz",
+        "sculk_sensor"
+      ]
+    }
+  },
+  {
+    "id": "rune_wide_perception_2",
+    "type": "wide_perception_2",
+    "rarity": "uncommon",
+    "mana": 25,
+    "chant": 5,
+    "stat": "base",
+    "target": {
+      "level": 2,
+      "range": 0,
+      "angle": 16,
+      "count": 3
+    },
+    "recipe": {
+      "shape": "upgrade",
+      "previous": "rune_wide_perception_1"
+    }
+  },
+  {
+    "id": "rune_wide_perception_3",
+    "type": "wide_perception_3",
+    "rarity": "rare",
+    "mana": 30,
+    "chant": 5,
+    "stat": "base",
+    "target": {
+      "level": 3,
+      "range": 0,
+      "angle": 20,
+      "count": 4
+    },
+    "recipe": {
+      "shape": "upgrade",
+      "previous": "rune_wide_perception_2"
+    }
+  },
+  {
+    "id": "rune_wide_perception_4",
+    "type": "wide_perception_4",
+    "rarity": "rare",
+    "mana": 35,
+    "chant": 5,
+    "stat": "base",
+    "target": {
+      "level": 4,
+      "range": 0,
+      "angle": 25,
+      "count": 6
+    },
+    "recipe": {
+      "shape": "upgrade",
+      "previous": "rune_wide_perception_3"
+    }
+  },
+  {
+    "id": "rune_wide_perception_5",
+    "type": "wide_perception_5",
+    "rarity": "epic",
+    "mana": 40,
+    "chant": 5,
+    "stat": "base",
+    "target": {
+      "level": 5,
+      "range": 0,
+      "angle": 30,
+      "count": 8
+    },
+    "recipe": {
+      "shape": "upgrade",
+      "previous": "rune_wide_perception_4"
+    }
+  },
+  {
+    "id": "rune_effect_weakness",
+    "type": "effect_weakness",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "weakness",
+      "effect": "weakness"
+    },
+    "recipe": {
+      "shape": "status",
+      "potion": "weakness"
+    }
+  },
+  {
+    "id": "rune_effect_poison",
+    "type": "effect_poison",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "poison",
+      "effect": "poison"
+    },
+    "recipe": {
+      "shape": "status",
+      "potion": "poison"
+    }
+  },
+  {
+    "id": "rune_effect_wither",
+    "type": "effect_wither",
+    "rarity": "rare",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "wither",
+      "effect": "wither"
+    },
+    "recipe": {
+      "shape": "status",
+      "items": [
+        "wither_rose"
+      ]
+    }
+  },
+  {
+    "id": "rune_effect_glowing",
+    "type": "effect_glowing",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "glowing",
+      "effect": "glowing"
+    },
+    "recipe": {
+      "shape": "status",
+      "items": [
+        "glow_ink_sac"
+      ]
+    }
+  },
+  {
+    "id": "rune_effect_blindness",
+    "type": "effect_blindness",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "blindness",
+      "effect": "blindness"
+    },
+    "recipe": {
+      "shape": "status",
+      "items": [
+        "ink_sac"
+      ]
+    }
+  },
+  {
+    "id": "rune_effect_night_vision",
+    "type": "effect_night_vision",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "night_vision",
+      "effect": "night_vision"
+    },
+    "recipe": {
+      "shape": "status",
+      "potion": "night_vision"
+    }
+  },
+  {
+    "id": "rune_effect_jump",
+    "type": "effect_jump",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "jump",
+      "effect": "jump_boost"
+    },
+    "recipe": {
+      "shape": "status",
+      "potion": "leaping"
+    }
+  },
+  {
+    "id": "rune_effect_mana_tide",
+    "type": "effect_mana_tide",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "mana_tide",
+      "effect": "programmable_staff:mana_tide"
+    },
+    "recipe": {
+      "shape": "status",
+      "items": [
+        "programmable_staff:mana_bottle"
+      ]
+    }
+  },
+  {
+    "id": "rune_effect_calm",
+    "type": "effect_calm",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "calm",
+      "effect": "programmable_staff:calm"
+    },
+    "recipe": {
+      "shape": "status",
+      "potion": "programmable_staff:calm"
+    }
+  },
+  {
+    "id": "rune_effect_sun_sight",
+    "type": "effect_sun_sight",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "sun_sight",
+      "effect": "programmable_staff:sun_sight"
+    },
+    "recipe": {
+      "shape": "status",
+      "potion": "programmable_staff:sun_sight"
+    }
+  },
+  {
+    "id": "rune_effect_speed",
+    "type": "effect_speed",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "speed",
+      "effect": "speed"
+    },
+    "recipe": {
+      "shape": "status",
+      "potion": "swiftness"
+    }
+  },
+  {
+    "id": "rune_trigger_haste",
+    "type": "effect_haste",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "haste",
+      "effect": "haste"
+    },
+    "recipe": {
+      "shape": "status",
+      "items": [
+        "iron_ingot"
+      ]
+    }
+  },
+  {
+    "id": "rune_effect_slowness",
+    "type": "effect_slowness",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "slowness",
+      "effect": "slowness",
+      "label": "tooltip.programmable_staff.effect_name.slowness"
+    },
+    "recipe": {
+      "shape": "status",
+      "potion": "slowness"
+    }
+  },
+  {
+    "id": "rune_effect_water_breathing",
+    "type": "effect_water_breathing",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "water_breathing",
+      "effect": "water_breathing",
+      "label": "tooltip.programmable_staff.effect_name.water_breathing"
+    },
+    "recipe": {
+      "shape": "status",
+      "potion": "water_breathing"
+    }
+  },
+  {
+    "id": "rune_effect_heal",
+    "type": "effect_heal",
+    "rarity": "rare",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "heal",
+      "effect": "instant_health"
+    },
+    "recipe": {
+      "shape": "status",
+      "potion": "healing"
+    }
+  },
+  {
+    "id": "rune_effect_harm",
+    "type": "effect_harm",
+    "rarity": "rare",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "harm",
+      "effect": "instant_damage"
+    },
+    "recipe": {
+      "shape": "status",
+      "potion": "harming"
+    }
+  },
+  {
+    "id": "rune_effect_regeneration",
+    "type": "effect_regeneration",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "regeneration",
+      "effect": "regeneration",
+      "label": "tooltip.programmable_staff.effect_name.regeneration"
+    },
+    "recipe": {
+      "shape": "status",
+      "potion": "regeneration"
+    }
+  },
+  {
+    "id": "rune_effect_strength",
+    "type": "effect_strength",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "strength",
+      "effect": "strength"
+    },
+    "recipe": {
+      "shape": "status",
+      "potion": "strength"
+    }
+  },
+  {
+    "id": "rune_effect_slow_falling",
+    "type": "effect_slow_falling",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "slow_falling",
+      "effect": "slow_falling"
+    },
+    "recipe": {
+      "shape": "status",
+      "potion": "slow_falling"
+    }
+  },
+  {
+    "id": "rune_effect_luck",
+    "type": "effect_luck",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "luck",
+      "effect": "luck"
+    },
+    "recipe": {
+      "shape": "status",
+      "items": [
+        "emerald"
+      ]
+    }
+  },
+  {
+    "id": "rune_effect_conduit_power",
+    "type": "effect_conduit_power",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "conduit_power",
+      "effect": "conduit_power"
+    },
+    "recipe": {
+      "shape": "status",
+      "items": [
+        "prismarine_crystals"
+      ]
+    }
+  },
+  {
+    "id": "rune_effect_dolphins_grace",
+    "type": "effect_dolphins_grace",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "dolphins_grace",
+      "effect": "dolphins_grace"
+    },
+    "recipe": {
+      "shape": "status",
+      "items": [
+        "nautilus_shell"
+      ]
+    }
+  },
+  {
+    "id": "rune_effect_unluck",
+    "type": "effect_unluck",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "unluck",
+      "effect": "unluck"
+    },
+    "recipe": {
+      "shape": "status",
+      "items": [
+        "rotten_flesh"
+      ]
+    }
+  },
+  {
+    "id": "rune_effect_bad_omen",
+    "type": "effect_bad_omen",
+    "rarity": "rare",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "bad_omen",
+      "effect": "bad_omen"
+    },
+    "recipe": {
+      "shape": "status",
+      "items": [
+        "ominous_bottle"
+      ]
+    }
+  },
+  {
+    "id": "rune_effect_hero_of_the_village",
+    "type": "effect_hero_of_the_village",
+    "rarity": "rare",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "hero_of_the_village",
+      "effect": "hero_of_the_village"
+    },
+    "recipe": {
+      "shape": "status",
+      "items": [
+        "emerald_block"
+      ]
+    }
+  },
+  {
+    "id": "rune_effect_darkness",
+    "type": "effect_darkness",
+    "rarity": "rare",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "darkness",
+      "effect": "darkness"
+    },
+    "recipe": {
+      "shape": "status",
+      "items": [
+        "sculk"
+      ]
+    }
+  },
+  {
+    "id": "rune_effect_resistance",
+    "type": "effect_resistance",
+    "rarity": "rare",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "resistance",
+      "effect": "resistance",
+      "label": "tooltip.programmable_staff.effect_name.resistance"
+    },
+    "recipe": {
+      "shape": "status",
+      "potion": "turtle_master"
+    }
+  },
+  {
+    "id": "rune_effect_nausea",
+    "type": "effect_nausea",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "nausea",
+      "effect": "nausea"
+    },
+    "recipe": {
+      "shape": "status",
+      "items": [
+        "suspicious_stew"
+      ]
+    }
+  },
+  {
+    "id": "rune_effect_invisibility",
+    "type": "effect_invisibility",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "invisibility",
+      "effect": "invisibility"
+    },
+    "recipe": {
+      "shape": "status",
+      "potion": "invisibility"
+    }
+  },
+  {
+    "id": "rune_effect_hunger",
+    "type": "effect_hunger",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "hunger",
+      "effect": "hunger"
+    },
+    "recipe": {
+      "shape": "status",
+      "items": [
+        "spider_eye"
+      ]
+    }
+  },
+  {
+    "id": "rune_effect_health_boost",
+    "type": "effect_health_boost",
+    "rarity": "rare",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "health_boost",
+      "effect": "health_boost"
+    },
+    "recipe": {
+      "shape": "status",
+      "items": [
+        "golden_apple"
+      ]
+    }
+  },
+  {
+    "id": "rune_effect_absorption",
+    "type": "effect_absorption",
+    "rarity": "rare",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "absorption",
+      "effect": "absorption"
+    },
+    "recipe": {
+      "shape": "status",
+      "items": [
+        "gold_ingot"
+      ]
+    }
+  },
+  {
+    "id": "rune_effect_saturation",
+    "type": "effect_saturation",
+    "rarity": "rare",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "saturation",
+      "effect": "saturation"
+    },
+    "recipe": {
+      "shape": "status",
+      "items": [
+        "cooked_beef"
+      ]
+    }
+  },
+  {
+    "id": "rune_effect_levitation",
+    "type": "effect_levitation",
+    "rarity": "rare",
+    "mana": 20,
+    "chant": 0,
+    "stat": "base",
+    "status": {
+      "key": "levitation",
+      "effect": "levitation",
+      "label": "tooltip.programmable_staff.effect_name.levitation"
+    },
+    "recipe": {
+      "shape": "status",
+      "items": [
+        "shulker_shell"
+      ]
+    }
+  },
+  {
+    "id": "rune_auto_cast",
+    "type": "auto_cast",
+    "rarity": "rare",
+    "mana": 20,
+    "chant": -10,
+    "stat": "auto_cast",
+    "directive": "auto",
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "quartz",
+        "repeater"
+      ]
+    }
+  },
+  {
+    "id": "rune_cast_double",
+    "type": "cast_double",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 2,
+    "stat": "cast_double",
+    "directive": "more",
+    "value": 1,
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "lapis_lazuli",
+        "gold_ingot"
+      ]
+    }
+  },
+  {
+    "id": "rune_cast_front_back",
+    "type": "cast_front_back",
+    "rarity": "uncommon",
+    "mana": 20,
+    "chant": 2,
+    "stat": "base",
+    "directive": "front_back",
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "lapis_lazuli",
+        "compass"
+      ]
+    }
+  },
+  {
+    "id": "rune_cast_triple",
+    "type": "cast_triple",
+    "rarity": "uncommon",
+    "mana": 30,
+    "chant": 3,
+    "stat": "cast_triple",
+    "directive": "more",
+    "value": 2,
+    "recipe": {
+      "shape": "upgrade",
+      "previous": "rune_cast_double"
+    }
+  },
+  {
+    "id": "rune_cast_quad",
+    "type": "cast_quad",
+    "rarity": "rare",
+    "mana": 40,
+    "chant": 4,
+    "stat": "cast_quad",
+    "directive": "more",
+    "value": 3,
+    "recipe": {
+      "shape": "upgrade",
+      "previous": "rune_cast_triple"
+    }
+  },
+  {
+    "id": "rune_cast_octal",
+    "type": "cast_octal",
+    "rarity": "rare",
+    "mana": 80,
+    "chant": 8,
+    "stat": "cast_octal",
+    "directive": "more",
+    "value": 7,
+    "recipe": {
+      "shape": "upgrade",
+      "previous": "rune_cast_quad"
+    }
+  },
+  {
+    "id": "rune_cast_exhaust",
+    "type": "cast_exhaust",
+    "rarity": "epic",
+    "mana": 100,
+    "chant": 10,
+    "stat": "cast_exhaust",
+    "directive": "exhaust",
+    "recipe": {
+      "shape": "upgrade",
+      "previous": "rune_cast_octal"
+    }
+  },
+  {
+    "id": "rune_spell_copy",
+    "type": "spell_copy",
+    "rarity": "rare",
+    "mana": 50,
+    "chant": 10,
+    "stat": "spell_copy",
+    "directive": "copy",
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "diamond",
+        "netherite_scrap",
+        "programmable_staff:blank_rune",
+        "writable_book"
+      ]
+    }
+  },
+  {
+    "id": "rune_self_isolation",
+    "type": "self_isolation",
+    "rarity": "rare",
+    "mana": 50,
+    "chant": 5,
+    "stat": "self_isolation",
+    "effects": {
+      "selfIsolation": true
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "shield",
+        "obsidian"
+      ]
+    }
+  },
+  {
+    "id": "rune_self_protection",
+    "type": "self_protection",
+    "rarity": "uncommon",
+    "mana": 50,
+    "chant": 5,
+    "stat": "self_protection",
+    "effects": {
+      "selfProtection": true
+    },
+    "recipe": {
+      "shape": "ring",
+      "items": [
+        "golden_apple",
+        "shield"
+      ]
+    }
+  },
+  {
+    "id": "rune_digit_1",
+    "type": "digit_1",
+    "rarity": "uncommon",
+    "mana": 200,
+    "chant": 0,
+    "stat": "digit",
+    "directive": "digit",
+    "value": 1,
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_digit_2",
+    "type": "digit_2",
+    "rarity": "uncommon",
+    "mana": 190,
+    "chant": 0,
+    "stat": "digit",
+    "directive": "digit",
+    "value": 2,
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_digit_3",
+    "type": "digit_3",
+    "rarity": "uncommon",
+    "mana": 180,
+    "chant": 0,
+    "stat": "digit",
+    "directive": "digit",
+    "value": 3,
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_digit_4",
+    "type": "digit_4",
+    "rarity": "uncommon",
+    "mana": 170,
+    "chant": 0,
+    "stat": "digit",
+    "directive": "digit",
+    "value": 4,
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_digit_5",
+    "type": "digit_5",
+    "rarity": "uncommon",
+    "mana": 160,
+    "chant": 0,
+    "stat": "digit",
+    "directive": "digit",
+    "value": 5,
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_digit_6",
+    "type": "digit_6",
+    "rarity": "uncommon",
+    "mana": 150,
+    "chant": 0,
+    "stat": "digit",
+    "directive": "digit",
+    "value": 6,
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_digit_7",
+    "type": "digit_7",
+    "rarity": "uncommon",
+    "mana": 140,
+    "chant": 0,
+    "stat": "digit",
+    "directive": "digit",
+    "value": 7,
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_digit_8",
+    "type": "digit_8",
+    "rarity": "uncommon",
+    "mana": 130,
+    "chant": 0,
+    "stat": "digit",
+    "directive": "digit",
+    "value": 8,
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_digit_9",
+    "type": "digit_9",
+    "rarity": "uncommon",
+    "mana": 120,
+    "chant": 0,
+    "stat": "digit",
+    "directive": "digit",
+    "value": 9,
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_digit_10",
+    "type": "digit_10",
+    "rarity": "uncommon",
+    "mana": 110,
+    "chant": 0,
+    "stat": "digit",
+    "directive": "digit",
+    "value": 10,
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_digit_reverse_1",
+    "type": "digit_reverse_1",
+    "rarity": "uncommon",
+    "mana": 200,
+    "chant": 0,
+    "stat": "reverse_digit",
+    "directive": "reverse_digit",
+    "value": 1,
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_digit_reverse_2",
+    "type": "digit_reverse_2",
+    "rarity": "uncommon",
+    "mana": 190,
+    "chant": 0,
+    "stat": "reverse_digit",
+    "directive": "reverse_digit",
+    "value": 2,
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_digit_reverse_3",
+    "type": "digit_reverse_3",
+    "rarity": "uncommon",
+    "mana": 180,
+    "chant": 0,
+    "stat": "reverse_digit",
+    "directive": "reverse_digit",
+    "value": 3,
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_digit_reverse_4",
+    "type": "digit_reverse_4",
+    "rarity": "uncommon",
+    "mana": 170,
+    "chant": 0,
+    "stat": "reverse_digit",
+    "directive": "reverse_digit",
+    "value": 4,
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_digit_reverse_5",
+    "type": "digit_reverse_5",
+    "rarity": "uncommon",
+    "mana": 160,
+    "chant": 0,
+    "stat": "reverse_digit",
+    "directive": "reverse_digit",
+    "value": 5,
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_digit_reverse_6",
+    "type": "digit_reverse_6",
+    "rarity": "uncommon",
+    "mana": 150,
+    "chant": 0,
+    "stat": "reverse_digit",
+    "directive": "reverse_digit",
+    "value": 6,
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_digit_reverse_7",
+    "type": "digit_reverse_7",
+    "rarity": "uncommon",
+    "mana": 140,
+    "chant": 0,
+    "stat": "reverse_digit",
+    "directive": "reverse_digit",
+    "value": 7,
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_digit_reverse_8",
+    "type": "digit_reverse_8",
+    "rarity": "uncommon",
+    "mana": 130,
+    "chant": 0,
+    "stat": "reverse_digit",
+    "directive": "reverse_digit",
+    "value": 8,
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_digit_reverse_9",
+    "type": "digit_reverse_9",
+    "rarity": "uncommon",
+    "mana": 120,
+    "chant": 0,
+    "stat": "reverse_digit",
+    "directive": "reverse_digit",
+    "value": 9,
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_digit_reverse_10",
+    "type": "digit_reverse_10",
+    "rarity": "uncommon",
+    "mana": 110,
+    "chant": 0,
+    "stat": "reverse_digit",
+    "directive": "reverse_digit",
+    "value": 10,
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_alpha",
+    "type": "alpha",
+    "rarity": "rare",
+    "mana": 5,
+    "chant": 1,
+    "stat": "alpha",
+    "directive": "alpha",
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_gamma",
+    "type": "gamma",
+    "rarity": "rare",
+    "mana": 5,
+    "chant": 1,
+    "stat": "gamma",
+    "directive": "gamma",
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_tau",
+    "type": "tau",
+    "rarity": "rare",
+    "mana": 10,
+    "chant": 2,
+    "stat": "tau",
+    "directive": "tau",
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_omega",
+    "type": "omega",
+    "rarity": "rare",
+    "mana": 100,
+    "chant": 12,
+    "stat": "omega",
+    "directive": "omega",
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_mu",
+    "type": "mu",
+    "rarity": "rare",
+    "mana": 50,
+    "chant": 10,
+    "stat": "mu",
+    "directive": "mu",
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_phi",
+    "type": "phi",
+    "rarity": "rare",
+    "mana": 50,
+    "chant": 10,
+    "stat": "phi",
+    "directive": "phi",
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_sigma",
+    "type": "sigma",
+    "rarity": "rare",
+    "mana": 0,
+    "chant": 0,
+    "stat": "inactive",
+    "directive": "inactive",
+    "recipe": {
+      "shape": "none"
+    }
+  },
+  {
+    "id": "rune_zeta",
+    "type": "zeta",
+    "rarity": "rare",
+    "mana": 10,
+    "chant": 2,
+    "stat": "zeta",
+    "directive": "zeta",
+    "recipe": {
+      "shape": "none"
+    }
+  }
+]

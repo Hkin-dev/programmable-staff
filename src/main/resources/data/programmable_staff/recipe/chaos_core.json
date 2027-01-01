@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" A ", "PRP", " A "],
+  "key": {
+    "A": {"item":"minecraft:amethyst_shard"},
+    "P": {"item":"minecraft:ender_pearl"},
+    "R": {"item":"programmable_staff:blank_rune"}
+  },
+  "result": {"id":"programmable_staff:chaos_core","count":1}
+}

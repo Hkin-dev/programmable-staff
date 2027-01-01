@@ -5,7 +5,12 @@
       "conditions": {
         "items": [
           {
-            "items": "minecraft:turtle_scute"
+            "components": {
+              "minecraft:potion_contents": {
+                "potion": "minecraft:turtle_master"
+              }
+            },
+            "items": "minecraft:potion"
           }
         ]
       },

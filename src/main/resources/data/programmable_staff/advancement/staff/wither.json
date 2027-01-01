@@ -1,0 +1,26 @@
+{
+  "parent": "programmable_staff:staff/sniper",
+  "display": {
+    "icon": {
+      "id": "minecraft:nether_star"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.staff.wither.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.staff.wither.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

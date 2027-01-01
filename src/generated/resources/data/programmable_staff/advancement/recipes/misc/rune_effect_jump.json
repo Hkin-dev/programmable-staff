@@ -5,7 +5,12 @@
       "conditions": {
         "items": [
           {
-            "items": "minecraft:rabbit_foot"
+            "components": {
+              "minecraft:potion_contents": {
+                "potion": "minecraft:leaping"
+              }
+            },
+            "items": "minecraft:potion"
           }
         ]
       },

@@ -1,0 +1,23 @@
+{
+  "parent": "programmable_staff:opus/chaos",
+  "display": {
+    "icon": {
+      "id": "programmable_staff:prima_materia"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.opus.nigredo.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.opus.nigredo.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

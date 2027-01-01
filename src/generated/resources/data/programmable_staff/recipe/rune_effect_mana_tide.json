@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "minecraft:dragon_breath"
+    },
+    "R": {
+      "item": "programmable_staff:blank_rune"
+    },
+    "X": {
+      "item": "programmable_staff:mana_bottle"
+    }
+  },
+  "pattern": [
+    "DXD",
+    "XRX",
+    "DXD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "programmable_staff:rune_effect_mana_tide"
+  }
+}

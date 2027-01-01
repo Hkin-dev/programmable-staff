@@ -2,6 +2,7 @@ package com.hkin.programmable_staff.recipe;
 
 import com.hkin.programmable_staff.component.ModDataComponents;
 import com.hkin.programmable_staff.component.StaffData;
+import com.hkin.programmable_staff.content.ContentRules;
 import com.hkin.programmable_staff.item.StaffItem;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -48,7 +49,7 @@ public record StaffUpgradeRecipe(Ingredient template, Ingredient base, Ingredien
         upgraded.setDamageValue(StaffItem.isExhausted(original) ? upgraded.getMaxDamage() - 1
                 : Math.min(upgraded.getMaxDamage() - 2, damage));
         upgraded.set(ModDataComponents.STAFF_DATA.get(), new StaffData(
-                Math.min(data.mana(), staff.stats().maxMana()), data.lastRegenTick(), data.cooldownUntilTick(),
+                Math.min(data.mana(), staff.maxMana(upgraded)), data.lastRegenTick(), data.cooldownUntilTick(),
                 data.upgradeCount(), data.runes()));
         return upgraded;
     }
@@ -90,7 +91,7 @@ public record StaffUpgradeRecipe(Ingredient template, Ingredient base, Ingredien
                         Ingredient.CODEC.fieldOf("base").forGetter(StaffUpgradeRecipe::base),
                         Ingredient.CODEC.fieldOf("addition").forGetter(StaffUpgradeRecipe::addition),
                         ItemStack.STRICT_CODEC.optionalFieldOf("result").forGetter(StaffUpgradeRecipe::result),
-                        Codec.intRange(0, 1).optionalFieldOf("required_upgrades", 0).forGetter(StaffUpgradeRecipe::requiredUpgrades)
+                        Codec.intRange(0, ContentRules.INSTANCE.maxUpgrades() - 1).optionalFieldOf("required_upgrades", 0).forGetter(StaffUpgradeRecipe::requiredUpgrades)
                 ).apply(instance, StaffUpgradeRecipe::new));
 
         private static final StreamCodec<RegistryFriendlyByteBuf, StaffUpgradeRecipe> STREAM_CODEC =

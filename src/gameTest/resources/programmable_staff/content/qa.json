@@ -1,0 +1,6 @@
+[
+  {"effects":{"damageBoost":3.5,"speedBoost":0.25,"split":4},"statFrom":"damageBoost"},
+  {"effects":{"damgeBoost":3}},
+  {"effects":{"split":1.5}},
+  {"effects":{"piercing":true},"unused":1}
+]

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "minecraft:gunpowder"
+    },
+    "R": {
+      "item": "programmable_staff:blank_rune"
+    },
+    "X": {
+      "item": "minecraft:pufferfish"
+    }
+  },
+  "pattern": [
+    "DXD",
+    "XRX",
+    "DXD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "programmable_staff:rune_diverge"
+  }
+}

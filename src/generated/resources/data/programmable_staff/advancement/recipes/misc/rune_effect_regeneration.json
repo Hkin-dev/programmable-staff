@@ -5,7 +5,12 @@
       "conditions": {
         "items": [
           {
-            "items": "minecraft:ghast_tear"
+            "components": {
+              "minecraft:potion_contents": {
+                "potion": "minecraft:regeneration"
+              }
+            },
+            "items": "minecraft:potion"
           }
         ]
       },

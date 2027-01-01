@@ -49,10 +49,9 @@ public class ScarletWastesGameTests {
         test.assertTrue(ScarletWastes.inDisk(192,0) && ScarletWastes.inDisk(-130,130)
                 && !ScarletWastes.inDisk(192.01,0) && !ScarletWastes.inDisk(136,136), "Circular rain boundary");
         var input = CraftingInput.of(2, 2, List.of(new ItemStack(Items.WITHER_ROSE), new ItemStack(Items.NETHER_STAR),
-                new ItemStack(Items.ROSE_BUSH), new ItemStack(ModItems.SPELL_RUNE.get())));
-        var recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level).orElseThrow().value();
-        var item = recipe.assemble(input, level.registryAccess());
-        test.assertTrue(item.is(ModItems.RUNE_SCARLET_WASTES.get()) && ModItems.isRuneItem(item.getItem()), "Rune recipe");
+                new ItemStack(Items.ROSE_BUSH), new ItemStack(ModItems.BLANK_RUNE.get())));
+        test.assertTrue(level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level).isEmpty(),
+                "Retired SCARLET_WASTES ingredients should not craft anything");
         var player = test.makeMockPlayer(GameType.SURVIVAL);
         FlowerRot.infect(level, player, player.getUUID());
         player.addEffect(new MobEffectInstance(MobEffects.POISON, 400));
@@ -77,8 +76,14 @@ public class ScarletWastesGameTests {
         var player = test.makeMockPlayer(GameType.SURVIVAL);
         player.setPos(origin);
         Mob witness = spawn(level, EntityType.COW, origin);
-        var staff = new ItemStack(ModItems.MASTER_STAFF.get());
-        var data = new StaffData(800, 0, 0, 0, List.of(ModItems.RUNE_HARMLESS.getId(), ModItems.RUNE_SCARLET_WASTES.getId()));
+        var staff = new ItemStack(ContentFixtures.MASTER_STAFF.get());
+        staff.enchant(level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.INFINITY), 1);
+        staff.enchant(level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY), 3);
+        var data = new StaffData(1000, 0, 0, 0, List.of(ContentFixtures.RUNE_MANA_RESTORE.getId(),
+                ContentFixtures.RUNE_MANA_RESTORE.getId(),
+                ContentFixtures.RUNE_HARMLESS.getId(), ContentFixtures.RUNE_SCARLET_WASTES.getId()));
         staff.set(ModDataComponents.STAFF_DATA.get(), data);
         player.setItemInHand(InteractionHand.MAIN_HAND, staff);
         StaffCasting.performCast(level, player, InteractionHand.MAIN_HAND, staff, data, data.runes(), 60, 4, new Vec3(0,1,0));
@@ -117,15 +122,19 @@ public class ScarletWastesGameTests {
         // Keep the persistent spell well above all other fixtures.
         var origin = test.absoluteVec(new Vec3(4.5, 104, 4.5));
         player.setPos(origin);
-        var staff = new ItemStack(ModItems.MASTER_STAFF.get());
-        var data = new StaffData(800, 0, 0, 0, List.of(ModItems.RUNE_SCARLET_WASTES.getId()));
+        var staff = new ItemStack(ContentFixtures.MASTER_STAFF.get());
+        staff.enchant(level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.INFINITY), 1);
+        staff.enchant(level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY), 3);
+        var data = new StaffData(1000, 0, 0, 0, List.of(ContentFixtures.RUNE_SCARLET_WASTES.getId()));
         staff.set(ModDataComponents.STAFF_DATA.get(), data);
         player.setItemInHand(InteractionHand.MAIN_HAND, staff);
         for (int i=0; i<2; i++) {
             var current = staff.get(ModDataComponents.STAFF_DATA.get());
             int delay = StaffCasting.performCast(level, player, InteractionHand.MAIN_HAND, staff, current,
                     current.runes(), 60, 4, new Vec3(0,1,0));
-            test.assertTrue(delay==(i==0?60:0) && staff.get(ModDataComponents.STAFF_DATA.get()).mana()==400,
+            test.assertTrue(delay==(i==0?60:0) && staff.get(ModDataComponents.STAFF_DATA.get()).mana()==0,
                     "Duplicate bloom or incorrect mana");
         }
         var cow = spawn(level, EntityType.COW, origin);

@@ -1,0 +1,23 @@
+{
+  "description": {
+    "translate": "enchantment.programmable_staff.mana_siphon",
+    "strikethrough": true,
+    "color": "dark_gray"
+  },
+  "supported_items": [],
+  "weight": 5,
+  "max_level": 3,
+  "min_cost": {
+    "base": 5,
+    "per_level_above_first": 9
+  },
+  "max_cost": {
+    "base": 35,
+    "per_level_above_first": 9
+  },
+  "anvil_cost": 2,
+  "slots": [
+    "hand"
+  ],
+  "effects": {}
+}

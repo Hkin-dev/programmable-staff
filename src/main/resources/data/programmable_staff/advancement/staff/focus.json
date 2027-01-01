@@ -1,0 +1,26 @@
+{
+  "parent": "programmable_staff:staff/tenfold",
+  "display": {
+    "icon": {
+      "id": "programmable_staff:rune_focus"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.staff.focus.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.staff.focus.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

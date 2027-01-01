@@ -1,6 +1,6 @@
 package com.hkin.programmable_staff.entity;
 
-import com.hkin.programmable_staff.item.ModItems;
+import com.hkin.programmable_staff.spell.RuneCatalog;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
@@ -9,7 +9,7 @@ import net.minecraft.world.level.Level;
 public final class SawBladeProjectile extends AbstractSpellProjectile {
     @Override
     protected Item getDefaultItem() {
-        return ModItems.RUNE_SAW_BLADE.get();
+        return RuneCatalog.projectileIcon("saw_blade");
     }
 
     public SawBladeProjectile(EntityType<? extends SawBladeProjectile> type, Level level) {

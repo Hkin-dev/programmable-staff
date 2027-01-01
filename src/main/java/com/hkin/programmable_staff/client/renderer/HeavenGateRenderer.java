@@ -96,6 +96,7 @@ public final class HeavenGateRenderer {
         if(fade<=0)return;
         var p=e.getPoseStack();var cam=e.getCamera().getPosition();
         p.pushPose();p.translate(base.x-cam.x,base.y+HeavenGate.HEIGHT-cam.y,base.z-cam.z);
+        p.scale((float)gate.scale(),1,(float)gate.scale());
         m=p.last().pose();
         var type=RenderType.entityTranslucent(ResourceLocation.withDefaultNamespace("textures/block/snow.png"));
         var buf=mc.renderBuffers().bufferSource();v=buf.getBuffer(type);
@@ -134,14 +135,14 @@ public final class HeavenGateRenderer {
             diamond(49,2.5,1.4,.24,SKY);
         }
         h=-3;
-        for(int i=0;i<12;i++){
-            double b=HeavenGate.angle(i, s);
+        for(int i=0;i<gate.beams();i++){
+            double b=i*Math.TAU/gate.beams()+s*.085;
             ox=39*cos(b);oz=39*sin(b);a=b-s*.25;
             opacity=fade*smooth((s-3-i*.105)/.5);
             ring(6,48,.22,SUN);ring(5.35,48,.11,GOLD);
             ring(4.8,3,.16,SKY);a+=PI;ring(4.8,3,.16,SKY);
             ring(1.65,24,.23,SUN);
-            double k=s-11.1-i*.13;
+            double k=s-11.1-i*1.56/gate.beams();
             if(k>0&&k<1.8){
                 double r=sin(PI*k/1.8);
                 beam(ox,oz,r*.42,-49,0xfaffffdf);beam(ox,oz,r*1.3,-49,0x48ffb323);

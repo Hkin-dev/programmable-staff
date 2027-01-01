@@ -1,0 +1,272 @@
+{
+  "dropDenominator": 10000,
+  "mana": 10,
+  "chant": 10,
+  "rarity": "uncommon",
+  "speed": 1.4,
+  "lifetime": 80,
+  "creatures": [
+    {
+      "entity": "blaze"
+    },
+    {
+      "entity": "bogged"
+    },
+    {
+      "entity": "breeze"
+    },
+    {
+      "entity": "creeper"
+    },
+    {
+      "entity": "elder_guardian"
+    },
+    {
+      "entity": "endermite"
+    },
+    {
+      "entity": "ghast"
+    },
+    {
+      "entity": "guardian"
+    },
+    {
+      "entity": "evoker"
+    },
+    {
+      "entity": "hoglin"
+    },
+    {
+      "entity": "husk"
+    },
+    {
+      "entity": "magma_cube"
+    },
+    {
+      "entity": "zoglin"
+    },
+    {
+      "entity": "phantom"
+    },
+    {
+      "entity": "piglin_brute"
+    },
+    {
+      "entity": "shulker"
+    },
+    {
+      "entity": "silverfish"
+    },
+    {
+      "entity": "skeleton"
+    },
+    {
+      "entity": "pillager"
+    },
+    {
+      "entity": "ravager"
+    },
+    {
+      "entity": "slime"
+    },
+    {
+      "entity": "stray"
+    },
+    {
+      "entity": "vex"
+    },
+    {
+      "entity": "warden"
+    },
+    {
+      "entity": "witch"
+    },
+    {
+      "entity": "wither_skeleton"
+    },
+    {
+      "entity": "vindicator"
+    },
+    {
+      "entity": "zombified_piglin"
+    },
+    {
+      "entity": "zombie"
+    },
+    {
+      "entity": "zombie_villager"
+    },
+    {
+      "entity": "allay"
+    },
+    {
+      "entity": "armor_stand"
+    },
+    {
+      "entity": "armadillo"
+    },
+    {
+      "entity": "bat"
+    },
+    {
+      "entity": "camel"
+    },
+    {
+      "entity": "chicken"
+    },
+    {
+      "entity": "cod"
+    },
+    {
+      "entity": "donkey"
+    },
+    {
+      "entity": "glow_squid"
+    },
+    {
+      "entity": "horse"
+    },
+    {
+      "entity": "mooshroom"
+    },
+    {
+      "entity": "mule"
+    },
+    {
+      "entity": "parrot"
+    },
+    {
+      "entity": "pig"
+    },
+    {
+      "entity": "rabbit"
+    },
+    {
+      "entity": "salmon"
+    },
+    {
+      "entity": "sheep"
+    },
+    {
+      "entity": "skeleton_horse"
+    },
+    {
+      "entity": "sniffer"
+    },
+    {
+      "entity": "squid"
+    },
+    {
+      "entity": "strider"
+    },
+    {
+      "entity": "tadpole"
+    },
+    {
+      "entity": "tropical_fish"
+    },
+    {
+      "entity": "turtle"
+    },
+    {
+      "entity": "wandering_trader"
+    },
+    {
+      "entity": "zombie_horse"
+    },
+    {
+      "entity": "goat"
+    },
+    {
+      "entity": "pufferfish"
+    },
+    {
+      "entity": "villager"
+    },
+    {
+      "entity": "axolotl"
+    },
+    {
+      "entity": "cat"
+    },
+    {
+      "entity": "frog"
+    },
+    {
+      "entity": "ocelot"
+    },
+    {
+      "entity": "snow_golem"
+    },
+    {
+      "entity": "bee"
+    },
+    {
+      "entity": "dolphin"
+    },
+    {
+      "entity": "fox"
+    },
+    {
+      "entity": "iron_golem"
+    },
+    {
+      "entity": "llama"
+    },
+    {
+      "entity": "panda"
+    },
+    {
+      "entity": "polar_bear"
+    },
+    {
+      "entity": "trader_llama"
+    },
+    {
+      "entity": "wolf"
+    },
+    {
+      "entity": "cave_spider"
+    },
+    {
+      "entity": "drowned"
+    },
+    {
+      "entity": "enderman"
+    },
+    {
+      "entity": "piglin"
+    },
+    {
+      "entity": "spider"
+    },
+    {
+      "entity": "ender_dragon",
+      "milestone": "end/kill_dragon"
+    },
+    {
+      "entity": "wither",
+      "milestone": "nether/create_beacon"
+    },
+    {
+      "entity": "happy_ghast",
+      "available": false
+    },
+    {
+      "entity": "copper_golem",
+      "available": false
+    },
+    {
+      "entity": "nautilus",
+      "available": false
+    },
+    {
+      "entity": "zombie_nautilus",
+      "available": false
+    },
+    {
+      "entity": "creaking",
+      "available": false
+    }
+  ]
+}

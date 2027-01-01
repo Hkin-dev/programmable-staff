@@ -3,6 +3,7 @@ package com.hkin.programmable_staff.client;
 import com.hkin.programmable_staff.ProgrammableStaff;
 import com.hkin.programmable_staff.menu.StaffEditMenu;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import com.hkin.programmable_staff.client.particle.ImplosionParticle;
 import com.hkin.programmable_staff.client.particle.MagicCircleParticle;
 import com.hkin.programmable_staff.client.particle.SpellBeamParticle;
 import com.hkin.programmable_staff.particle.ModParticles;
@@ -11,6 +12,7 @@ import com.hkin.programmable_staff.client.model.KingOrangeStaffModel;
 import com.hkin.programmable_staff.client.model.ModularStaffModel;
 import com.hkin.programmable_staff.client.model.ProgrammableStaffModelLayers;
 import com.hkin.programmable_staff.client.renderer.BlenderStaffItemRenderer;
+import com.hkin.programmable_staff.client.renderer.ElementalProjectileRenderer;
 import com.hkin.programmable_staff.client.renderer.MagicBoltProjectileRenderer;
 import com.hkin.programmable_staff.client.renderer.SawBladeProjectileRenderer;
 import com.hkin.programmable_staff.entity.ModEntities;
@@ -33,6 +35,7 @@ public final class ProgrammableStaffClientEvents {
 
     @SubscribeEvent
     public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
+        event.registerSpriteSet(ModParticles.IMPLOSION.get(), ImplosionParticle.Provider::new);
         event.registerSpriteSet(ModParticles.CAST_CIRCLE.get(), MagicCircleParticle.Provider::new);
         event.registerSpriteSet(ModParticles.ARCANE_BEAM.get(), sprites -> new SpellBeamParticle.Provider(sprites, false));
         event.registerSpriteSet(ModParticles.SABER_BEAM.get(), sprites -> new SpellBeamParticle.Provider(sprites, true));
@@ -71,6 +74,10 @@ public final class ProgrammableStaffClientEvents {
 
     @SubscribeEvent
     public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.MINI_MAGIC_BOLT.get(), ElementalProjectileRenderer::new);
+        event.registerEntityRenderer(ModEntities.ICICLE.get(), ElementalProjectileRenderer::new);
+        event.registerEntityRenderer(ModEntities.BLACK_HOLE.get(), ElementalProjectileRenderer::new);
+        event.registerEntityRenderer(ModEntities.ICE_SHARD.get(), ElementalProjectileRenderer::new);
         event.registerEntityRenderer(ModEntities.MAGIC_BOLT.get(), MagicBoltProjectileRenderer::new);
         event.registerEntityRenderer(ModEntities.SAW_BLADE.get(), SawBladeProjectileRenderer::new);
     }
@@ -83,12 +90,6 @@ public final class ProgrammableStaffClientEvents {
                 return staffRenderer();
             }
         };
-        event.registerItem(blenderStaffRenderer, ModItems.APPRENTICE_STAFF.get(), ModItems.TEST_STAFF.get(),
-                ModItems.GALE_STAFF.get(), ModItems.WEAVER_STAFF.get(), ModItems.SIEGE_STAFF.get(),
-                ModItems.CONDUIT_STAFF.get(), ModItems.CHAOS_STAFF.get(), ModItems.SORCERER_STAFF.get(),
-                ModItems.EXPERT_STAFF.get(), ModItems.MASTER_STAFF.get());
-        for (var numberedStaff : ModItems.NUMBERED_STAFFS) {
-            event.registerItem(blenderStaffRenderer, numberedStaff.get());
-        }
+        ModItems.registeredStaffs().forEach(staff -> event.registerItem(blenderStaffRenderer, staff));
     }
 }

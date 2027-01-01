@@ -1,0 +1,23 @@
+{
+  "parent": "programmable_staff:sun/dark",
+  "display": {
+    "icon": {
+      "id": "minecraft:netherite_block"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.sun.inferno.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.sun.inferno.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

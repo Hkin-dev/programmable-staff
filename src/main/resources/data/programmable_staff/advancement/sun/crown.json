@@ -1,0 +1,23 @@
+{
+  "parent": "programmable_staff:sun/zenith",
+  "display": {
+    "icon": {
+      "id": "minecraft:golden_helmet"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.sun.crown.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.sun.crown.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

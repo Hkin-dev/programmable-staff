@@ -5,7 +5,12 @@
       "conditions": {
         "items": [
           {
-            "items": "minecraft:golden_carrot"
+            "components": {
+              "minecraft:potion_contents": {
+                "potion": "minecraft:night_vision"
+              }
+            },
+            "items": "minecraft:potion"
           }
         ]
       },

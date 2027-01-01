@@ -1,0 +1,23 @@
+{
+  "parent": "programmable_staff:sun/crown",
+  "display": {
+    "icon": {
+      "id": "minecraft:end_crystal"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.sun.collision.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.sun.collision.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

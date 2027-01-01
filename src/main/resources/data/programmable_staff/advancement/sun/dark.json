@@ -1,0 +1,23 @@
+{
+  "parent": "programmable_staff:sun/child",
+  "display": {
+    "icon": {
+      "id": "minecraft:dragon_egg"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.sun.dark.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.sun.dark.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

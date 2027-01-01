@@ -1,0 +1,226 @@
+{
+ "gui_light": "front",
+ "display": {
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    2,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "head": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0,
+    13,
+    7
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    3,
+    1
+   ],
+   "scale": [
+    0.55,
+    0.55,
+    0.55
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    -90,
+    25
+   ],
+   "translation": [
+    1.13,
+    3.2,
+    1.13
+   ],
+   "scale": [
+    0.68,
+    0.68,
+    0.68
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  }
+ },
+ "textures": {
+  "l0": "minecraft:entity/enderdragon/dragon",
+  "l1": "minecraft:entity/enderdragon/dragon",
+  "l2": "programmable_staff:item/r16/dragon_eyes",
+  "l3": "programmable_staff:item/r16/corners",
+  "particle": "minecraft:entity/enderdragon/dragon"
+ },
+ "elements": [
+  {
+   "from": [
+    1,
+    3,
+    7.9
+   ],
+   "to": [
+    15,
+    13,
+    8.1
+   ],
+   "shade": false,
+   "faces": {
+    "south": {
+     "uv": [
+      8.0,
+      2.875,
+      9.0,
+      3.875
+     ],
+     "texture": "#l0"
+    },
+    "north": {
+     "uv": [
+      9.0,
+      2.875,
+      8.0,
+      3.875
+     ],
+     "texture": "#l0"
+    }
+   }
+  },
+  {
+   "from": [
+    3,
+    1,
+    7.82
+   ],
+   "to": [
+    13,
+    6,
+    8.18
+   ],
+   "shade": false,
+   "faces": {
+    "south": {
+     "uv": [
+      11.75,
+      3.5,
+      12.5,
+      3.8125
+     ],
+     "texture": "#l1"
+    },
+    "north": {
+     "uv": [
+      12.5,
+      3.5,
+      11.75,
+      3.8125
+     ],
+     "texture": "#l1"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    0,
+    7.74
+   ],
+   "to": [
+    16,
+    16,
+    8.26
+   ],
+   "shade": false,
+   "faces": {
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#l2"
+    },
+    "north": {
+     "uv": [
+      16,
+      0,
+      0,
+      16
+     ],
+     "texture": "#l2"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    0,
+    7.66
+   ],
+   "to": [
+    16,
+    16,
+    8.34
+   ],
+   "shade": false,
+   "faces": {
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#l3"
+    },
+    "north": {
+     "uv": [
+      16,
+      0,
+      0,
+      16
+     ],
+     "texture": "#l3"
+    }
+   }
+  }
+ ]
+}

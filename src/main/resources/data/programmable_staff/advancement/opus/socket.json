@@ -1,0 +1,23 @@
+{
+  "parent": "programmable_staff:opus/rubedo",
+  "display": {
+    "icon": {
+      "id": "programmable_staff:master_staff"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.opus.socket.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.opus.socket.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

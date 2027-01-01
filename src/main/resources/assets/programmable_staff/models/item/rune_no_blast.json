@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "minecraft:block/tnt_side",
+  "layer1": "programmable_staff:item/r16/mark_stop",
+  "layer2": "programmable_staff:item/r16/corners"
+ }
+}

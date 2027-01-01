@@ -1,0 +1,26 @@
+{
+  "parent": "programmable_staff:staff/pierce",
+  "display": {
+    "icon": {
+      "id": "programmable_staff:rune_wide_perception_4"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.staff.crowd.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.staff.crowd.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

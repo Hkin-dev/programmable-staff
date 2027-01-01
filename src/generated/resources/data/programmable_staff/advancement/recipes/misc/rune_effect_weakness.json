@@ -5,7 +5,12 @@
       "conditions": {
         "items": [
           {
-            "items": "minecraft:fermented_spider_eye"
+            "components": {
+              "minecraft:potion_contents": {
+                "potion": "minecraft:weakness"
+              }
+            },
+            "items": "minecraft:potion"
           }
         ]
       },

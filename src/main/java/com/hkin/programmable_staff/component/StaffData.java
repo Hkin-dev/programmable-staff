@@ -41,15 +41,19 @@ public record StaffData(int mana, int lastRegenTick, int cooldownUntilTick, int 
 
     public StaffData initialized(int maxMana, int gameTime) {
         if (!isUninitialized()) {
-            return this;
+            return mana > maxMana ? withMana(maxMana, gameTime) : this;
         }
         return new StaffData(maxMana, gameTime, cooldownUntilTick, upgradeCount, runes);
     }
 
     public StaffData regenerated(int gameTime, int maxMana, int manaRegenPerSecond) {
+        return regeneratedTenths(gameTime, maxMana, manaRegenPerSecond * 10);
+    }
+
+    public StaffData regeneratedTenths(int gameTime, int maxMana, int regenTenths) {
         StaffData data = initialized(maxMana, gameTime);
         int elapsedTicks = Math.max(0, gameTime - data.lastRegenTick);
-        int restoredMana = elapsedTicks * manaRegenPerSecond / 20;
+        int restoredMana = (int) Math.min(maxMana, (long) elapsedTicks * regenTenths / 200);
         if (restoredMana <= 0) {
             return data;
         }
@@ -60,12 +64,8 @@ public record StaffData(int mana, int lastRegenTick, int cooldownUntilTick, int 
         return new StaffData(Math.max(0, newMana), gameTime, cooldownUntilTick, upgradeCount, runes);
     }
 
-    public StaffData withManaAndCooldown(int newMana, int gameTime, int newCooldownUntilTick) {
-        return new StaffData(Math.max(0, newMana), gameTime, Math.max(gameTime, newCooldownUntilTick), upgradeCount, runes);
-    }
-
-    public int getMaxSlots() {
-        return 1 + upgradeCount;
+    public StaffData afterCast(int newMana, int gameTime, int newCooldownUntilTick, List<ResourceLocation> remainingRunes) {
+        return new StaffData(Math.max(0, newMana), gameTime, Math.max(gameTime, newCooldownUntilTick), upgradeCount, remainingRunes);
     }
 
     public boolean hasEmptySlot(int maxSlots) {

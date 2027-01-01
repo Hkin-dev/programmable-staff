@@ -1,0 +1,23 @@
+{
+  "parent": "programmable_staff:sun/ignition",
+  "display": {
+    "icon": {
+      "id": "minecraft:totem_of_undying"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.sun.sacrifice.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.sun.sacrifice.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

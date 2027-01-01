@@ -27,6 +27,21 @@ public final class ModEntities {
                             .updateInterval(1)
                             .build("saw_blade_projectile"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<ElementalProjectile>> MINI_MAGIC_BOLT =
+            elemental("mini_magic_bolt_projectile", 0.16F);
+    public static final DeferredHolder<EntityType<?>, EntityType<ElementalProjectile>> ICICLE =
+            elemental("icicle_projectile", 0.24F);
+    public static final DeferredHolder<EntityType<?>, EntityType<ElementalProjectile>> ICE_SHARD =
+            elemental("ice_shard_projectile", 0.10F);
+    public static final DeferredHolder<EntityType<?>, EntityType<ElementalProjectile>> BLACK_HOLE =
+            elemental("black_hole_projectile", 0.48F);
+
+    private static DeferredHolder<EntityType<?>, EntityType<ElementalProjectile>> elemental(String id, float size) {
+        return ENTITY_TYPES.register(id, () -> EntityType.Builder.<ElementalProjectile>of(
+                ElementalProjectile::new, MobCategory.MISC).sized(size, size)
+                .clientTrackingRange(12).updateInterval(1).build(id));
+    }
+
     private ModEntities() {
     }
 }

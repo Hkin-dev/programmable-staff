@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {"condition": "minecraft:random_chance", "chance": 0.3}
+      ],
+      "entries": [
+        {"type": "minecraft:item", "name": "programmable_staff:rune_true_strike"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_magic_eater"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_digit_1"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_digit_2"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_digit_3"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_digit_4"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_digit_5"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_digit_6"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_digit_7"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_digit_8"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_digit_9"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_digit_10"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_digit_reverse_1"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_digit_reverse_2"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_digit_reverse_3"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_digit_reverse_4"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_digit_reverse_5"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_digit_reverse_6"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_digit_reverse_7"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_digit_reverse_8"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_digit_reverse_9"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_digit_reverse_10"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_alpha"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_gamma"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_tau"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_omega"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_mu"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_phi"},
+        {"type": "minecraft:item", "name": "programmable_staff:rune_zeta"}
+      ]
+    }
+  ]
+}

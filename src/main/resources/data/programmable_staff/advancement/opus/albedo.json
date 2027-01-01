@@ -1,0 +1,23 @@
+{
+  "parent": "programmable_staff:opus/nigredo",
+  "display": {
+    "icon": {
+      "id": "programmable_staff:silver_moon"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.opus.albedo.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.opus.albedo.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

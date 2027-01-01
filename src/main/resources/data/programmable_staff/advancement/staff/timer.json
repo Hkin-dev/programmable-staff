@@ -1,0 +1,23 @@
+{
+  "parent": "programmable_staff:staff/collision",
+  "display": {
+    "icon": {
+      "id": "programmable_staff:rune_magic_bolt_timer"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.staff.timer.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.staff.timer.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

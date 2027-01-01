@@ -1,0 +1,23 @@
+{
+  "parent": "programmable_staff:staff/craft",
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_pearl"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.staff.lucky.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.staff.lucky.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

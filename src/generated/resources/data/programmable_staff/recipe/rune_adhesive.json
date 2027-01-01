@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "minecraft:slime_ball"
+    },
+    "R": {
+      "item": "programmable_staff:blank_rune"
+    },
+    "X": {
+      "item": "minecraft:honeycomb"
+    }
+  },
+  "pattern": [
+    "DXD",
+    "XRX",
+    "DXD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "programmable_staff:rune_adhesive"
+  }
+}

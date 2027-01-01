@@ -1,0 +1,23 @@
+{
+  "parent": "programmable_staff:staff/root",
+  "display": {
+    "icon": {
+      "id": "programmable_staff:sun_seed"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.sun.seed.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.sun.seed.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

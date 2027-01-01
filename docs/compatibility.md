@@ -1,10 +1,38 @@
-# Minecraft Java 版与加载器移植清单
+# 可编程法杖 · NeoForge 兼容性
 
-[文档目录](README.md)
+[首页](../README.md) · [Build](build.en.md) · [从源码构建](build.zh-CN.md)
 
-**现有模组构建适用 1 个组合，即 Minecraft 1.21.1 × NeoForge。** 现有本地发布包、三个平台对外下载的状态和未来移植计划各自记录。能从官方获取加载器，并不代表对应模组已编译或能启动。平台勾选兼容版本时，以[发布手册](publishing.md)中的本模组验证记录为准。
+**0.91.0-beta.3 · Java 21**。下表各版本共用一个 JAR。启动器里先选好对应的 Minecraft 和 NeoForge，实例的 mods 目录仅保留一份可编程法杖。跨游戏版本转移世界前请保留备份。
 
-## 核查范围与结果
+**One JAR for all eleven versions.** Install the matching NeoForge build and Java 21. Keep one copy of the mod per instance. Back up worlds before changing game versions.
+
+| Minecraft | NeoForge 构建基线 / Build | 单人测试 / Client | 运行检查 / Checks |
+| --- | --- | --- | --- |
+| 1.21.1 | 21.1.228 | 21.1.235 | 施法、保存、重启读档 / Cast, save, reopen |
+| 1.21.2 | 21.2.1-beta | 21.2.1-beta | 施法、保存、重启读档 / Cast, save, reopen |
+| 1.21.3 | 21.3.100 | 21.3.100 | 施法、保存、重启读档 / Cast, save, reopen |
+| 1.21.4 | 21.4.161 | 21.4.161 | 施法、保存、重启读档 / Cast, save, reopen |
+| 1.21.5 | 21.5.101 | 21.5.101 | 施法、保存、重启读档 / Cast, save, reopen |
+| 1.21.6 | 21.6.20-beta | 21.6.20-beta | 施法、保存、重启读档 / Cast, save, reopen |
+| 1.21.7 | 21.7.25-beta | 21.7.25-beta | 施法、保存、重启读档 / Cast, save, reopen |
+| 1.21.8 | 21.8.52 | 21.8.52 | 施法、保存、NBT 核验 / Cast, save, inspect NBT |
+| 1.21.9 | 21.9.16-beta | 21.9.16-beta | 施法、保存、NBT 核验 / Cast, save, inspect NBT |
+| 1.21.10 | 21.10.64 | 21.10.64 | 施法、保存、NBT 核验 / Cast, save, inspect NBT |
+| 1.21.11 | 21.11.45 | 21.11.45 | 施法、保存、NBT 核验 / Cast, save, inspect NBT |
+
+## 验证范围 / Test coverage
+
+- 11 个独立单人客户端使用同一候选包。每版进入新世界，核对 206 条配方，测试组件将远视、短距追踪、碰撞触发小型魔法弹和小型魔法弹装入学徒杖。打开编辑菜单，吟唱并施放，观察到两枚弹体，法力从 100 变为 45。11 份存档都核对了法杖、四槽顺序和剩余法力。1.21.1～1.21.7 另用新进程重开存档，确认配装和费用。
+- 打包检查发现候选包漏注册了 1.21.1 的公共 Mixin 配置。发布包仅修正加载器描述，已对照全部文件。修正后验证了 22 项配置和各版注入目标，使用发布包解出的代码及资源在 1.21.1 / NeoForge 21.1.228 上通过 308 项服务端 GameTest。修正后未重跑图形客户端。
+- 未验收跨机联机、跨版本存档迁移、各版完整生存流程或第三方模组组合。建议优先使用表中的加载器。元数据允许同一游戏版本对应的更高加载器修订，未逐一测试。此包不含 Forge、Fabric、Quilt 或 26.x 实现。
+- All eleven clients tested the same candidate in separate worlds. Each loaded 206 recipes and opened the staff editor. A four-rune cast produced two projectiles and used 55 mana. Saved item data was checked on all versions. The first seven also reopened their worlds in new processes.
+- The release corrects one missing 1.21.1 common Mixin registration in the loader metadata. All other files match the client candidate. All 22 configurations were checked and the extracted release passed 308 server GameTests on 1.21.1. Graphical clients were not rerun after that correction. Multiplayer, world migration, full survival progression and third-party mod combinations remain unverified.
+
+## 历史调查 · 2026-12-02
+
+以下内容保留当时的候选版本、上游构件和评估顺序。当前版本请以上表为准。
+
+### 核查范围与结果
 
 2026-12-02 直接查询 Mojang 正式版清单、NeoForge 与 Forge 的 Maven 元数据，并逐个请求 Fabric、Quilt 的指定游戏版启动配置。本轮覆盖 1.20.1、1.20.4、1.20.6、1.21 至 1.21.11 的全部正式版，以及 26.x 已发行的五版。Mojang 当时标记的最新正式版是 26.3，26.4-pre-3 仍处于预发布阶段。[Mojang 启动器清单](https://piston-meta.mojang.com/mc/game/version_manifest_v2.json)
 
@@ -35,7 +63,7 @@
 
 ¹ 1.20.1 的 NeoForge 属于历史坐标 `net.neoforged:forge:1.20.1-47.1.106`。官方建议 1.20.1 优先使用得到更长期更新的 Minecraft Forge。[NeoForge 用户指南](https://docs.neoforged.net/user/docs/) · [历史 Maven 坐标](https://maven.neoforged.net/releases/net/neoforged/forge/maven-metadata.xml)
 
-## 建议的移植次序
+### 当时建议的移植次序
 
 | 顺序 | 先实现的目标 | 本项目具体要改的地方 |
 | --- | --- | --- |

@@ -111,6 +111,7 @@ public final class SupernovaRenderer {
             if (age <= 0 || age >= Supernova.DURATION) continue;
             Vec3 core = star.base().add(0, Supernova.HEIGHT, 0).subtract(camera);
             double weight = Supernova.smooth((Supernova.VISIBLE - core.length()) / 72.);
+            if (weight > 0) SpellParticles.front(star.base().add(0, Supernova.HEIGHT, 0), age, star.start());
             if (weight > 0) StellarLens.draw(mc, event, core, age, star.yaw(), weight, i == 0);
         }
     }

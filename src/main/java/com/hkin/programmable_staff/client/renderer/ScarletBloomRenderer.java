@@ -134,7 +134,7 @@ public final class ScarletBloomRenderer {
         // AFTER_LEVEL keeps the emission out of shader packs' cloud and shadow passes.
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
         long now = mc.level.getGameTime();
-        BLOOMS.removeIf(b -> now-b.start() >= ScarletWastes.DURATION
+        BLOOMS.removeIf(b -> now-b.start() >= b.duration()
                 || !mc.level.dimension().location().equals(b.dimension())
                 || ScarletWastes.distance(event.getCamera().getPosition(),b.base()) > ScarletWastes.RANGE+64);
         if (BLOOMS.isEmpty()) return;
@@ -164,7 +164,7 @@ public final class ScarletBloomRenderer {
             if (size > .001) {
                 var vertices = buffers.getBuffer(FACETS);
                 flower(vertices, world, bloom.yaw(), time, size, far ? RoseMesh.FAR : RoseMesh.FULL);
-                if (time > CHARGE+.8) rain(vertices, world, bloom.yaw(), time, camera.subtract(p), mc.options.particles().get(), far);
+                if (time > CHARGE+.8) rain(vertices, new org.joml.Matrix4f(world).scale(bloom.radius()/192f,1,bloom.radius()/192f), bloom.yaw(), time, camera.subtract(p), mc.options.particles().get(), far);
                 buffers.endBatch(FACETS);
             }
             if (opening < 2.6) {

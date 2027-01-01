@@ -11,6 +11,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class ModParticles {
     public static final DeferredRegister<ParticleType<?>> PARTICLES =
             DeferredRegister.create(Registries.PARTICLE_TYPE, ProgrammableStaff.MODID);
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> IMPLOSION =
+            PARTICLES.register("implosion", () -> new SimpleParticleType(false));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> CAST_CIRCLE =
             PARTICLES.register("cast_circle", () -> new SimpleParticleType(false));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> ARCANE_BEAM =

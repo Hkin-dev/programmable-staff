@@ -1,0 +1,23 @@
+{
+  "parent": "programmable_staff:sun/zenith",
+  "display": {
+    "icon": {
+      "id": "minecraft:sunflower"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.sun.ten.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.sun.ten.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

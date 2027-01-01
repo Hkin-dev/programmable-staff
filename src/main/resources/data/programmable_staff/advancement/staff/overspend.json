@@ -1,0 +1,23 @@
+{
+  "parent": "programmable_staff:staff/cast",
+  "display": {
+    "icon": {
+      "id": "programmable_staff:rune_mana_restore"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.staff.overspend.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.staff.overspend.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

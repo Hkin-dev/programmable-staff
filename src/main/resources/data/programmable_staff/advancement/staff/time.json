@@ -1,0 +1,23 @@
+{
+  "parent": "programmable_staff:staff/nova",
+  "display": {
+    "icon": {
+      "id": "programmable_staff:rune_time_stop"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.staff.time.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.staff.time.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

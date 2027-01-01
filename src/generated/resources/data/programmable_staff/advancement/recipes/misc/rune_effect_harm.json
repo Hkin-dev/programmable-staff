@@ -5,7 +5,12 @@
       "conditions": {
         "items": [
           {
-            "items": "minecraft:poisonous_potato"
+            "components": {
+              "minecraft:potion_contents": {
+                "potion": "minecraft:harming"
+              }
+            },
+            "items": "minecraft:potion"
           }
         ]
       },

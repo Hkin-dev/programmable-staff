@@ -1,6 +1,8 @@
 package com.hkin.programmable_staff.client.renderer;
 
 import com.hkin.programmable_staff.ProgrammableStaff;
+import com.hkin.programmable_staff.component.Exploration;
+import com.hkin.programmable_staff.content.StaffCatalog;
 import com.hkin.programmable_staff.item.StaffItem;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -9,12 +11,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -23,7 +25,8 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.NeoForgeRenderTypes;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -32,13 +35,16 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Shared mesh renderer for held items, dropped items and display entities. */
-public final class BlenderStaffItemRenderer extends BlockEntityWithoutLevelRenderer {
+/** Shared mesh renderer for inventory slots, held items, dropped items and display entities. */
+public class BlenderStaffItemRenderer extends BlockEntityWithoutLevelRenderer {
     private final Map<String, StaffMesh> meshes = new HashMap<>();
 
     public BlenderStaffItemRenderer() {
-        super(Minecraft.getInstance().getBlockEntityRenderDispatcher(),
-                Minecraft.getInstance().getEntityModels());
+        this(Minecraft.getInstance().getEntityModels());
+    }
+
+    protected BlenderStaffItemRenderer(EntityModelSet entityModelSet) {
+        super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), entityModelSet);
     }
 
     @Override
@@ -59,55 +65,55 @@ public final class BlenderStaffItemRenderer extends BlockEntityWithoutLevelRende
     @Override
     public void renderByItem(ItemStack stack, ItemDisplayContext context, PoseStack poses,
                              MultiBufferSource buffers, int light, int overlay) {
-        String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
-        if (context == ItemDisplayContext.GUI) {
-            renderThumbnail(stack, id, poses, buffers, light);
-            return;
-        }
+        boolean gui = context == ItemDisplayContext.GUI;
+        String id = StaffCatalog.meshId(Exploration.of(stack).appearance(),
+                BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath());
         StaffMesh mesh = meshes.computeIfAbsent(id, key -> load(Minecraft.getInstance().getResourceManager(), key));
         var mc = Minecraft.getInstance();
-        float partial = mc.getTimer().getGameTimeDeltaPartialTick(true);
-        double seconds = mc.level == null ? 0 : (mc.level.getGameTime() + (double) partial) / 20.0;
+        float partial = gui ? 0 : mc.getTimer().getGameTimeDeltaPartialTick(true);
+        double seconds = gui || mc.level == null ? 0 : (mc.level.getGameTime() + (double) partial) / 20.0;
         boolean firstPerson = context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND
                 || context == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND;
         boolean held = firstPerson || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND
                 || context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
-        var holder = StaffHeldContext.holder();
+        var holder = held ? StaffHeldContext.holder() : null;
         var motion = StaffMotionCurve.IDLE;
-        double chargeTime = 0;
+        var sweep = StaffMotionCurve.Sweep.REST;
         float sign = context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND
                 || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND ? -1 : 1;
         if (held && holder != null) {
             InteractionHand hand = resolveHand(holder, stack, sign < 0, firstPerson);
             motion = StaffMotionState.sample(holder, hand, partial);
-            if (holder.isUsingItem() && holder.getUsedItemHand() == hand && holder.getUseItem().is(stack.getItem())) {
-                chargeTime = Math.max(0, holder.getTicksUsingItem() - 1 + partial) / 20.0;
-            }
+            if (!firstPerson && StaffHeldContext.vanillaArm()) sweep = StaffMotionState.sweep(holder, hand, partial);
         }
         poses.pushPose();
-        if (held) {
+        if (gui) {
+            mesh.gui().apply(poses);
+        } else if (held) {
             // ItemRenderer first subtracts half a block. Place the actual leather-grip center at that origin.
             poses.translate(.5F, .5F, .5F);
-            float wrist = sign * mesh.roll() * motion.roll();
-            poses.mulPose(Axis.ZP.rotationDegrees(wrist * .42F));
-            if (firstPerson) {
-                // First person stays inside Minecraft's ordinary held-item pipeline, just like
-                // a sword. Only the staff model rotates around its grip while charging; no
-                // custom player arm is drawn here.
-                poses.mulPose(Axis.ZP.rotationDegrees(-sign * (10 - 5 * motion.lift())));
-                poses.mulPose(Axis.XP.rotationDegrees(-30 - 32 * motion.lift() - 10 * motion.thrust()));
-                poses.mulPose(Axis.XP.rotationDegrees(180));
+            if (!firstPerson && StaffHeldContext.vanillaArm()) {
+                // The held-item basis flips X and Y. Remove the local arm angles
+                // at the leather grip, retaining the player's aim and shoulder travel.
+                poses.mulPose(Axis.XP.rotation(sweep.armPitch()));
+                poses.mulPose(Axis.YP.rotation(sign * sweep.armYaw()));
+                poses.mulPose(Axis.ZP.rotation(sign * (sweep.shaftTilt() - sweep.armRoll())));
+                poses.mulPose(Axis.XP.rotation((float) Math.PI + sweep.shaftPitch()));
             } else {
-                // Keep the crown outside the shoulder silhouette during the wind-up.
-                // Roll passes through zero at the strike and stays negative during recovery.
-                float ready = Math.max(0, motion.roll());
-                boolean nativeArm = StaffHeldContext.vanillaArm();
-                float pitch = nativeArm ? -45 - 110 * motion.lift() - 6 * motion.thrust()
-                        : -45 - 32 * motion.lift() - 12 * motion.thrust();
-                poses.mulPose(Axis.XP.rotationDegrees(180 + pitch + (nativeArm ? 39 : 55) * ready));
-                poses.mulPose(Axis.ZP.rotationDegrees(sign * (nativeArm ? 23 : 56) * ready));
+                float wrist = sign * mesh.roll() * motion.roll();
+                poses.mulPose(Axis.ZP.rotationDegrees(wrist * .42F));
+                if (firstPerson) {
+                    poses.mulPose(Axis.ZP.rotationDegrees(-sign * (10 - 5 * motion.lift())));
+                    poses.mulPose(Axis.XP.rotationDegrees(-30 - 32 * motion.lift() - 10 * motion.thrust()));
+                    poses.mulPose(Axis.XP.rotationDegrees(180));
+                } else {
+                    float ready = Math.max(0, motion.roll());
+                    float pitch = -45 - 32 * motion.lift() - 12 * motion.thrust();
+                    poses.mulPose(Axis.XP.rotationDegrees(180 + pitch + 55 * ready));
+                    poses.mulPose(Axis.ZP.rotationDegrees(sign * 56 * ready));
+                }
+                poses.mulPose(Axis.YP.rotationDegrees(wrist));
             }
-            poses.mulPose(Axis.YP.rotationDegrees(wrist));
             poses.scale(.58F / 16, .58F / 16, .58F / 16);
             poses.translate(0, -27.5F, 0);
         } else {
@@ -116,35 +122,78 @@ public final class BlenderStaffItemRenderer extends BlockEntityWithoutLevelRende
             poses.translate(-.5F, 0, .5F);
             poses.scale(.95F / 16, .95F / 16, .95F / 16);
         }
-        boolean glowing = chargeTime > 0;
-        float chant = glowing ? motion.charge() : 0;
-        float turn = sign * (mesh.turn() * chant + (float) (chargeTime * 720 % 360));
+        float chant = motion.charge();
+        boolean glowing = chant > 0;
+        float turn = sign * (mesh.turn() * chant + motion.spin());
+        int coreLight = glowing ? LightTexture.pack(
+                Math.round(LightTexture.block(light) * (1 - chant) + 15 * chant),
+                Math.round(LightTexture.sky(light) * (1 - chant) + 15 * chant)) : light;
         if ((glowing || motion.thrust() > 0) && !mesh.luminousCores().isEmpty()) {
             Group pivot = mesh.luminousCores().getFirst().group();
-            StaffTip.remember(poses.last(), pivot.x(), pivot.y(), pivot.z(), firstPerson);
+            StaffTip.remember(poses.last(), pivot.x(), pivot.y(), pivot.z(), firstPerson, sweep.draw() > .18F);
         }
+        boolean foil = stack.hasFoil();
+        RenderType previous = null;
+        VertexConsumer consumer = null;
+        Vector3f position = new Vector3f();
+        Vector3f normal = new Vector3f();
         for (Batch batch : mesh.batches()) {
-            boolean animated = batch.core() || batch.group().speed() != 0;
+            boolean animated = !gui && (batch.core() || batch.group().speed() != 0);
             if (animated) {
                 poses.pushPose();
                 poseBatch(poses, batch, batch.core() ? 0 : seconds, chant, turn);
             }
-            VertexConsumer consumer = ItemRenderer.getFoilBufferDirect(
-                    buffers, batch.renderType(), false, stack.hasFoil());
+            // Reuse consecutive material buffers, including the combined enchantment consumer.
+            if (previous != batch.renderType()) {
+                previous = batch.renderType();
+                consumer = ItemRenderer.getFoilBufferDirect(buffers, previous, false, foil);
+            }
             PoseStack.Pose pose = poses.last();
             float[] vertices = batch.vertices();
-            int batchLight = batch.emissive() && (!batch.core() || glowing) ? LightTexture.FULL_BRIGHT : light;
+            int batchLight = !batch.emissive() ? light : batch.core() ? coreLight : LightTexture.FULL_BRIGHT;
             int[] glow = glowing && batch.glow() != null ? batch.glow().sample(chant) : null;
             for (int i = 0; i < vertices.length; i += 32) {
                 int tint = glow == null ? batch.color() : glow[i / 32];
-                vertex(consumer, pose, vertices, i, tint, batchLight, overlay);
-                vertex(consumer, pose, vertices, i + 8, tint, batchLight, overlay);
-                vertex(consumer, pose, vertices, i + 16, tint, batchLight, overlay);
-                vertex(consumer, pose, vertices, i + 24, tint, batchLight, overlay);
+                // Generated quads are flat. Preserve individual normals from legacy or smooth resource packs.
+                for (int v = i; v < i + 32; v += 8) {
+                    if (v == i || !batch.flat())
+                        pose.transformNormal(vertices[v + 5], vertices[v + 6], vertices[v + 7], normal);
+                    pose.pose().transformPosition(vertices[v], vertices[v + 1], vertices[v + 2], position);
+                    consumer.addVertex(position.x, position.y, position.z, tint, vertices[v + 3], vertices[v + 4],
+                            overlay, batchLight, normal.x, normal.y, normal.z);
+                }
             }
             if (animated) poses.popPose();
         }
+        if (sweep.draw() > .05F && glowing && !mesh.luminousCores().isEmpty()
+                && mc.options.particles().get() != net.minecraft.client.ParticleStatus.MINIMAL) {
+            // Render in the grip transform so the gathering motes follow the crystal,
+            // including when the player changes aim or cancels mid-chant.
+            var core = mesh.luminousCores().getFirst();
+            focus(poses.last(), buffers, core.group(), core.color(), sweep.draw() * chant, seconds);
+        }
         poses.popPose();
+    }
+
+    private static void focus(PoseStack.Pose pose, MultiBufferSource buffers, Group core,
+                              int color, float power, double seconds) {
+        var out = buffers.getBuffer(RenderType.debugQuads());
+        var matrix = pose.pose();
+        int tint = ((color & 0x00fefefe) >>> 1) + 0x007f7f7f;
+        for (int i = 0; i < 18; i++) {
+            float t = (float) ((seconds * 1.48 + i / 18.0) % 1.0);
+            double angle = i * 2.39996 + 3.7 * t + seconds * 2.4;
+            float radius = 2 + 10 * (1 - t);
+            float x = core.x() + (float) Math.cos(angle) * radius;
+            float y = core.y() + (float) Math.sin(angle) * radius;
+            float z = core.z() + (float) Math.sin(i * 1.72 + angle) * radius * .65F;
+            float size = power * (.30F + .39F * (float) Math.sin(t * Math.PI));
+            int rgba = (int) (230 * Math.sin(t * Math.PI)) << 24 | (i % 3 == 0 ? 0xffffff : tint);
+            out.addVertex(matrix, x - size, y, z).setColor(rgba);
+            out.addVertex(matrix, x, y + size, z).setColor(rgba);
+            out.addVertex(matrix, x + size, y, z).setColor(rgba);
+            out.addVertex(matrix, x, y - size, z).setColor(rgba);
+        }
     }
 
     private static InteractionHand resolveHand(LivingEntity holder, ItemStack stack, boolean left, boolean firstPerson) {
@@ -175,11 +224,14 @@ public final class BlenderStaffItemRenderer extends BlockEntityWithoutLevelRende
         poses.translate(-group.x(), -group.y(), -group.z());
     }
 
-    private static void vertex(VertexConsumer out, PoseStack.Pose pose, float[] v, int i,
-                               int color, int light, int overlay) {
-        out.addVertex(pose, v[i], v[i + 1], v[i + 2]).setColor(color)
-                .setUv(v[i + 3], v[i + 4]).setOverlay(overlay).setLight(light)
-                .setNormal(pose, v[i + 5], v[i + 6], v[i + 7]);
+    private static boolean flatFaces(float[] vertices) {
+        for (int face = 0; face < vertices.length; face += 32) {
+            for (int i = face + 8; i < face + 32; i += 8) {
+                if (vertices[i + 5] != vertices[face + 5] || vertices[i + 6] != vertices[face + 6]
+                        || vertices[i + 7] != vertices[face + 7]) return false;
+            }
+        }
+        return true;
     }
 
     private static StaffMesh load(ResourceManager resources, String id) {
@@ -224,51 +276,54 @@ public final class BlenderStaffItemRenderer extends BlockEntityWithoutLevelRende
                 int color = (int) b.get("color").getAsLong();
                 CoreGlow glow = core && emissive ? CoreGlow.from(vertices, color) : null;
                 batches.add(new Batch(group, core, RenderType.entityCutoutNoCull(texture),
-                        color, emissive, vertices, glow));
+                        color, emissive, vertices, flatFaces(vertices), glow));
             }
             if (batches.isEmpty()) throw new IOException("Empty staff mesh");
             JsonObject cast = root.getAsJsonObject("cast");
             return new StaffMesh(List.copyOf(batches), batches.stream().filter(b -> b.glow() != null).toList(),
                     cast == null ? 180 : cast.get("turn").getAsFloat(),
-                    cast == null ? 8 : cast.get("roll").getAsFloat());
+                    cast == null ? 8 : cast.get("roll").getAsFloat(), GuiPose.fit(batches));
         } catch (IOException | RuntimeException exception) {
             throw new IllegalStateException("Cannot load staff mesh " + path, exception);
         }
     }
 
-    private static boolean isMaterialStaff(String id) {
-        return id.startsWith("material_staff_") || id.equals("sorcerer_staff")
-                || id.equals("expert_staff") || id.equals("master_staff");
-    }
+    /** Frame the projected silhouette once per resource reload, including asymmetric crowns. */
+    private record GuiPose(float scale, float centerX, float centerY) {
+        // Undo GuiGraphics' Y flip and face the viewer, then use the gallery's idle view.
+        private static final Quaternionf VIEW = Axis.XP.rotationDegrees(180)
+                .mul(Axis.ZP.rotationDegrees(45))
+                .mul(Axis.XP.rotationDegrees(-12))
+                .mul(Axis.YP.rotationDegrees(30));
 
-    private static void renderThumbnail(ItemStack stack, String id, PoseStack poses,
-                                        MultiBufferSource buffers, int light) {
-        String name = isMaterialStaff(id) ? "material_staff/" + id
-                : (id.equals("apprentice_staff_v2") ? "apprentice_staff" : id) + "_thumbnail";
-        ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(
-                ProgrammableStaff.MODID, "textures/item/" + name + ".png");
-        poses.pushPose();
-        poses.translate(0.5F, 0.5F, 0.5F);
-        poses.scale(1.05F, 1.05F, 1);
-        poses.translate(-0.5F, -0.5F, 0);
-        VertexConsumer out = ItemRenderer.getFoilBufferDirect(
-                buffers, NeoForgeRenderTypes.getUnlitTranslucent(texture, false), false, stack.hasFoil());
-        PoseStack.Pose pose = poses.last();
-        thumbnailVertex(out, pose, light, 0, 0, 0, 1);
-        thumbnailVertex(out, pose, light, 1, 0, 1, 1);
-        thumbnailVertex(out, pose, light, 1, 1, 1, 0);
-        thumbnailVertex(out, pose, light, 0, 1, 0, 0);
-        poses.popPose();
-    }
+        static GuiPose fit(List<Batch> batches) {
+            Vector3f point = new Vector3f();
+            Vector3f min = new Vector3f(Float.POSITIVE_INFINITY);
+            Vector3f max = new Vector3f(Float.NEGATIVE_INFINITY);
+            for (Batch batch : batches) {
+                float[] v = batch.vertices();
+                for (int i = 0; i < v.length; i += 8) {
+                    point.set(v[i], v[i + 1], v[i + 2]).rotate(VIEW);
+                    min.min(point);
+                    max.max(point);
+                }
+            }
+            float extent = Math.max(max.x - min.x, max.y - min.y);
+            return new GuiPose(0.95F / Math.max(extent, 0.001F),
+                    (min.x + max.x) * 0.5F, (min.y + max.y) * 0.5F);
+        }
 
-    private static void thumbnailVertex(VertexConsumer out, PoseStack.Pose pose, int light,
-                                         float x, float y, float u, float v) {
-        out.addVertex(pose, x, y, 0).setColor(-1).setUv(u, v)
-                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 0, 1);
+        void apply(PoseStack poses) {
+            // Cancel ItemRenderer's half-block translation before fitting the 16 px slot.
+            poses.translate(0.5F, 0.5F, 0.5F);
+            poses.scale(scale, scale, scale);
+            poses.translate(-centerX, -centerY, 0);
+            poses.mulPose(VIEW);
+        }
     }
 
     private record Group(float x, float y, float z, float speed) { }
     private record Batch(Group group, boolean core, RenderType renderType, int color,
-                         boolean emissive, float[] vertices, CoreGlow glow) { }
-    private record StaffMesh(List<Batch> batches, List<Batch> luminousCores, float turn, float roll) { }
+                         boolean emissive, float[] vertices, boolean flat, CoreGlow glow) { }
+    private record StaffMesh(List<Batch> batches, List<Batch> luminousCores, float turn, float roll, GuiPose gui) { }
 }

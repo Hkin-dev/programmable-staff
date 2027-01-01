@@ -1,0 +1,26 @@
+{
+  "parent": "programmable_staff:staff/sniper",
+  "display": {
+    "icon": {
+      "id": "programmable_staff:rune_world_heart"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.staff.missile.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.staff.missile.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "recipe": {
+    "corners": "amethyst_shard",
+    "sides": "lapis_lazuli"
+  },
+  "kinds": [
+    "pickaxe",
+    "axe",
+    "shovel",
+    "hoe",
+    "sword"
+  ],
+  "tiers": [
+    {
+      "id": "wood",
+      "prefix": "wooden",
+      "miningSpeed": 2.0,
+      "swordDamage": 4.0,
+      "harvest": "wood",
+      "rank": 0,
+      "rarity": "common"
+    },
+    {
+      "id": "stone",
+      "prefix": "stone",
+      "miningSpeed": 4.0,
+      "swordDamage": 5.0,
+      "harvest": "stone",
+      "rank": 1,
+      "rarity": "common"
+    },
+    {
+      "id": "iron",
+      "prefix": "iron",
+      "miningSpeed": 6.0,
+      "swordDamage": 6.0,
+      "harvest": "iron",
+      "rank": 2,
+      "rarity": "uncommon"
+    },
+    {
+      "id": "gold",
+      "prefix": "golden",
+      "miningSpeed": 12.0,
+      "swordDamage": 4.0,
+      "harvest": "wood",
+      "rank": 0,
+      "rarity": "uncommon"
+    },
+    {
+      "id": "diamond",
+      "prefix": "diamond",
+      "miningSpeed": 8.0,
+      "swordDamage": 7.0,
+      "harvest": "diamond",
+      "rank": 3,
+      "rarity": "rare"
+    },
+    {
+      "id": "netherite",
+      "prefix": "netherite",
+      "miningSpeed": 9.0,
+      "swordDamage": 8.0,
+      "harvest": "netherite",
+      "rank": 4,
+      "rarity": "epic"
+    }
+  ]
+}

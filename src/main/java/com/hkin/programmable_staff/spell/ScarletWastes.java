@@ -1,5 +1,7 @@
 package com.hkin.programmable_staff.spell;
 
+import com.hkin.programmable_staff.event.StaffProgress;
+
 import com.hkin.programmable_staff.ProgrammableStaff;
 import com.hkin.programmable_staff.network.ScarletBloomPayload;
 import net.minecraft.core.HolderLookup;
@@ -36,9 +38,9 @@ public final class ScarletWastes extends SavedData {
     private static final Factory<ScarletWastes> FACTORY = new Factory<>(ScarletWastes::new, ScarletWastes::load);
     private final Map<UUID, Bloom> flowers = new HashMap<>();
 
-    private record Bloom(Vec3 base, long start, float yaw, boolean harmless) {
+    private record Bloom(Vec3 base, long start, float yaw, boolean harmless, int radius, int duration, boolean exempt) {
         void sync(ServerLevel level) {
-            var packet = new ScarletBloomPayload(level.dimension().location(), base, start, yaw);
+            var packet = new ScarletBloomPayload(level.dimension().location(), base, start, yaw,radius,duration);
             for (var player : level.players()) {
                 if (distance(player.position(),base) <= RANGE && player.connection.hasChannel(packet)) {
                     PacketDistributor.sendToPlayer(player, packet);
@@ -50,7 +52,7 @@ public final class ScarletWastes extends SavedData {
             var bounds = new AABB(base.x-RADIUS, base.y-48, base.z-RADIUS,
                     base.x+RADIUS, base.y+HEIGHT, base.z+RADIUS);
             for (var target : level.getEntitiesOfClass(LivingEntity.class, bounds, FlowerRot::susceptible)) {
-                if (inDisk(target.getX()-base.x, target.getZ()-base.z)) FlowerRot.infect(level, target, owner);
+                if ((!exempt || !owner.equals(target.getUUID())) && Math.hypot(target.getX()-base.x,target.getZ()-base.z) <= radius) FlowerRot.infect(level, target, owner, exempt);
             }
         }
     }
@@ -70,7 +72,8 @@ public final class ScarletWastes extends SavedData {
             if (tag.hasUUID("owner")) {
                 var base = new Vec3(tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z"));
                 data.flowers.put(tag.getUUID("owner"), new Bloom(base, tag.getLong("start"),
-                        tag.getFloat("yaw"), tag.getBoolean("harmless")));
+                        tag.getFloat("yaw"), tag.getBoolean("harmless"), TrueNames.get(tag,"radius",(int)RADIUS),
+                        TrueNames.get(tag,"duration",DURATION),tag.getBoolean("exempt")));
             }
         }
         return data;
@@ -88,6 +91,9 @@ public final class ScarletWastes extends SavedData {
             tag.putLong("start", bloom.start);
             tag.putFloat("yaw", bloom.yaw);
             tag.putBoolean("harmless", bloom.harmless);
+            tag.putInt("radius",bloom.radius);
+            tag.putInt("duration",bloom.duration);
+            tag.putBoolean("exempt",bloom.exempt);
             list.add(tag);
         });
         root.put("blooms", list);
@@ -98,20 +104,27 @@ public final class ScarletWastes extends SavedData {
         var data = level.getDataStorage().get(FACTORY, FILE);
         if (data == null) return false;
         Bloom bloom = data.flowers.get(owner);
-        return bloom != null && level.getGameTime() - bloom.start < DURATION;
+        return bloom != null && level.getGameTime() - bloom.start < bloom.duration;
     }
 
     static boolean open(ServerLevel level, LivingEntity caster, Vec3 origin, Vec3 direction,
                         boolean triggered, boolean harmless) {
+        return open(level,caster,origin,direction,triggered,harmless,null);
+    }
+
+    static boolean open(ServerLevel level, LivingEntity caster, Vec3 origin, Vec3 direction,
+                        boolean triggered, boolean harmless, net.minecraft.nbt.CompoundTag edits) {
         if (active(level, caster.getUUID())) return false;
         var data = level.getDataStorage().computeIfAbsent(FACTORY, FILE);
         Vec3 base = StaffCasting.skyTarget(level, caster, origin, direction, triggered);
         Vec3 away = base.subtract(caster.position());
         float yaw = (float)Math.atan2(away.x, away.z);
-        Bloom bloom = new Bloom(base, level.getGameTime(), yaw, harmless);
+        Bloom bloom = new Bloom(base, level.getGameTime(), yaw, harmless,TrueNames.get(edits,"bloomRadius",192),
+                BLOOM + 20*TrueNames.get(edits,"bloomTime",10800),TrueNames.get(edits,"ownerSafe",0)!=0);
         data.flowers.put(caster.getUUID(), bloom);
         data.setDirty();
         bloom.sync(level);
+        StaffProgress.give(caster,"flowers");
         return true;
     }
 
@@ -124,12 +137,12 @@ public final class ScarletWastes extends SavedData {
             var entry = it.next();
             Bloom bloom = entry.getValue();
             long age = level.getGameTime() - bloom.start;
-            if (age >= DURATION) {
+            if (age >= bloom.duration) {
                 it.remove();
                 data.setDirty();
                 continue;
             }
-            if (age == 1 || age == CHARGE-22 || age == CHARGE || age == BLOOM || age == DURATION - FADE) {
+            if (age == 1 || age == CHARGE-22 || age == CHARGE || age == BLOOM || age == bloom.duration - FADE) {
                 Vec3 p = bloom.base;
                 var sound = age == 1 ? SoundEvents.BEACON_ACTIVATE
                         : age == CHARGE-22 ? SoundEvents.RESPAWN_ANCHOR_CHARGE

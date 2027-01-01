@@ -1,0 +1,26 @@
+{
+  "parent": "programmable_staff:staff/jump",
+  "display": {
+    "icon": {
+      "id": "programmable_staff:rune_phasing"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.staff.warp.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.staff.warp.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

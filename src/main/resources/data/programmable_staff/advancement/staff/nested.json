@@ -1,0 +1,26 @@
+{
+  "parent": "programmable_staff:staff/expire",
+  "display": {
+    "icon": {
+      "id": "programmable_staff:rune_magic_bolt_collision"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.staff.nested.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.staff.nested.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

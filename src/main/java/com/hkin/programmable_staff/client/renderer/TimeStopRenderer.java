@@ -55,9 +55,9 @@ public final class TimeStopRenderer {
         if (mc.level == null) return false;
         for (var field : TimeStop.fields(mc.level)) {
             long age = mc.level.getGameTime() - field.start();
-            if (age > 36 && age < TimeStop.RELEASE + 12
+            if (age > 36 && age < field.release() + 12
                     && field.center().distanceToSqr(mc.gameRenderer.getMainCamera().getPosition())
-                    <= TimeStop.RADIUS * TimeStop.RADIUS) return true;
+                    <= field.radius() * field.radius()) return true;
         }
         return false;
     }
@@ -83,13 +83,13 @@ public final class TimeStopRenderer {
             double age = now - field.start() + partial;
             Vec3 center = field.center().subtract(camera);
             double d = center.length();
-            if (age <= 0 || age >= TimeStop.DURATION || d >= TimeStop.VISIBLE) continue;
+            if (age <= 0 || age >= field.duration() || d >= TimeStop.VISIBLE) continue;
             float fade = (float)Math.clamp((TimeStop.VISIBLE - d) / 64, 0.0, 1.0);
             float world = i == 0 ? 1 : 0;
             PASS.draw(mc, event, program, center, shader -> {
-                shader.safeGetUniform("Phase").set((float)age, field.yaw(), field.tilt(), (float)TimeStop.DURATION);
-                shader.safeGetUniform("Extent").set((float)TimeStop.RADIUS, (float)TimeStop.FACE_HEIGHT,
-                        (float)TimeStop.CHARGE, (float)TimeStop.HOLD);
+                shader.safeGetUniform("Phase").set((float)age, field.yaw(), field.tilt(), (float)field.duration());
+                shader.safeGetUniform("Extent").set((float)field.radius(), (float)TimeStop.FACE_HEIGHT,
+                        (float)TimeStop.CHARGE, (float)field.hold());
                 shader.safeGetUniform("Strength").set(fade, world);
             });
         }

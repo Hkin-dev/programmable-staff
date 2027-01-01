@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_catalyst": {
+    "has_rune": {
       "conditions": {
         "items": [
           {
-            "items": "minecraft:redstone_block"
+            "items": "programmable_staff:blank_rune"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_catalyst"
+      "has_rune"
     ]
   ],
   "rewards": {

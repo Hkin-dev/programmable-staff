@@ -1,0 +1,23 @@
+{
+  "parent": "programmable_staff:opus/albedo",
+  "display": {
+    "icon": {
+      "id": "programmable_staff:golden_sun"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.opus.citrinitas.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.opus.citrinitas.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

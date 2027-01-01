@@ -1,0 +1,23 @@
+{
+  "parent": "programmable_staff:sun/stone",
+  "display": {
+    "icon": {
+      "id": "minecraft:tnt"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.sun.ignition.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.sun.ignition.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

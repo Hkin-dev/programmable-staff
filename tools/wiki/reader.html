@@ -1,0 +1,131 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>可编程法杖 · 玩家百科</title>
+<style>
+:root{color-scheme:dark;--ink:#edeee9;--muted:#a3b3bd;--line:#2a3946;--gold:#f4ce83;--aqua:#8ce0ce}
+*{box-sizing:border-box}
+body{margin:0;background:#0e151d;color:var(--ink);font:16px/1.8 "Microsoft YaHei UI","PingFang SC",sans-serif}
+a{color:var(--aqua);text-underline-offset:4px;text-decoration:none}a:hover{text-decoration:underline}
+nav{position:fixed;width:232px;top:0;bottom:0;overflow:auto;background:#121d27;border-right:1px solid var(--line);padding:24px 20px}
+.logo{white-space:nowrap;padding:5px 0;font-size:19px;letter-spacing:1px;display:flex;gap:12px;align-items:center;font-weight:700;color:#fff}
+.logo canvas{width:37px;height:37px}
+small{color:var(--muted);font-size:13px}
+nav small{display:block;margin:6px 0 18px 3px;letter-spacing:1px}
+nav a{display:block;color:#bbc8d1;padding:6px 17px;border-left:2px solid transparent;margin-top:2px;font-size:15px}
+nav a:hover,nav .on{background:#1e333e;color:var(--aqua);text-decoration:none;border-color:var(--aqua)}
+nav label{display:block;font-size:12px;letter-spacing:2px;margin:22px 0 6px 8px;color:var(--gold)}
+main{margin-left:232px;max-width:1330px;padding:32px clamp(22px,4vw,68px) 100px}
+article{max-width:900px}h1,h2,h3{line-height:1.45}h1{font-size:29px;margin:8px 0 20px}h2{font-size:22px;margin:36px 0 12px;color:var(--gold)}h3{font-size:18px;margin:24px 0 10px}p,li{color:#cbd4d9}strong{color:#fff}code{color:var(--gold);background:#1e2c36;padding:2px 5px}li{margin:.45em 0}blockquote,details{background:#17252e;margin:18px 0;padding:10px 20px;border-left:3px solid var(--gold)}blockquote p{margin:0}summary{cursor:pointer;color:var(--gold)}
+.hero{height:225px;background-size:cover;background-position:50% 46%;padding:30px;display:flex;flex-direction:column;justify-content:end;margin-bottom:25px;border-radius:8px}
+.hero h1{font-size:35px;margin:0;text-shadow:0 1px 5px #000}
+.hero small{color:var(--gold);font-weight:bold;letter-spacing:2px}
+img{display:block;width:100%;height:auto;border-radius:6px}canvas{image-rendering:pixelated}
+.scroll{overflow:auto;margin:14px 0 22px}table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:10px 13px;text-align:left;min-width:88px}th{color:var(--gold);background:#17242f}tr:nth-child(even){background:#111b25}td:first-child{color:#fff}td{color:#c9d3da}
+.bar{display:flex;gap:10px;flex-wrap:wrap}input,select,button{font:inherit;background:#182631;color:var(--ink);border:1px solid #344654;border-radius:6px;padding:8px 12px}input{flex:1;min-width:210px}select,button{cursor:pointer}button:hover,input:focus,select:focus{border-color:var(--aqua)}button{color:var(--aqua)}.status{margin:14px 0;color:var(--muted);font-size:14px}
+#results{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr))}
+.card{border-radius:8px;border:1px solid #303f4d;background:#15212d;padding:18px;display:flex;flex-direction:column}
+.card:target{border-color:var(--gold)}
+.title{display:flex;gap:14px;align-items:center}
+.title canvas{width:44px;height:44px}
+.title h3{font-size:17px;margin:0;color:var(--gold)}
+.card p{font-size:14px;line-height:1.65;margin:14px 0;flex:1}
+.make{display:flex;gap:17px;align-items:center;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(3,39px);gap:2px;padding:4px;background:#0a131d;align-self:flex-start}
+.grid i{height:39px;background:#283847;display:grid;place-items:center}
+.grid canvas{width:32px;height:32px}
+.goods{font-size:13px;line-height:1.7;color:#d3dce3;overflow-wrap:anywhere}
+.goods b{display:block;font-size:13px;color:var(--aqua);margin-bottom:5px}
+.card footer{border-top:1px solid var(--line);padding-top:10px;margin-top:auto;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.card footer em{color:#ffad89;font-style:normal}
+.tag{color:var(--aqua);font-size:14px;padding-bottom:12px}
+.skip{display:none}
+@media(max-width:790px){
+nav{position:static;width:auto;padding:12px 14px 0;border:0}nav small,nav label{display:none}.logo{font-size:17px}.logo:after{content:'VERSION Beta';font-size:12px;letter-spacing:0;color:var(--gold)}
+#links{display:flex;white-space:nowrap;overflow:auto;margin-top:9px;padding:0 0 5px}nav a{padding:6px 10px;font-size:14px}
+main{margin:0;padding:18px 14px 70px}h1{font-size:23px}.hero{height:172px;padding:18px}.hero h1{font-size:27px}table{min-width:470px;font-size:14px}input{width:100%;flex-basis:100%}select,button{font-size:14px;padding:7px}#results{grid-template-columns:1fr}details{padding:10px}
+}
+</style>
+<nav><a class="logo" href="#home"><canvas data-key="rune_magic_bolt" width="48" height="48"></canvas>可编程法杖</a>
+<small>玩家百科　VERSION Beta</small><div id="links"></div></nav>
+<main><article id="content"></article>
+<section id="catalog" hidden>
+<h1>符文图鉴</h1>
+<div class="bar"><input type="search" placeholder="查名称、效果、材料或物品 ID" aria-label="搜索符文">
+<select id="group" aria-label="符文类别"><option value="">所有类别</option></select>
+<select id="route" aria-label="获取途径"><option value="">获取途径</option></select>
+<button id="clear">重置</button></div>
+<div class="status" aria-live="polite"></div><div id="results"></div></section></main>
+<script>
+const {pages,articles,rows,icons,sources,groups,routes}=/*PAYLOAD*/;
+/*SPRITES*/
+const $=s=>document.querySelector(s);
+const loaded=Promise.all(Object.entries(sources).map(([key,src])=>{
+ const im=imgs[key]=new Image(); im.src=src;return im.decode()
+}));
+function renderIcons(){
+ loaded.then(()=>document.querySelectorAll('canvas[data-key]').forEach(c=>{
+  c.getContext('2d').drawImage(sprite(c.dataset.key),0,0)
+ }))
+}
+const icon=k=>'<canvas aria-hidden="true" data-key="'+k+'" width="48" height="48"></canvas>';
+function recipe(row){
+ if(!row.grid)return '<div class="tag">'+row.source+'</div>';
+ const amounts=new Map();
+ let cells=row.grid.map(([id,name])=>{
+  amounts.set(name,(amounts.get(name)||0)+1);
+  return '<i title="'+name+'">'+icon(id)+'</i>'
+ }).join('');
+ const shaped=row.grid.length===9;
+ return '<div class="make"><div class="grid">'+cells+'<i></i>'.repeat(9-row.grid.length)+'</div><div class="goods"><b>'+
+  (shaped?'有序合成':'无序合成')+' · 产出 1 枚</b>'+
+  Array.from(amounts,([k,v])=>k+' × '+v).join('<br>')+'</div></div>'
+}
+function filter(){
+ const terms=$('input').value.toLowerCase().trim().split(/\s+/);
+ const found=rows.filter(r=>(!$('#group').value||$('#group').value===r.group)&&(!$('#route').value||$('#route').value===r.route)&&
+ terms.every(t=>[r.name,r.desc,r.group,r.source,'programmable_staff:'+r.id,r.consume?'消耗':''].join(' ').toLowerCase().includes(t)));
+ $('.status').textContent=found.length+' / '+rows.length+' 种　·　吟唱为单枚额外刻数，20 刻约 1 秒';
+ $('#results').innerHTML=found.map(r=>'<div class="card" title="programmable_staff:'+r.id+'"><div class="title">'+icon(r.id)+
+ '<div><h3>'+r.name+'</h3><small>'+r.group+'　·　法力 '+r.mana+'　·　吟唱 '+r.chant+' 刻</small></div></div><p>'+r.desc+'</p>'+
+ recipe(r)+'<footer><span>'+r.route+'</span>'+(r.consume?'<em>成功施法消耗 1 枚</em>':r.route==='未开放'?'':r.id==='rune_sigma'?'功能预留':'可重复使用')+'</footer></div>').join('')||
+ '<p>没有匹配的符文。请减少关键词或重置筛选。</p>';
+ renderIcons()
+}
+for(const [selector,items] of [['#group',groups],['#route',routes]]){
+ for(const entry of items)$(selector).add(new Option(entry,entry))
+ $(selector).onchange=filter
+}
+$('input').oninput=filter;
+function reset(){ $('input').value=$('#group').value=$('#route').value='';filter() }
+$('#clear').onclick=reset;
+$('#links').innerHTML=Object.entries(pages).map(([k,title])=>
+ (k==='equipment'?'<label>成长与探索</label>':k==='sun'?'<label>攻略 · 含剧透</label>':'')+
+ '<a href="#'+k+'">'+title+(['sun','alchemy'].includes(k)?' ＊':'')+'</a>').join('');
+function show(){
+ const [id,section]=decodeURIComponent(location.hash.slice(1)).split('/');
+ const key=Object.hasOwn(pages,id)?id:'home';
+ for(const link of document.querySelectorAll('#links a'))link.classList.toggle('on',link.hash==='#'+key);
+ document.title=pages[key]+' · 可编程法杖';
+ $('#catalog').hidden=key!=='runes';
+ $('#content').hidden=key==='runes';
+ if(key==='runes'){
+  if(section){ $('input').value=$('#route').value=''; $('#group').value=section }
+  filter()
+ }else{
+  $('#content').innerHTML=articles[key];
+  if(key==='home'){
+   const title=$('#content h1'), scene=document.createElement('div');
+   const template=document.createElement('template'); template.innerHTML=articles.magic;
+   const image=template.content.querySelector('img[alt*="星辰剑雨"]');
+   scene.className='hero';
+   if(image)scene.style.backgroundImage='linear-gradient(0deg,#07121df5,transparent 90%),url('+image.src+')';
+   scene.innerHTML='<small>PROGRAMMABLE STAFF　 /　 VERSION Beta</small><h1>法杖与符文</h1>';
+   title.replaceWith(scene)
+  }
+  renderIcons()
+ }
+ window.scrollTo(0,0);
+ if(section&&key!=='runes')Array.from(document.querySelectorAll('#content h2,#content h3')).find(el=>el.textContent===section)?.scrollIntoView()
+}
+window.addEventListener('hashchange',show);show();
+</script></html>

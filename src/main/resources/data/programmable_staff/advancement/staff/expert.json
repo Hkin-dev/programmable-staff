@@ -1,0 +1,29 @@
+{
+  "parent": "programmable_staff:staff/sorcerer",
+  "display": {
+    "icon": {
+      "id": "minecraft:netherite_ingot"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.staff.expert.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.staff.expert.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "expert_staff": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "programmable_staff:expert_staff"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

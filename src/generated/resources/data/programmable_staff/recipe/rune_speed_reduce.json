@@ -2,20 +2,23 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "I": {
-      "item": "minecraft:ice"
+    "D": {
+      "item": "minecraft:quartz"
     },
     "R": {
-      "item": "programmable_staff:spell_rune_v2"
+      "item": "programmable_staff:blank_rune"
+    },
+    "X": {
+      "item": "minecraft:ice"
     }
   },
   "pattern": [
-    " I ",
-    "IRI",
-    " I "
+    "DXD",
+    "XRX",
+    "DXD"
   ],
   "result": {
-    "count": 3,
+    "count": 1,
     "id": "programmable_staff:rune_speed_reduce"
   }
 }

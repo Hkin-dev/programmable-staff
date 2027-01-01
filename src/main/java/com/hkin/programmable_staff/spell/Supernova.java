@@ -1,6 +1,9 @@
 package com.hkin.programmable_staff.spell;
 
+import com.hkin.programmable_staff.event.StaffProgress;
+
 import com.hkin.programmable_staff.ProgrammableStaff;
+import com.hkin.programmable_staff.network.NovaAudioPayload;
 import com.hkin.programmable_staff.network.StarFragmentPayload;
 import com.hkin.programmable_staff.network.SupernovaPayload;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -42,17 +45,22 @@ public final class Supernova {
 
     private final SupernovaPayload star;
     private final Vec3 core;
+    private SolarBodies.Body sun;
     private final AABB reach;
     private final float bonus;
-    private final boolean harmless, preserve;
+    private int pullRadius = (int)RADIUS, blastRadius = (int)BLAST_RADIUS, strength = 10, blastDamage = (int)DAMAGE;
+    private final SpellDamage damage;
+    private final boolean harmless, preserve, ownerSafe;
     private final Set<UUID> struck = new HashSet<>();
     private final StellarCrater crater;
 
-    private Supernova(ServerLevel level, Vec3 base, float yaw, float bonus, boolean harmless, boolean preserve) {
+    private Supernova(ServerLevel level, Vec3 base, float yaw, float bonus, SpellDamage damage, boolean harmless, boolean preserve, boolean ownerSafe) {
+        this.ownerSafe = ownerSafe;
         this.star = new SupernovaPayload(level.dimension().location(), base, level.getGameTime(), yaw);
         this.core = base.add(0, HEIGHT, 0);
         this.reach = new AABB(core, core).inflate(BLAST_RADIUS);
         this.bonus = bonus;
+        this.damage = damage;
         this.harmless = harmless;
         this.preserve = preserve || harmless;
         this.crater = new StellarCrater(base);
@@ -63,13 +71,38 @@ public final class Supernova {
     }
 
     static boolean open(ServerLevel level, LivingEntity caster, Vec3 origin, Vec3 direction,
-                        boolean triggered, float bonus, boolean harmless, boolean noBlast) {
+                        boolean triggered, float bonus, SpellDamage damage, boolean harmless, boolean noBlast) {
+        return open(level,caster,origin,direction,triggered,bonus,damage,harmless,noBlast,null);
+    }
+
+    static boolean open(ServerLevel level, LivingEntity caster, Vec3 origin, Vec3 direction,
+                        boolean triggered, float bonus, SpellDamage damage, boolean harmless, boolean noBlast, net.minecraft.nbt.CompoundTag edits) {
         if (active(level, caster.getUUID())) return false;
         Vec3 base = StaffCasting.skyTarget(level, caster, origin, direction, triggered);
-        var spell = new Supernova(level, base, (float) atan2(direction.x, direction.z), bonus, harmless, noBlast);
+        var spell = new Supernova(level, base, (float) atan2(direction.x, direction.z), bonus, damage, harmless, noBlast, TrueNames.get(edits, "ownerSafe", 0) != 0);
+        spell.pullRadius = TrueNames.get(edits,"novaPull",(int)RADIUS);
+        spell.blastRadius = TrueNames.get(edits,"novaBlast",(int)BLAST_RADIUS);
+        spell.strength = TrueNames.get(edits,"novaForce",10);
+        spell.blastDamage = TrueNames.get(edits,"power",(int)DAMAGE);
+        if (!harmless) spell.sun = SolarBodies.aim(level, caster, origin, direction);
         ACTIVE.computeIfAbsent(level, k -> new LinkedHashMap<>()).put(caster.getUUID(), spell);
         spell.send(level, spell.star, VISIBLE);
+        spell.audio(level, NovaAudioPayload.Stage.SUSTAIN, 0);
         return true;
+    }
+
+    // Sound Desk progress landmarks: spin-up, hum onset, collapse, then a four-tick break.
+    static final int CUT = FLASH - 4;
+    static final int HUM = INTAKE + (CRUSH - INTAKE) * 5 / 7;
+
+    static float audioProgress(int age) {
+        if (age < HUM) return .18f * Math.max(0, age) / HUM;
+        if (age < CRUSH) return .18f + .45f * (age - HUM) / (CRUSH - HUM);
+        return Math.min(1f, .63f + .37f * (age - CRUSH) / (CUT - CRUSH));
+    }
+
+    private void audio(ServerLevel level, NovaAudioPayload.Stage stage, float progress) {
+        send(level, new NovaAudioPayload(star, stage, progress), 216);
     }
 
     private void send(ServerLevel level, CustomPacketPayload packet, double distance) {
@@ -93,10 +126,15 @@ public final class Supernova {
             Supernova field = entry.getValue();
             long age = level.getGameTime() - field.star.start();
             if (age < 0 || age >= DURATION) {
+                field.audio(level, NovaAudioPayload.Stage.CANCEL, 0);
                 stars.remove(entry.getKey());
                 continue;
             }
             if (age > 0 && age % 20 == 0) field.send(level, field.star, VISIBLE);
+            if (age == FLASH) field.audio(level, NovaAudioPayload.Stage.FLASH, 1);
+            else if (age == CUT) field.audio(level, NovaAudioPayload.Stage.CUT, 1);
+            else if (age > 0 && age < CUT && (age % 4 == 0 || age == CRUSH || age == CUT - 1))
+                field.audio(level, NovaAudioPayload.Stage.SUSTAIN, audioProgress((int) age));
             field.step(level, entry.getKey(), (int) age);
         }
         if (stars.isEmpty()) ACTIVE.remove(level);
@@ -138,11 +176,13 @@ public final class Supernova {
         if (age < StellarCrater.LIFT || age > SURFACE_END) return;
         // Player permissions still apply after the caster dies. Never use a surrogate OP.
         Player player = level.getPlayerByUUID(owner);
+        if (age == FLASH && player != null && player.isAlive()) StaffProgress.give(player,"nova");
         if (age < StellarCrater.START) {
             var lift = crater.lift(level, player, age, preserve);
             if (!lift.isEmpty()) send(level, new StarFragmentPayload(star, age, lift), VISIBLE);
         }
         if (harmless || age < INTAKE) return;
+        if (age < FLASH && sun != null) sun.pull(core, .62);
         if (!preserve && age >= FLASH) {
             var debris = crater.sweep(level, player, age);
             if (debris.length > 0) {
@@ -167,19 +207,20 @@ public final class Supernova {
         }
         double wave = shock(age);
         double throat = horizon(age);
-        double range = RADIUS * (.45 + .55 * smooth((age - INTAKE) / 66.));
-        double power = smooth((age - INTAKE) / 38.) * (1 + .5 * smooth((age - CRUSH) / 25.));
+        double range = pullRadius * (.45 + .55 * smooth((age - INTAKE) / 66.));
+        double power = strength/10. * smooth((age - INTAKE) / 38.) * (1 + .5 * smooth((age - CRUSH) / 25.));
         for (var e : level.getEntities((Entity)null, reach, Supernova::physical)) {
             if (!e.isAlive() || e.isSpectator() || TimeStop.frozen(e)) continue;
+            if (ownerSafe && owner.equals(e.getUUID())) continue;
             if (e instanceof Player victim && (victim.isCreative() || (!victim.getUUID().equals(owner)
                     && (player == null || !level.getServer().isPvpAllowed() || !player.canHarmPlayer(victim))))) continue;
             Vec3 delta = core.subtract(e.getBoundingBox().getCenter());
             double distance = delta.length();
             if (age >= FLASH) {
-                if (distance > wave) continue;
+                if (distance > wave || distance > blastRadius) continue;
                 if (e instanceof LivingEntity living) {
                     if (!struck.add(e.getUUID())) continue;
-                    hurt(level, caster, living, (float)(DAMAGE * (1 - .68 * distance / BLAST_RADIUS)) + bonus);
+                    hurt(level, caster, living, (float)(blastDamage * (1 - .68 * distance / blastRadius)) + bonus);
                     if (e.isAlive()) move(e, delta.normalize().scale(-2.1).add(0, .78, 0));
                 } else if (edible(e)) consume(e);
                 continue;
@@ -194,7 +235,7 @@ public final class Supernova {
                 if (!e.isAlive()) continue;
             }
             if (e.isPassenger()) e.stopRiding();
-            double near = 1 - distance / RADIUS;
+            double near = 1 - distance / pullRadius;
             Vec3 radial = delta.normalize();
             Vec3 spin = new Vec3(-radial.z, 0, radial.x);
             double inward = (.66 + near * 1.18) * power;
@@ -221,10 +262,10 @@ public final class Supernova {
                 || e instanceof FallingBlockEntity || e instanceof PrimedTnt || e instanceof VehicleEntity;
     }
 
-    private static void hurt(ServerLevel level, Entity caster, LivingEntity target, float damage) {
+    private void hurt(ServerLevel level, Entity caster, LivingEntity target, float base) {
         var type = caster == null || caster == target ? level.damageSources().magic()
                 : level.damageSources().indirectMagic(caster, caster);
-        target.hurt(type, damage);
+        damage.hurt(target, type, base);
     }
 
     private static void move(Entity e, Vec3 velocity) {

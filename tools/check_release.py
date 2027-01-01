@@ -57,12 +57,20 @@ def verify(jar, cfg):
         prefix = f"assets/{mod_id}/"
         item_models = [n for n in names if n.startswith(prefix + "models/item/") and n.endswith(".json")]
         require(bool(item_models), "No item models in player JAR")
+        # Unstitched sprites are atlas entries, not individual files in the JAR.
+        atlas = "assets/minecraft/atlases/blocks.json"
+        sprites = set()
+        if atlas in entries:
+            for source in json.loads(archive.read(atlas))["sources"]:
+                if source["type"] == "minecraft:unstitch":
+                    require(source["resource"].startswith("minecraft:"), "Expected a vanilla atlas source")
+                    sprites.update(region["sprite"] for region in source["regions"])
         for model in item_models:
             textures = json.loads(archive.read(model)).get("textures", {})
             for reference in textures.values():
                 if reference.startswith(mod_id + ":"):
                     target = prefix + "textures/" + reference.split(":", 1)[1] + ".png"
-                    require(target in entries, f"Missing texture {target} for {model}")
+                    require(target in entries or reference in sprites, f"Missing texture {target} for {model}")
         require(not any("GameTests.class" in n or n.endswith("/survival_qa_room.nbt") for n in names),
                 "Development GameTests included in player JAR")
         catalogs = {Path(n).stem: json.loads(archive.read(n), object_pairs_hook=unique_keys)

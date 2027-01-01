@@ -1,13 +1,27 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "ingredients": [
-    {
-      "item": "programmable_staff:spell_rune_v2"
+  "key": {
+    "D": {
+      "item": "minecraft:dragon_breath"
     },
-    {
-      "item": "minecraft:sugar"
+    "R": {
+      "item": "programmable_staff:blank_rune"
+    },
+    "X": {
+      "type": "neoforge:components",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:swiftness"
+        }
+      },
+      "items": "minecraft:potion"
     }
+  },
+  "pattern": [
+    "DXD",
+    "XRX",
+    "DXD"
   ],
   "result": {
     "count": 1,

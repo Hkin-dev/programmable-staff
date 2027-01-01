@@ -1,14 +1,20 @@
 package com.hkin.programmable_staff.spell;
 
+import net.minecraft.nbt.CompoundTag;
+import com.hkin.programmable_staff.event.StaffProgress;
+import com.hkin.programmable_staff.content.ContentRules;
 import com.hkin.programmable_staff.component.ModDataComponents;
 import com.hkin.programmable_staff.component.StaffData;
-import com.hkin.programmable_staff.item.ModItems;
+import com.hkin.programmable_staff.item.StaffItem;
+import com.hkin.programmable_staff.item.StaffEnchantments;
+import com.hkin.programmable_staff.item.StaffArcana;
 import com.hkin.programmable_staff.item.ModifierRuneItem;
-import com.hkin.programmable_staff.item.ToolRuneResolver;
+import com.hkin.programmable_staff.item.SpellRuneItem;
+import com.hkin.programmable_staff.item.RuneItem;
+import com.hkin.programmable_staff.entity.ElementalProjectile;
 import com.hkin.programmable_staff.entity.MagicBoltProjectile;
 import com.hkin.programmable_staff.entity.SawBladeProjectile;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -44,20 +50,16 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 
 public final class StaffCasting {
+    public static final int SPLIT_STEP_DEGREES = 5;
     private static final int BASE_CHANT_TICKS = 10;
     private static final int MIN_CHANT_TICKS = 4;
 
     public static final String TAG_HOMING = "programmable_staff_homing";
-    public static final String TAG_SHORT_HOMING = "programmable_staff_short_homing";
-    public static final String TAG_ACCELERATE_HOMING = "programmable_staff_accelerate_homing";
-    public static final String TAG_BLINK_HOMING = "programmable_staff_blink_homing";
     public static final String TAG_PHASING = "programmable_staff_phasing";
     public static final String TAG_PIERCING = "programmable_staff_piercing";
     public static final String TAG_NO_GRAVITY = "programmable_staff_no_gravity";
@@ -72,7 +74,9 @@ public final class StaffCasting {
     public static final String TAG_TRIGGER_BURN = "programmable_staff_trigger_burn";
     public static final String TAG_TRIGGER_HASTE = "programmable_staff_trigger_haste";
     public static final String TAG_EFFECT_AMP_PREFIX = "programmable_staff_effect_amp_";
+    public static final String TAG_POWER_PREFIX = "programmable_staff_power_";
     public static final String TAG_EXTRA_DAMAGE_PREFIX = "programmable_staff_extra_damage_";
+    private static final String TAG_PACKED = "programmable_staff_packed";
     public static final String TAG_PAYLOAD_PREFIX = "programmable_staff_payload_";
     public static final String TAG_PAYLOAD_RUNES_PREFIX = "programmable_staff_payload_runes_";
     public static final String TAG_LIFETIME_PREFIX = "programmable_staff_lifetime_";
@@ -109,32 +113,41 @@ public final class StaffCasting {
     private StaffCasting() {
     }
 
+    public static boolean hasZeta(List<ResourceLocation> slots) {
+        return slots.stream().map(ModifierRuneItem::ruleOf).anyMatch(rule ->
+                rule != null && rule.directive() == ModifierRule.Directive.ZETA);
+    }
+
+    public static boolean canStartCast(StaffData data) {
+        return hasSpellRune(data) || hasZeta(data.runes());
+    }
+
     public static boolean hasSpellRune(StaffData data) {
         return hasSpellRune(data.runes());
     }
 
     public static boolean hasSpellRune(List<ResourceLocation> runes) {
-        return runes.stream().filter(rune -> !StaffData.isEmptySlot(rune)).anyMatch(StaffCasting::isProjectileRune);
+        return runes.stream().filter(rune -> !StaffData.isEmptySlot(rune)).anyMatch(StaffCasting::isSpellRune);
     }
 
-    // Keep the normal wand cues for other spells, including a projectile carrying a supernova.
-    public static boolean isSilentSupernova(List<ResourceLocation> runes) {
-        ResourceLocation supernova = ModItems.RUNE_SUPERNOVA.getId();
-        return runes.contains(supernova) && runes.stream().noneMatch(rune ->
-                !StaffData.isEmptySlot(rune) && !rune.equals(supernova) && isProjectileRune(rune));
-    }
-
-    public static boolean hasRune(StaffData data, Item item) {
-        var id = ModItems.getRuneId(item);
-        return id != null && data.runes().stream().anyMatch(r -> r.equals(id));
+    public static boolean isSilentCast(List<ResourceLocation> runes) {
+        boolean silent = false;
+        for (var id : runes) {
+            var spell = GreekCopies.spell(id);
+            if (spell == null) continue;
+            var field = spell.definition().field();
+            if (field == null || !field.silent()) return false;
+            silent = true;
+        }
+        return silent;
     }
 
     public static int getManaCost(StaffData data) {
-        return getManaCost(data.runes());
+        return Math.max(0, getManaCost(data.runes()));
     }
 
     public static int getManaCost(List<ResourceLocation> runes) {
-        return runes.stream().filter(rune -> !StaffData.isEmptySlot(rune)).mapToInt(StaffCasting::manaCost).sum();
+        return installedCost(runes).mana();
     }
 
     public static int getChantTicks(StaffData data, double castSpeed) {
@@ -142,36 +155,19 @@ public final class StaffCasting {
     }
 
     public static int getChantTicks(List<ResourceLocation> runes, double castSpeed) {
-        int rawTicks = BASE_CHANT_TICKS;
-        for (ResourceLocation rune : runes) {
-            rawTicks += castDelay(rune);
+        return getChantTicks(runes,castSpeed,ItemStack.EMPTY);
+    }
+
+    public static int getChantTicks(List<ResourceLocation> runes, double castSpeed, ItemStack stack) {
+        var edits = TrueNames.edits(stack);
+        int rawTicks = BASE_CHANT_TICKS + installedCost(runes,edits).chantTicks();
+        if (edits != null) for (int i=0;i<runes.size();i++) {
+            var name = TrueNames.at(edits,i);
+            if (TrueNames.enabled(name)) rawTicks += TrueNames.get(name,"autoDelay",0);
         }
         double safeSpeed = Math.max(0.1D, castSpeed);
         return Mth.clamp((int) Math.ceil(Math.max(MIN_CHANT_TICKS, rawTicks) / safeSpeed),
                 MIN_CHANT_TICKS, 2400);
-    }
-
-    public static int getModifierChantTicks(String modifierType) {
-        if (modifierType.equals("charge_reduce")) return -10;
-        if (modifierType.startsWith("spawn_")) return 3;
-        return switch (modifierType) {
-            case "cast_double" -> 4;
-            case "cast_triple" -> 6;
-            case "cast_quad" -> 8;
-            case "cast_octal", "cast_exhaust" -> 12;
-            case "split_two", "short_homing" -> 2;
-            case "split_three", "homing", "phasing", "piercing", "teleport" -> 3;
-            case "accelerate_homing", "blink_homing", "lightning_ring" -> 4;
-            case "split_ten", "eternal", "magic_eater", "world_heart" -> 6;
-            case "farsight_1" -> 2;
-            case "farsight_2", "wide_perception_1" -> 3;
-            case "farsight_3", "wide_perception_2" -> 4;
-            case "farsight_4", "wide_perception_3" -> 5;
-            case "farsight_5" -> 6;
-            case "wide_perception_4" -> 7;
-            case "wide_perception_5" -> 9;
-            default -> 1;
-        };
     }
 
     public static int performCast(Level level, Player player, InteractionHand hand, ItemStack staffStack,
@@ -191,52 +187,57 @@ public final class StaffCasting {
     public static int performCast(Level level, Player player, InteractionHand hand, ItemStack staffStack,
                                   StaffData data, List<ResourceLocation> runeProgram,
                                   int baseCooldownTicks, int castLimit, Vec3 castDirection,
-                                  List<Vec3> targetDirections, double rayRange) {
+                                  List<StaffTargeting.Aim> aims, double rayRange) {
         if (TimeStop.frozen(player)) return 0;
         if (runeProgram.isEmpty()) {
             player.displayClientMessage(Component.translatable("message.programmable_staff.no_runes"), true);
             return 0;
         }
 
+        // Charge only the installed slots. Copied suffixes have no second mana or chant cost.
+        boolean stone = TrueNames.active(staffStack);
+        int totalManaCost = stone ? 0 : Math.max(0, getManaCost(runeProgram));
+        boolean shuffle = false;
+        if (staffStack.getItem() instanceof StaffItem staff) {
+            shuffle = staff.stats().shuffleRunes();
+            runeProgram = staff.physicalSlots(staffStack, runeProgram);
+        }
+        int limit = StaffEnchantments.castLimit(staffStack, castLimit);
+        var program = RuneProgram.root(runeProgram, limit, shuffle ? level.random : null, player, staffStack);
+        runeProgram = program.runes();
         if (!hasSpellRune(runeProgram)) {
             player.displayClientMessage(Component.translatable("message.programmable_staff.need_spell_rune"), true);
             return 0;
         }
 
-        if (level instanceof net.minecraft.server.level.ServerLevel server
-                && runeProgram.contains(ModItems.RUNE_HEAVEN_GATE.getId()) && HeavenGate.active(server, player.getUUID())) {
-            player.displayClientMessage(Component.translatable("message.programmable_staff.gate_active"), true);
+        if (level instanceof ServerLevel server) {
+            for (var rune : runeProgram) {
+                var spell = GreekCopies.spell(rune);
+                if (spell == null) continue;
+                var field = spell.definition().field();
+                if (field != null && field.active().test(server, player.getUUID())) {
+                    player.displayClientMessage(Component.translatable("message.programmable_staff." + field.message()), true);
+                    return 0;
+                }
+            }
+        }
+
+        int maxMana = staffStack.getItem() instanceof StaffItem staff ? staff.maxMana(staffStack) : data.mana();
+        int available = Math.min(data.mana(), maxMana);
+        int blood = player.getAbilities().instabuild ? 0 : StaffArcana.bloodCost(staffStack, player, totalManaCost - available);
+        if (blood < 0) {
+            if (totalManaCost>maxMana) StaffProgress.give(player,"overspend");
+            player.displayClientMessage(Component.translatable("message.programmable_staff.not_enough_mana", available, totalManaCost), true);
             return 0;
         }
 
-        if (level instanceof ServerLevel server && runeProgram.contains(ModItems.RUNE_SCARLET_WASTES.getId())
-                && ScarletWastes.active(server, player.getUUID())) {
-            player.displayClientMessage(Component.translatable("message.programmable_staff.bloom_active"), true);
-            return 0;
-        }
-
-        if (level instanceof ServerLevel server && runeProgram.contains(ModItems.RUNE_SUPERNOVA.getId())
-                && Supernova.active(server, player.getUUID())) {
-            player.displayClientMessage(Component.translatable("message.programmable_staff.supernova_active"), true);
-            return 0;
-        }
-
-        if (level instanceof ServerLevel server && runeProgram.contains(ModItems.RUNE_TIME_STOP.getId())
-                && TimeStop.active(server, player.getUUID())) {
-            player.displayClientMessage(Component.translatable("message.programmable_staff.time_stop_active"), true);
-            return 0;
-        }
-
-        int totalManaCost = Math.max(0, getManaCost(runeProgram));
-        if (!player.getAbilities().instabuild && data.mana() < totalManaCost) {
-            player.displayClientMessage(Component.translatable("message.programmable_staff.not_enough_mana", data.mana(), totalManaCost), true);
-            return 0;
-        }
-
-        int manaAfterCost = player.getAbilities().instabuild ? data.mana() : data.mana() - totalManaCost;
-        CastState state = new CastState(manaAfterCost, player.getAbilities().instabuild, castLimit,
-                targetDirections, rayRange);
+        int manaAfterCost = player.getAbilities().instabuild ? available : Math.max(0, available - totalManaCost);
+        CastState state = new CastState(manaAfterCost,
+                aims, rayRange);
         state.casterUuid = player.getUUID();
+        state.progress = new SpellProgress.Layer(new SpellProgress.Trace(player,blood>0),0,program.sources());
+        if (stone) state.names = TrueNames.expand(staffStack, program.sources());
+        state.enchantments = SpellEnchantments.capture(staffStack);
         Vec3 eye = player.getEyePosition(1.0F);
         Vec3 view = castDirection.lengthSqr() < 1.0E-6D
                 ? player.getViewVector(1.0F)
@@ -246,13 +247,16 @@ public final class StaffCasting {
         }
 
         if (state.projectilesCast <= 0) {
-            if (state.castLimitReached) {
-                player.displayClientMessage(Component.translatable("message.programmable_staff.cast_limit_reached"), true);
-                return 0;
-            }
-            player.displayClientMessage(Component.translatable("message.programmable_staff.not_enough_mana", state.mana, state.lastNeededMana), true);
+            if (state.overLimit) return 0;
+            player.displayClientMessage(Component.translatable("message.programmable_staff.cast_limit_reached"), true);
             return 0;
         }
+
+        // Health payment bypasses armor and the barrier. A failed cast never consumes health.
+        boolean paidBlood = blood > 0 && player.isAlive();
+        if (paidBlood) player.setHealth(Math.max(1, player.getHealth() - blood));
+        StaffProgress.give(player,"cast");
+        if (paidBlood && player.getHealth()==1f) StaffProgress.give(player,"last_heart");
 
         // Once per successful root cast, never once per multicast projectile or trigger payload.
         if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer
@@ -262,7 +266,7 @@ public final class StaffCasting {
                             player.getId(), hand == InteractionHand.OFF_HAND));
         }
         SpellVfx.castCircle(level, eye, state.firstVisualDirection == null ? view : state.firstVisualDirection);
-        if (!isSilentSupernova(runeProgram)) {
+        if (!isSilentCast(runeProgram)) {
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.EVOKER_CAST_SPELL, SoundSource.PLAYERS, 0.65F, 1.1F);
         }
 
@@ -272,238 +276,83 @@ public final class StaffCasting {
         }
 
         int gameTime = (int) Math.min(Integer.MAX_VALUE, level.getGameTime());
-        int cooldown = Mth.clamp(baseCooldownTicks - state.cooldownReduceTicks, 0, 2400);
-        StaffData updated = data.withManaAndCooldown(state.mana, gameTime, gameTime + cooldown);
+        // Apply Quick Charge to the staff first so each cooldown rune still removes a full second.
+        int adjustedCooldown = StaffEnchantments.cooldownTicks(staffStack, baseCooldownTicks);
+        int cooldown = Mth.clamp(adjustedCooldown - state.cooldownReduceTicks, 0, 2400);
+        int remaining = Math.clamp((long) state.mana + state.rayMana, 0, maxMana);
+        var slots = player.getAbilities().instabuild || StaffEnchantments.preservesRunes(staffStack)
+                ? data.runes() : program.remainingSlots();
+        TrueNames.consumed(staffStack, slots);
+        StaffData updated = data.afterCast(stone ? Math.clamp((long)available + state.storedMana,0,maxMana) : remaining, gameTime, gameTime + cooldown, slots);
         staffStack.set(ModDataComponents.STAFF_DATA.get(), updated);
         return cooldown;
     }
 
     private static void castRuneProgram(Level level, LivingEntity caster, List<ResourceLocation> runes, Vec3 eye, Vec3 view, CastState state) {
-        Set<ResourceLocation> usedDigits = new HashSet<>();
-        int index = 0;
-        int steps = 0;
-        int maxSteps = Math.max(1, runes.size() * 3);
-        while (index >= 0 && index < runes.size() && steps++ < maxSteps) {
-            ResourceLocation rune = runes.get(index);
-            if (StaffData.isEmptySlot(rune)) {
-                index++;
+        int cursor = 0;
+        var pairing = new RuneProgram.Pairing();
+        while (cursor < runes.size()) {
+            var name = state.names == null ? null : state.names.getCompound(Integer.toString(cursor));
+            ResourceLocation rune = runes.get(cursor++);
+            if (GreekCopies.isCopy(rune)) {
+                var copy = GreekCopies.spell(rune);
+                if (copy != null) castProjectile(level, caster, eye, view, state, TrueNames.apply(copy.definition().withMode(TriggerMode.NONE), name));
                 continue;
             }
-            if (ToolRuneResolver.isToolRune(rune)) {
-                index++;
-                continue;
-            }
-            int digitTarget = getDigitTarget(rune);
-            if (digitTarget > 0 && usedDigits.add(rune)) {
-                if (!consumeCastSlot(state)) {
-                    break;
-                }
-                index = digitTarget - 1;
-                continue;
-            }
-
-
-            if (applySpecialRune(level, caster, runes, eye, view, state, rune)) {
-                index++;
-                continue;
-            }
-
-            applyModifier(rune, state);
-            if (isProjectileRune(rune)) {
-                if (!consumeCastSlot(state)) {
-                    break;
-                }
-                ProjectileDef def = projectileDef(rune);
-                state.nextPayloadKind = findNextProjectileKind(runes, index + 1);
-                state.payloadRunes = remainingRunes(runes, index + 1);
-                int multicast = state.consumeMulticast();
-                for (int i = 0; i < multicast; i++) {
-                    castProjectile(level, caster, runes, index, eye, view, state, def);
-                    if (state.deferredProjectile) {
-                        return;
+            var item = RuneItem.find(rune);
+            if (item instanceof ModifierRuneItem modifier) {
+                var rule = modifier.rule();
+                int chance = TrueNames.get(name,"proc",100);
+                if (chance<100 && level.random.nextInt(100)>=chance) continue;
+                state.progress.modifier(modifier);
+                if (TrueNames.modify(state, modifier, name)) continue;
+                int oldSplit = state.split;
+                if (modifier.getModifierType().equals("gravity") || modifier.getModifierType().equals("no_gravity")) state.gravityOverride = null;
+                switch (rule.directive()) {
+                    case FRONT_BACK -> { pairing.extend(modifier); state.rearAngle = TrueNames.get(name,"rearAngle",180); }
+                    case PERIODIC -> { state.periodic = true; state.periodSettings = name; }
+                    case COPY -> {
+                        String replayed=null;
+                        int skip = TrueNames.get(name,"skip",0), count = TrueNames.get(name,"copies",0);
+                        for (var previous : state.releasedTypes) {
+                            if (skip-- > 0) continue;
+                            if (TrueNames.get(name,"inherit",1) == 0 && previous.creature() == null)
+                                previous = RuneCatalog.base(previous.kind()).withMode(TriggerMode.NONE);
+                            int before=state.projectilesCast;
+                            castProjectile(level, caster, eye, view, state, previous);
+                            if (before==state.projectilesCast) continue;
+                            if (replayed!=null && !replayed.equals(previous.kind())) StaffProgress.give(caster,"replay");
+                            replayed=previous.kind();
+                            if (--count == 0) break;
+                        }
                     }
+                    // A payload saved before 0.30.49 can still contain an unresolved Alpha.
+                    case ALPHA -> {
+                        if (!state.releasedTypes.isEmpty()) {
+                            castProjectile(level, caster, eye, view, state, state.releasedTypes.getFirst());
+                        }
+                    }
+                    default -> { rule.action().accept(state); if (state.split > oldSplit) state.pattern = 0; }
                 }
-                state.releasedTypes.add(def.kind);
-                if (state.firstProjectileType == null) {
-                    state.firstProjectileType = def.kind;
-                }
+                continue;
             }
-            index++;
-        }
-    }
-
-    private static boolean consumeCastSlot(CastState state) {
-        state.lastNeededMana = 1;
-        if (state.creative || state.remainingCasts > 0) {
-            state.remainingCasts--;
-            return true;
-        }
-        state.castLimitReached = true;
-        return false;
-    }
-
-    private static boolean applySpecialRune(Level level, LivingEntity caster, List<ResourceLocation> runes, Vec3 eye, Vec3 view, CastState state, ResourceLocation rune) {
-        if (matches(rune, ModItems.RUNE_EXTRA_MANA.get())) {
-            state.mana += 50;
-            return true;
-        }
-        if (matches(rune, ModItems.RUNE_MANA_RESTORE.get())) {
-            state.mana += 20;
-            return true;
-        }
-        if (matches(rune, ModItems.RUNE_HEAL_SELF.get())) {
-            caster.heal(2.0F);
-            return true;
-        }
-        if (matches(rune, ModItems.RUNE_SPELL_COPY.get())) {
-            for (String kind : List.copyOf(state.releasedTypes)) {
-                castProjectile(level, caster, runes, -1, eye, view, state, projectileDef(kind, TriggerMode.NONE));
+            if (!(item instanceof SpellRuneItem spell) || !spell.available()) continue;
+            int physicalRead=cursor-1;
+            ProjectileDef def = TrueNames.apply(spell.definition(), name);
+            if (state.periodic && def.periodic()) def = def.withMode(TriggerMode.PERIODIC);
+            state.periodic = false;
+            if (def.mode != TriggerMode.NONE) {
+                int end = RuneProgram.end(runes, cursor, 1, state.names);
+                state.payloadStart = cursor;
+                state.payloadRunes = runes.subList(cursor, end);
+                cursor = end;
+            } else {
+                state.payloadRunes = List.of();
             }
-            return true;
-        }
-        if (matches(rune, ModItems.RUNE_ALPHA.get()) && state.firstProjectileType != null) {
-            castProjectile(level, caster, runes, -1, eye, view, state, projectileDef(state.firstProjectileType, TriggerMode.NONE));
-            return true;
-        }
-        return false;
-    }
-
-    private static void applyModifier(ResourceLocation rune, CastState state) {
-        if (matches(rune, ModItems.RUNE_DAMAGE_BOOST.get())) {
-            state.damageBoost += 2.0F;
-        } else if (matches(rune, ModItems.RUNE_EFFECT_AMP.get())) {
-            state.effectAmp++;
-        } else if (matches(rune, ModItems.RUNE_SPEED_BOOST.get())) {
-            state.speedBoost += 0.25D;
-        } else if (matches(rune, ModItems.RUNE_SPEED_REDUCE.get())) {
-            state.speedBoost -= 0.2D;
-        } else if (matches(rune, ModItems.RUNE_SPLIT_TEN.get())) {
-            state.split = Math.max(state.split, 10);
-        } else if (matches(rune, ModItems.RUNE_SPLIT_THREE.get())) {
-            state.split = Math.max(state.split, 3);
-        } else if (matches(rune, ModItems.RUNE_SPLIT_TWO.get())) {
-            state.split = Math.max(state.split, 2);
-        } else if (matches(rune, ModItems.RUNE_TRIGGER_BURN.get())) {
-            state.triggerBurn = true;
-        } else if (matches(rune, ModItems.RUNE_TRIGGER_HASTE.get())) {
-            state.triggerHaste = true;
-        } else if (matches(rune, ModItems.RUNE_HOMING.get())) {
-            state.homing = true;
-        } else if (matches(rune, ModItems.RUNE_SHORT_HOMING.get())) {
-            state.shortHoming = true;
-        } else if (matches(rune, ModItems.RUNE_ACCELERATE_HOMING.get())) {
-            state.accelerateHoming = true;
-        } else if (matches(rune, ModItems.RUNE_BLINK_HOMING.get())) {
-            state.blinkHoming = true;
-        } else if (matches(rune, ModItems.RUNE_PHASING.get())) {
-            state.phasing = true;
-        } else if (matches(rune, ModItems.RUNE_NO_GRAVITY.get())) {
-            state.noGravity = true;
-            state.gravity = false;
-        } else if (matches(rune, ModItems.RUNE_GRAVITY.get())) {
-            state.gravity = true;
-            state.noGravity = false;
-        } else if (matches(rune, ModItems.RUNE_PIERCING.get())) {
-            state.piercing = true;
-        } else if (matches(rune, ModItems.RUNE_HARMLESS.get())) {
-            state.harmless = true;
-            state.noBlast = true;
-        } else if (matches(rune, ModItems.RUNE_NO_BLAST.get())) {
-            state.noBlast = true;
-        } else if (matches(rune, ModItems.RUNE_HOVER.get())) {
-            state.hover = true;
-        } else if (matches(rune, ModItems.RUNE_TRUE_STRIKE.get())) {
-            state.trueStrike = true;
-        } else if (matches(rune, ModItems.RUNE_LIFETIME_EXTEND.get())) {
-            state.lifetimeOffsetTicks += 1200;
-        } else if (matches(rune, ModItems.RUNE_LIFETIME_REDUCE.get())) {
-            state.lifetimeOffsetTicks -= 1200;
-        } else if (matches(rune, ModItems.RUNE_ETERNAL.get())) {
-            state.eternal = true;
-        } else if (matches(rune, ModItems.RUNE_POTENT.get())) {
-            state.effectAmp++;
-        } else if (matches(rune, ModItems.RUNE_PERSISTENT.get())) {
-            state.effectDurationTicks += 1200;
-        } else if (matches(rune, ModItems.RUNE_PURIFY.get())) {
-            state.purify = true;
-        } else if (matches(rune, ModItems.RUNE_ILLUMINATE.get())) {
-            state.illuminate = true;
-        } else if (matches(rune, ModItems.RUNE_DELEGATE.get())) {
-            state.delegate = true;
-            state.delegateRange = Math.max(state.delegateRange, 1);
-        } else if (matches(rune, ModItems.RUNE_DELEGATE_2.get())) {
-            state.delegate = true;
-            state.delegateRange = Math.max(state.delegateRange, 2);
-        } else if (matches(rune, ModItems.RUNE_DELEGATE_3.get())) {
-            state.delegate = true;
-            state.delegateRange = Math.max(state.delegateRange, 3);
-        } else if (matches(rune, ModItems.RUNE_DELEGATE_4.get())) {
-            state.delegate = true;
-            state.delegateRange = Math.max(state.delegateRange, 4);
-        } else if (matches(rune, ModItems.RUNE_DELEGATE_5.get())) {
-            state.delegate = true;
-            state.delegateRange = Math.max(state.delegateRange, 5);
-        } else if (matches(rune, ModItems.RUNE_REFINE.get())) {
-            state.refine = true;
-        } else if (matches(rune, ModItems.RUNE_TELEPORT.get())) {
-            state.teleport = true;
-        } else if (matches(rune, ModItems.RUNE_REPEL.get())) {
-            state.repel = true;
-        } else if (matches(rune, ModItems.RUNE_ORBIT_1.get())) {
-            state.orbit = true;
-            state.orbitRange = Math.max(state.orbitRange, 2);
-        } else if (matches(rune, ModItems.RUNE_ORBIT_2.get())) {
-            state.orbit = true;
-            state.orbitRange = Math.max(state.orbitRange, 5);
-        } else if (matches(rune, ModItems.RUNE_ORBIT_3.get())) {
-            state.orbit = true;
-            state.orbitRange = Math.max(state.orbitRange, 10);
-        } else if (matches(rune, ModItems.RUNE_ORBIT_4.get())) {
-            state.orbit = true;
-            state.orbitRange = Math.max(state.orbitRange, 25);
-        } else if (matches(rune, ModItems.RUNE_ORBIT.get()) || matches(rune, ModItems.RUNE_ORBIT_5.get())) {
-            state.orbit = true;
-            state.orbitRange = Math.max(state.orbitRange, 50);
-        } else if (matches(rune, ModItems.RUNE_MAGIC_EATER.get())) {
-            state.magicEater = true;
-        } else if (matches(rune, ModItems.RUNE_WORLD_HEART.get())) {
-            state.worldHeart = true;
-        } else if (matches(rune, ModItems.RUNE_LIGHTNING_RING.get())) {
-            state.lightningRing = true;
-        } else if (matches(rune, ModItems.RUNE_SELF_ISOLATION.get())) {
-            state.selfIsolation = true;
-        } else if (matches(rune, ModItems.RUNE_SELF_PROTECTION.get())) {
-            state.selfProtection = true;
-        } else if (matches(rune, ModItems.RUNE_COOLDOWN_REDUCE.get())) {
-            state.cooldownReduceTicks += 20;
-        } else if (matches(rune, ModItems.RUNE_CHARGE_REDUCE.get())) {
-            // Charge reduction is consumed when the required chant duration is
-            // calculated before release; it no longer changes post-cast cooldown.
-        } else if (matches(rune, ModItems.RUNE_CAST_DOUBLE.get())) {
-            state.multicast = Math.max(state.multicast, 2);
-            state.remainingCasts += 1;
-        } else if (matches(rune, ModItems.RUNE_CAST_TRIPLE.get())) {
-            state.multicast = Math.max(state.multicast, 3);
-            state.remainingCasts += 2;
-        } else if (matches(rune, ModItems.RUNE_CAST_QUAD.get())) {
-            state.multicast = Math.max(state.multicast, 4);
-            state.remainingCasts += 3;
-        } else if (matches(rune, ModItems.RUNE_CAST_OCTAL.get())) {
-            state.multicast = Math.max(state.multicast, 8);
-            state.remainingCasts += 7;
-        } else if (matches(rune, ModItems.RUNE_CAST_EXHAUST.get())) {
-            state.multicast = Math.max(state.multicast, 64);
-            state.remainingCasts += 63;
-        } else {
-            String spawnEntity = ModItems.spawnEntityKey(rune.getPath().startsWith("rune_") ? rune.getPath().substring("rune_".length()) : rune.getPath());
-            if (spawnEntity != null) {
-                state.spawnEntities.add(spawnEntity);
-                return;
-            }
-            String statusEffect = statusEffectKey(rune);
-            if (statusEffect != null) {
-                state.statusEffects.add(statusEffect);
-            }
+            int before=state.projectilesCast;
+            castProjectile(level, caster, eye, view, state, def, pairing.advance());
+            if (state.projectilesCast>before) state.progress.spell(caster,def,physicalRead);
+            state.releasedTypes.add(def.withMode(TriggerMode.NONE));
         }
     }
 
@@ -523,45 +372,97 @@ public final class StaffCasting {
         return base;
     }
 
-    private static void castProjectile(Level level, LivingEntity caster, List<ResourceLocation> runes, int runeIndex, Vec3 eye, Vec3 view, CastState state, ProjectileDef def) {
-        if ("time_stop".equals(def.kind) || "supernova".equals(def.kind) || "scarlet_wastes".equals(def.kind) || "heaven_gate".equals(def.kind)) {
+    // A pulse or a collision can create a new CastState. Share the budget across all its descendants.
+    private static final java.util.Map<ServerLevel, InscriptionBudget> BUDGETS = new java.util.WeakHashMap<>();
+    private static final class InscriptionBudget {
+        long tick = Long.MIN_VALUE;
+        final java.util.Map<UUID, Integer> used = new java.util.HashMap<>();
+        final java.util.Set<UUID> warned = new java.util.HashSet<>();
+        boolean reserve(ServerLevel level, LivingEntity caster, int cost) {
+            if (tick != level.getGameTime()) {
+                tick = level.getGameTime();
+                used.clear();
+                warned.clear();
+            }
+            var id = caster.getUUID();
+            int count = used.getOrDefault(id,0);
+            if (cost > 1024 - count) {
+                if (caster instanceof Player p && warned.add(id))
+                    p.displayClientMessage(Component.translatable("message.programmable_staff.opus_limit"),true);
+                return false;
+            }
+            used.put(id,count+cost);
+            return true;
+        }
+    }
+
+    private static void castProjectile(Level level, LivingEntity caster, Vec3 eye, Vec3 view, CastState state, ProjectileDef def) {
+        castProjectile(level, caster, eye, view, state, def, false);
+    }
+
+    private static void castProjectile(Level level, LivingEntity caster, Vec3 eye, Vec3 view, CastState state,
+                                       ProjectileDef def, boolean rear) {
+        if (state.names != null || state.inscribed) {
+            state.inscribed = true;
+            int cost = def.field != null ? 64 : state.split * (def.creature != null ? 16*def.option("summons",1)
+                    : def.kind.equals("icicle") ? 1+def.option("shards",3) : 1);
+            if (level instanceof ServerLevel server && !BUDGETS.computeIfAbsent(server,k -> new InscriptionBudget()).reserve(server,caster,cost)) {
+                state.overLimit = true;
+                return;
+            }
+        }
+        if (rear) view = state.rearAngle == 180 ? view.reverse() : view.yRot((float)Math.toRadians(state.rearAngle));
+        state.fieldSettings = def.edits;
+        if (def.field != null && state.guardsCaster()) {
+            // Snapshot the exemption without mutating the inscription or subsequent casts.
+            state.fieldSettings = def.edits == null ? new CompoundTag() : def.edits.copy();
+            state.fieldSettings.putInt("ownerSafe", 1);
+        }
+        if (def.field != null && def.option("fieldDistance", 0) != 0)
+            eye = eye.add(view.scale(def.option("fieldDistance", 0)));
+        if (def.field != null) {
             if (!(level instanceof ServerLevel server)) return;
-            // A single field per owner, even under split or multicast.
-            boolean opened = switch (def.kind) {
-                case "time_stop" -> TimeStop.open(server, caster, eye, view, state.triggered, state.harmless);
-                case "supernova" -> Supernova.open(server, caster, eye, view, state.triggered,
-                        state.damageBoost, state.harmless, state.noBlast);
-                case "scarlet_wastes" -> ScarletWastes.open(server, caster, eye, view, state.triggered, state.harmless);
-                default -> HeavenGate.open(server, caster, eye, view, state.triggered, state.damageBoost, state.harmless);
-            };
+            boolean opened = def.field.open().open(server, caster, eye, view, state);
             if (opened) {
                 state.projectilesCast++;
                 if (state.firstVisualDirection == null) state.firstVisualDirection = view;
             }
             return;
         }
+        state.caster = caster;
+        state.focus = null;
+        if (state.flight.contains(FlightRune.FOCUS)) {
+            Vec3 end = eye.add(view.scale(def.rayRange(state)));
+            var block = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
+            var living = rayTraceLiving(caster, eye, block.getLocation());
+            state.focus = living == null ? block.getLocation() : living.getLocation();
+        }
+        // Assisted targets were acquired in the forward cone. Do not steer the rear shot back into it.
+        UUID previousTarget = state.targetId;
+        if (rear) state.targetId = null;
+        SpellProgress.beginVolley(state);
         for (int i = 0; i < state.split; i++) {
-            Vec3 targetView = state.nextTargetDirection(view);
-            Vec3 direction = spread(targetView, i, state.split, def.spreadModifier);
-            if (state.firstVisualDirection == null) state.firstVisualDirection = direction;
-            switch (def.kind) {
-                case "spark" -> castSpark(level, caster, state, eye, direction, def);
-                case "arrow", "magic_arrow" -> castArrow(level, caster, state, eye, direction, def);
-                case "saw_blade" -> castSawBlade(level, caster, state, eye, direction, def);
-                case "lightsaber" -> castLightsaber(level, caster, state, eye, direction, def);
-                case "tnt" -> castTnt(level, caster, state, eye, direction, def);
-                case "magic_bolt" -> castMagicBolt(level, caster, state, eye, direction, def);
-                case "fireball" -> castFireball(level, caster, state, eye, direction, def);
-                default -> castSpark(level, caster, state, eye, direction, def);
+            Vec3 targetView = rear ? view : state.nextTargetDirection(view);
+            Vec3 axis = state.focus == null ? targetView : view;
+            if (state.flight.contains(FlightRune.VERTICAL)) axis = elevate(new Vec3(axis.x,0,axis.z).lengthSqr() > 1e-6 ? new Vec3(axis.x,0,axis.z).normalize() : new Vec3(0,0,1), (rear ? -1 : 1)*state.option("verticalAngle",90));
+            if (state.flight.contains(FlightRune.REVERSE)) axis = state.option("reverseAngle",180)==180 ? axis.reverse() : axis.yRot((float)Math.toRadians(state.option("reverseAngle",180)));
+            Vec3 direction = inscriptionSpread(axis, i, state.split, def.spreadModifier, state.pattern);
+            if (def.option("angleYaw",0) != 0) direction = direction.yRot((float)Math.toRadians(-def.option("angleYaw",0)));
+            if (def.option("anglePitch",0) != 0) direction = elevate(direction,def.option("anglePitch",0));
+            if (state.flight.contains(FlightRune.DIVERGE) && "lightsaber".equals(def.kind)) {
+                // Split rays are simultaneous. Use their common axis as the group centre.
+                state.saberOutward = direction.subtract(axis.scale(axis.dot(direction))).normalize();
             }
+            if (state.flight.contains(FlightRune.SCATTER)) direction = FlightRune.scatter(level.random, direction,state.option("scatterScale",62)/100.);
+            if (state.firstVisualDirection == null) state.firstVisualDirection = direction;
+            Vec3 origin = eye.add(direction.scale((def.option("origin",50) - 50) / 100.));
+            def.shot.fire(level, caster, state, origin, direction, def);
         }
+        if (rear) state.targetId = previousTarget;
         state.projectilesCast++;
-        if (def.mode != TriggerMode.NONE) {
-            state.deferredProjectile = true;
-        }
     }
 
-    private static void castSpark(Level level, LivingEntity caster, CastState state, Vec3 eye, Vec3 view, ProjectileDef def) {
+    static void castSpark(Level level, LivingEntity caster, CastState state, Vec3 eye, Vec3 view, ProjectileDef def) {
         if (def.mode == TriggerMode.NONE) {
             castRay(level, caster, state, eye, view, def);
             return;
@@ -583,56 +484,135 @@ public final class StaffCasting {
         if (!state.harmless) {
             spark.addTag(TAG_EXTRA_DAMAGE_PREFIX + Math.round(def.damage + state.damageBoost));
         }
-        level.addFreshEntity(spark);
+        launch(spark, state, def);
     }
 
     private static void castRay(Level level, LivingEntity caster, CastState state, Vec3 eye, Vec3 view, ProjectileDef def) {
-        Vec3 end = eye.add(view.scale(state.rayRange));
+        Vec3 end = eye.add(view.scale(def.rayRange(state)));
         BlockHitResult blockHit = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
         double blockDist = blockHit.getType() == HitResult.Type.BLOCK ? blockHit.getLocation().distanceTo(eye) : Double.MAX_VALUE;
 
         EntityHitResult entityHit = rayTraceLiving(caster, eye, end);
         double entityDist = entityHit != null ? entityHit.getLocation().distanceTo(eye) : Double.MAX_VALUE;
 
+        if (level instanceof ServerLevel server && !state.harmless) {
+            double range = Math.min(eye.distanceTo(end), Math.min(blockDist, entityDist));
+            Vec3 tip = eye.add(view.normalize().scale(range));
+            Vec3 impact = state.lightningRing
+                    ? com.hkin.programmable_staff.sun.SunAlchemy.lightningTarget(server, eye, tip, state.protectedCaster()) : null;
+            if (impact == null) impact = com.hkin.programmable_staff.sun.SunMotion.hit(server, caster, eye, tip, 5);
+            if (impact == null) impact = SolarBodies.strike(server, eye, tip, 5);
+            if (impact != null) {
+                spawnBeamParticles(level, eye, impact, def.kind);
+                scheduleRay(level, caster, state, def, impact, view, true, null);
+                return;
+            }
+        }
+
         LivingEntity hitLiving = entityHit != null ? resolveLivingHit(entityHit.getEntity()) : null;
-        if (entityDist <= blockDist && entityHit != null && hitLiving != null) {
-            LivingEntity living = hitLiving;
-            markRefineTarget(state, living);
-            if (state.lightningRing && level instanceof ServerLevel serverLevel) {
-                summonLightning(serverLevel, entityHit.getLocation());
+        boolean hitEntity = entityDist <= blockDist && entityHit != null && hitLiving != null;
+        if (hitEntity) {
+            hitRayTarget(level, caster, state, view, def, entityHit, hitLiving);
+            if (state.enchantments.piercing() > 0) {
+                var crossed = new java.util.HashSet<LivingEntity>();
+                crossed.add(hitLiving);
+                for (int i = 0; i < state.enchantments.piercing(); i++) {
+                    var next = rayTraceLiving(caster, eye, blockHit.getLocation(), crossed);
+                    if (next == null) break;
+                    var target = resolveLivingHit(next.getEntity());
+                    crossed.add(target);
+                    hitRayTarget(level, caster, state, view, def, next, target);
+                }
             }
-            spawnTaggedEntities(state, level, entityHit.getLocation());
-            if (state.trueStrike) {
-                living.invulnerableTime = 0;
-            }
-            living.hurt(level.damageSources().indirectMagic(caster, caster), state.harmless ? 0.0F : def.damage + state.damageBoost);
-            if (state.trueStrike) {
-                living.invulnerableTime = 0;
-            }
-            applyHitEffects(state, living);
-            markRefineTarget(state, living);
             spawnBeamParticles(level, eye, entityHit.getLocation(), def.kind);
         } else if (blockHit.getType() == HitResult.Type.BLOCK) {
+            if (BlastMining.enabled(state)) BlastMining.mine(level, caster, blockHit.getBlockPos(),state.options);
             spawnBeamParticles(level, eye, blockHit.getLocation(), def.kind);
         } else {
             spawnBeamParticles(level, eye, end, def.kind);
         }
+        Vec3 point = hitEntity ? entityHit.getLocation() : blockHit.getLocation();
+        scheduleRay(level, caster, state, def, point, view, hitEntity || blockHit.getType() == HitResult.Type.BLOCK, null);
     }
 
-    private static void castFireball(Level level, LivingEntity caster, CastState state, Vec3 eye, Vec3 view, ProjectileDef def) {
+    private static void scheduleRay(Level level, LivingEntity caster, CastState state, ProjectileDef def,
+                                    Vec3 point, Vec3 view, boolean collided, LivingEntity lock) {
+        if (def.mode == TriggerMode.NONE || state.payloadRunes.isEmpty() || !(level instanceof ServerLevel server)) return;
+        if (def.mode == TriggerMode.COLLISION && !collided) return;
+        if (def.mode == TriggerMode.EXPIRE && state.eternal) return;
+        MagicBoltProjectile snapshot = new MagicBoltProjectile(caster, level);
+        snapshot.setPos(point.add(0, -snapshot.getBbHeight() * .5, 0));
+        snapshot.setDeltaMovement(view);
+        tagProjectile(snapshot, state, def);
+        if (lock != null) Homing.attach(snapshot, state.homingRange, lock.getUUID(), state.homingRange);
+        int delay = switch (def.mode) {
+            case TIMER -> timer(def, state);
+            case EXPIRE -> adjustedLifetime(def, state);
+            default -> 1;
+        };
+        RayPayloads.schedule(server, snapshot, delay);
+    }
+
+    private static void hitRayTarget(Level level, LivingEntity caster, CastState state, Vec3 view,
+                                     ProjectileDef def, EntityHitResult entityHit, LivingEntity living) {
+        markRefineTarget(state, living);
+        if (state.lightningRing && level instanceof ServerLevel serverLevel && (state.option("boltChance",100)>=100 || level.random.nextInt(100)<state.option("boltChance",100))) {
+            summonLightning(serverLevel, entityHit.getLocation(), state.protectedCaster());
+        }
+        if (state.guardsCaster() && living.getUUID().equals(state.casterUuid)) {
+            applyHitEffects(state, living);
+            return;
+        }
+        if (state.trueStrike) {
+            living.invulnerableTime = 0;
+        }
+        float before = living.getHealth();
+        float scale = state.flight.contains(FlightRune.DECAY) ? state.option("decayFrom",175)/100f : 1f;
+        state.enchantments.damage().forCast(state.progress).hurt(living, level.damageSources().indirectMagic(caster, caster),
+                state.harmless ? 0.0F : (def.damage + state.damageBoost) * scale);
+        float loss = before - living.getHealth();
+        if (loss > 0 && !state.harmless) {
+            state.enchantments.hitRay(living, view);
+            if (!state.selfIsolation && living != caster && state.flight.contains(FlightRune.LIFE_STEAL)) SpellProgress.drain(state.progress.trace,caster,loss * state.option("leech",20)/20f);
+            if (state.flight.contains(FlightRune.HEAVY)) FlightRune.push(living, view.scale(state.option("kick",10)/10.));
+            if (!state.selfIsolation && living != caster && state.flight.contains(FlightRune.MANA_SIPHON)) {
+                if (state.triggered) FlightRune.refund(caster, loss,state.option("siphon",5));
+                else state.rayMana += Math.min(state.option("siphon",5),(int)Math.ceil(loss));
+            }
+        }
+        if (state.trueStrike) {
+            living.invulnerableTime = 0;
+        }
+        applyHitEffects(state, living);
+        markRefineTarget(state, living);
+    }
+
+    static void castFireball(Level level, LivingEntity caster, CastState state, Vec3 eye, Vec3 view, ProjectileDef def) {
         if (level.isClientSide()) {
             return;
         }
         double speed = getProjectileSpeed(def.speed, state);
-        LargeFireball fireball = new LargeFireball(level, caster, view.normalize(), state.noBlast ? 0 : Math.max(1, Math.round(def.radius)));
+        LargeFireball fireball = new LargeFireball(level, caster, view.normalize(), state.harmless || state.noBlast || def.option("terrain",1) == 0 ? 0 : def.option("contactBlast", Math.max(1, Math.round(def.radius))));
         fireball.setPos(eye.x + view.x * 0.5, eye.y - 0.1 + view.y * 0.5, eye.z + view.z * 0.5);
         fireball.setDeltaMovement(view.normalize().scale(speed));
         fireball.addTag(TAG_PROXIMITY_EXPLODE);
         tagProjectile(fireball, state, def);
-        level.addFreshEntity(fireball);
+        launch(fireball, state, def);
     }
 
-    private static void castMagicBolt(Level level, LivingEntity caster, CastState state, Vec3 eye, Vec3 view, ProjectileDef def) {
+    private static void castElemental(Level level, LivingEntity caster, CastState state, Vec3 eye, Vec3 view,
+                                      ProjectileDef def, EntityType<ElementalProjectile> type) {
+        if (level.isClientSide()) return;
+        var shot = new ElementalProjectile(type, level);
+        shot.setOwner(caster);
+        shot.setPos(eye.add(view.scale(0.5)).add(0, -0.1, 0));
+        shot.shoot(view.x, view.y, view.z, (float) getProjectileSpeed(def.speed, state), 0.0F);
+        shot.setNoGravity(!shot.isIce());
+        tagProjectile(shot, state, def);
+        launch(shot, state, def);
+    }
+
+    static void castMagicBolt(Level level, LivingEntity caster, CastState state, Vec3 eye, Vec3 view, ProjectileDef def) {
         if (level.isClientSide()) {
             return;
         }
@@ -642,10 +622,10 @@ public final class StaffCasting {
         bolt.setNoGravity(true);
         bolt.addTag(TAG_MAGIC_BOLT);
         tagProjectile(bolt, state, def);
-        level.addFreshEntity(bolt);
+        launch(bolt, state, def);
     }
 
-    private static void castSawBlade(Level level, LivingEntity caster, CastState state, Vec3 eye, Vec3 view, ProjectileDef def) {
+    static void castSawBlade(Level level, LivingEntity caster, CastState state, Vec3 eye, Vec3 view, ProjectileDef def) {
         if (level.isClientSide()) {
             return;
         }
@@ -654,47 +634,81 @@ public final class StaffCasting {
         saw.shoot(view.x, view.y, view.z, (float) getProjectileSpeed(def.speed, state), 0.0F);
         saw.addTag(TAG_SAW_BLADE);
         tagProjectile(saw, state, def);
-        level.addFreshEntity(saw);
+        launch(saw, state, def);
     }
 
-    private static void castLightsaber(Level level, LivingEntity caster, CastState state, Vec3 eye, Vec3 view, ProjectileDef def) {
-        castRay(level, caster, state, eye, view, def);
+    static void castLightsaber(Level level, LivingEntity caster, CastState state, Vec3 eye, Vec3 view, ProjectileDef def) {
+        if (!(level instanceof ServerLevel server)) return;
+        if (!SaberTrace.needed(state)) {
+            castRay(level, caster, state, eye, view, def);
+            return;
+        }
+        var path = new SaberTrace(server, caster, state, eye, def.rayRange(state)).trace(eye, view);
+        for (var hit : path.hits()) {
+            hitRayTarget(level, caster, state, hit.direction(), def, hit.result(), hit.target());
+        }
+        for (var pos : path.blocks()) BlastMining.mine(server, caster, pos,state.options);
+        SpellVfx.saberPath(server, path.points());
+        // A collision carrier releases at its first contact, even on a reflecting surface.
+        var release = def.mode == TriggerMode.COLLISION ? path.first() : path.end();
+        if (release != null) scheduleRay(server, caster, state, def, release.point(), release.direction(),
+                path.first() != null, path.lock());
     }
 
-    private static void castArrow(Level level, LivingEntity caster, CastState state, Vec3 eye, Vec3 view, ProjectileDef def) {
+    static Shot arrow(boolean magic) {
+        return (level, caster, state, eye, view, def) -> castArrow(level, caster, state, eye, view, def, magic);
+    }
+
+    static Shot elemental(java.util.function.Supplier<EntityType<ElementalProjectile>> type) {
+        return (level, caster, state, eye, view, def) -> castElemental(level, caster, state, eye, view, def, type.get());
+    }
+
+    private static void castArrow(Level level, LivingEntity caster, CastState state, Vec3 eye, Vec3 view, ProjectileDef def, boolean magic) {
         if (level.isClientSide()) {
             return;
         }
-        Arrow arrow = new Arrow(level, caster, new ItemStack(Items.ARROW), new ItemStack(Items.STICK));
+        Arrow arrow = new Arrow(level, caster, new ItemStack(Items.ARROW),
+                state.piercing ? new ItemStack(Items.STICK) : state.enchantments.arrowWeapon(level));
         arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
         arrow.setBaseDamage(state.harmless ? 0.0D : def.damage + state.damageBoost);
-        arrow.setCritArrow(state.damageBoost > 0);
-        if ("magic_arrow".equals(def.kind)) {
+        arrow.setCritArrow(switch (def.option("critical",0)) { case 1 -> true; case 2 -> false; default -> state.damageBoost > 0; });
+        if (magic) {
             arrow.addTag(TAG_MAGIC_ARROW);
             arrow.setGlowingTag(true);
         }
         arrow.setPos(eye.x + view.x * 0.5, eye.y - 0.1 + view.y * 0.5, eye.z + view.z * 0.5);
         arrow.shoot(view.x, view.y, view.z, (float) getProjectileSpeed(def.speed, state), 0.0F);
         tagProjectile(arrow, state, def);
-        level.addFreshEntity(arrow);
+        launch(arrow, state, def);
     }
 
-    private static void castTnt(Level level, LivingEntity caster, CastState state, Vec3 eye, Vec3 view, ProjectileDef def) {
+    static void castTnt(Level level, LivingEntity caster, CastState state, Vec3 eye, Vec3 view, ProjectileDef def) {
         if (level.isClientSide()) {
             return;
         }
         PrimedTnt tnt = new PrimedTnt(level, eye.x + view.x * 0.5, eye.y - 0.1 + view.y * 0.5, eye.z + view.z * 0.5, caster);
-        tnt.setFuse(state.eternal ? Short.MAX_VALUE : Mth.clamp(adjustedLifetime(def, state), 20, 100));
+        tnt.setFuse(state.eternal ? Short.MAX_VALUE : Mth.clamp(adjustedLifetime(def, state), 20, Short.MAX_VALUE));
+        if (!state.eternal && def.option("fuse",0) > 0) tnt.setFuse(def.option("fuse",0));
         tnt.setDeltaMovement(view.normalize().scale(getProjectileSpeed(def.speed, state)));
         tagProjectile(tnt, state, def);
-        level.addFreshEntity(tnt);
+        launch(tnt, state, def);
+    }
+
+    private static void launch(Entity shot, CastState state, ProjectileDef def) {
+        // A payload inherits both ordinary modifiers. Only a pair read on its own
+        // layer requests another long flight, so a homing payload stays local.
+        if (state.localHeart && state.localPhase && !state.orbit
+                && shot.getDeltaMovement().lengthSqr() > 1.0e-8) {
+            if (!VirtualFlight.send((ServerLevel) shot.level(), shot, state.caster, def.mode, adjustedLifetime(def, state))) return;
+        } else if (!shot.level().addFreshEntity(shot)) return;
+        SpellProgress.launched(state.caster,state.progress);
     }
 
     private static void tagProjectile(Entity projectile, CastState state, ProjectileDef def) {
-        if (state.homing) projectile.addTag(TAG_HOMING);
-        if (state.shortHoming) projectile.addTag(TAG_SHORT_HOMING);
-        if (state.accelerateHoming) projectile.addTag(TAG_ACCELERATE_HOMING);
-        if (state.blinkHoming) projectile.addTag(TAG_BLINK_HOMING);
+        SpellProgress.attach(projectile,state);
+        TrueNames.snapshot(projectile, state, def);
+        if (state.inscribed) projectile.addTag("ps_inscribed");
+        Homing.attach(projectile, state.homingRange, state.targetId, state.lockRange);
         if (state.phasing) {
             projectile.addTag(TAG_PHASING);
         }
@@ -706,7 +720,7 @@ public final class StaffCasting {
         if (state.gravity) projectile.addTag(TAG_GRAVITY);
         if (state.hover) projectile.addTag(TAG_HOVER);
         if (state.harmless) projectile.addTag(TAG_HARMLESS);
-        if (state.noBlast) projectile.addTag(TAG_NO_BLAST);
+        if (state.noBlast || def.option("terrain",1) == 0) projectile.addTag(TAG_NO_BLAST);
         if (state.trueStrike) projectile.addTag(TAG_TRUE_STRIKE);
         if (state.purify) projectile.addTag(TAG_PURIFY);
         if (state.delegate) projectile.addTag(TAG_DELEGATE);
@@ -721,16 +735,14 @@ public final class StaffCasting {
         if (state.lightningRing) projectile.addTag(TAG_LIGHTNING_RING);
         if (state.selfIsolation) projectile.addTag(TAG_SELF_ISOLATION);
         if (state.selfProtection) projectile.addTag(TAG_SELF_PROTECTION);
-        for (String entityKey : state.spawnEntities) {
-            projectile.addTag(TAG_SPAWN_ENTITY_PREFIX + entityKey);
-        }
+        if (def.creature != null) projectile.addTag(TAG_SPAWN_ENTITY_PREFIX + def.creature);
+        state.enchantments.tag(projectile);
         projectile.addTag(TAG_CASTER_UUID_PREFIX + state.casterUuid);
         if (state.illuminate) {
             projectile.addTag(TAG_ILLUMINATE);
-            projectile.setGlowingTag(true);
+            projectile.setGlowingTag(state.option("glow",1)!=0);
         }
         if (state.triggerBurn) projectile.addTag(TAG_TRIGGER_BURN);
-        if (state.triggerHaste) projectile.addTag(TAG_TRIGGER_HASTE);
         if (state.effectAmp > 0) projectile.addTag(TAG_EFFECT_AMP_PREFIX + state.effectAmp);
         if (state.effectDurationTicks != 1200) projectile.addTag(TAG_EFFECT_DURATION_PREFIX + state.effectDurationTicks);
         for (String effect : state.statusEffects) {
@@ -740,13 +752,14 @@ public final class StaffCasting {
         if (state.eternal) {
             projectile.addTag(TAG_ETERNAL);
         } else {
-            projectile.addTag(TAG_LIFETIME_PREFIX + adjustedLifetime(def, state));
+            projectile.addTag(TAG_LIFETIME_PREFIX + (projectile instanceof PrimedTnt && def.option("fuse",0)>0 ? def.option("fuse",0) : adjustedLifetime(def, state)));
         }
         switch (def.mode) {
+            case PERIODIC -> projectile.addTag(FlightRune.PERIOD);
             case COLLISION -> projectile.addTag(TAG_TRIGGER_COLLISION);
             case TIMER -> {
                 projectile.addTag(TAG_TRIGGER_TIMER);
-                projectile.addTag(TAG_TIMER_PREFIX + Math.max(20, adjustedLifetime(def, state) / 2));
+                projectile.addTag(TAG_TIMER_PREFIX + timer(def, state));
             }
             case EXPIRE -> projectile.addTag(TAG_TRIGGER_EXPIRE);
             case NONE -> {
@@ -754,8 +767,11 @@ public final class StaffCasting {
         }
         if (def.mode != TriggerMode.NONE) {
             projectile.addTag(TAG_PAYLOAD_RUNES_PREFIX + encodePayloadRunes(state.payloadRunes));
-            projectile.addTag(TAG_PAYLOAD_PREFIX + state.nextPayloadKind);
+            projectile.addTag(TAG_PACKED);
+            TrueNames.pack(projectile, state);
         }
+        TrueNames.gravity(projectile, state, def);
+        FlightRune.launch(projectile, state.caster, state.flight, state.focus, adjustedLifetime(def, state), state.triggered);
     }
 
     public static void releaseStoredSpell(Entity source) {
@@ -763,25 +779,40 @@ public final class StaffCasting {
     }
 
     public static void releaseStoredSpell(Entity source, boolean allowRepeat) {
+        releaseStoredSpell(source, allowRepeat, source.position().add(0, source.getBbHeight() * 0.5, 0));
+    }
+
+    public static void releaseStoredSpell(Entity source, boolean allowRepeat, Vec3 origin) {
         if (source.level().isClientSide() || (!allowRepeat && source.getTags().contains(TAG_TRIGGER_RELEASED))) {
             return;
         }
-        String payload = tagValue(source, TAG_PAYLOAD_PREFIX, "spark");
+        boolean packed = source.getTags().contains(TAG_PACKED);
+        List<ResourceLocation> payloadRunes = decodePayloadRunes(tagValue(source, TAG_PAYLOAD_RUNES_PREFIX, ""));
+        if (packed && !hasSpellRune(payloadRunes)) return;
+        // Older carriers may only have a projectile kind, or an unexpanded suffix.
+        if (!packed) payloadRunes = RuneProgram.expand(payloadRunes, null);
         Entity owner = source instanceof TraceableEntity traceable ? traceable.getOwner() : null;
+        if (owner == null && source.level() instanceof ServerLevel server) {
+            owner = casterUuid(source).map(server::getEntity).orElse(null);
+        }
         if (!(owner instanceof LivingEntity livingOwner)) {
             return;
         }
         if (!allowRepeat) {
             source.addTag(TAG_TRIGGER_RELEASED);
         }
-        SpellVfx.triggerRelease(source);
-        CastState state = new CastState(9999, true, 9999);
+        if (!source.isInvisible()) SpellVfx.triggerRelease(source, origin);
+        CastState state = new CastState();
         state.triggered = true;
+        state.progress=SpellProgress.child(source,livingOwner);
+        state.names = TrueNames.unpack(source);
+        state.inscribed = source.getTags().contains("ps_inscribed");
+        TrueNames.inherit(source, state);
+        state.enchantments = SpellEnchantments.read(source);
         state.split = 1;
-        state.homing = source.getTags().contains(TAG_HOMING);
-        state.shortHoming = source.getTags().contains(TAG_SHORT_HOMING);
-        state.accelerateHoming = source.getTags().contains(TAG_ACCELERATE_HOMING);
-        state.blinkHoming = source.getTags().contains(TAG_BLINK_HOMING);
+        state.homingRange = Homing.range(source);
+        state.targetId = Homing.target(source);
+        state.lockRange = Homing.lockRange(source);
         state.noGravity = source.getTags().contains(TAG_NO_GRAVITY);
         state.phasing = source.getTags().contains(TAG_PHASING);
         state.piercing = source.getTags().contains(TAG_PIERCING);
@@ -790,7 +821,7 @@ public final class StaffCasting {
         state.trueStrike = source.getTags().contains(TAG_TRUE_STRIKE);
         state.purify = source.getTags().contains(TAG_PURIFY);
         state.illuminate = source.getTags().contains(TAG_ILLUMINATE);
-        state.eternal = source.getTags().contains(TAG_ETERNAL);
+        state.eternal = source.getTags().contains(TAG_ETERNAL) && !source.getTags().contains(FlightRune.PERIOD);
         state.delegate = source.getTags().contains(TAG_DELEGATE);
         state.delegateRange = intTagValue(source, TAG_DELEGATE_RANGE_PREFIX, state.delegate ? 1 : 0);
         state.refine = source.getTags().contains(TAG_REFINE);
@@ -805,46 +836,42 @@ public final class StaffCasting {
         state.selfProtection = source.getTags().contains(TAG_SELF_PROTECTION);
         state.casterUuid = casterUuid(source, livingOwner);
         state.triggerBurn = source.getTags().contains(TAG_TRIGGER_BURN);
-        state.triggerHaste = source.getTags().contains(TAG_TRIGGER_HASTE);
+        if (source.getTags().contains(TAG_TRIGGER_HASTE)) state.statusEffects.add("haste");
         state.effectAmp = intTagValue(source, TAG_EFFECT_AMP_PREFIX, 0);
         state.effectDurationTicks = intTagValue(source, TAG_EFFECT_DURATION_PREFIX, 1200);
         for (String tag : source.getTags()) {
             if (tag.startsWith(TAG_STATUS_EFFECT_PREFIX)) {
                 state.statusEffects.add(tag.substring(TAG_STATUS_EFFECT_PREFIX.length()));
-            } else if (tag.startsWith(TAG_SPAWN_ENTITY_PREFIX)) {
-                state.spawnEntities.add(tag.substring(TAG_SPAWN_ENTITY_PREFIX.length()));
             }
         }
-        Vec3 direction = source.getDeltaMovement().lengthSqr() > 1.0E-4 ? source.getDeltaMovement().normalize() : livingOwner.getViewVector(1.0F);
-        List<ResourceLocation> payloadRunes = decodePayloadRunes(tagValue(source, TAG_PAYLOAD_RUNES_PREFIX, ""));
-        Vec3 origin = source.position().add(0, source.getBbHeight() * 0.5, 0);
+        Vec3 direction = source.getDeltaMovement().lengthSqr() > 1.0E-4 ? source.getDeltaMovement().normalize() : FlightRune.aim(source, livingOwner);
         try (var visualBudget = SpellVfx.beginCast()) {
             if (payloadRunes.isEmpty()) {
-                castProjectile(source.level(), livingOwner, List.of(), -1, origin, direction, state, projectileDef(payload, TriggerMode.NONE));
-                return;
+                String payload = tagValue(source, TAG_PAYLOAD_PREFIX, "spark");
+                var base = RuneCatalog.base(payload);
+                if (base != null) castProjectile(source.level(), livingOwner, origin, direction, state, base);
+            } else {
+                castRuneProgram(source.level(), livingOwner, payloadRunes, origin, direction, state);
             }
-            castRuneProgram(source.level(), livingOwner, payloadRunes, origin, direction, state);
         }
+        if (state.projectilesCast > 0) SpellProgress.triggered(source,livingOwner,state.progress);
     }
 
     public static void applyHitEffects(StaffData data, LivingEntity living, int effectAmp) {
-        CastState state = new CastState(0, true, 9999);
-        state.triggerBurn = hasRune(data, ModItems.RUNE_TRIGGER_BURN.get());
-        state.triggerHaste = hasRune(data, ModItems.RUNE_TRIGGER_HASTE.get());
-        state.effectAmp = effectAmp;
+        CastState state = new CastState();
         for (ResourceLocation rune : data.runes()) {
-            String statusEffect = statusEffectKey(rune);
-            if (statusEffect != null) {
-                state.statusEffects.add(statusEffect);
-            }
+            var rule = ModifierRuneItem.ruleOf(rune);
+            if (rule != null) rule.action().accept(state);
         }
+        state.effectAmp = effectAmp;
         applyHitEffects(state, living);
     }
 
     public static void applyHitEffectsFromTags(Entity projectile, LivingEntity living) {
-        CastState state = new CastState(0, true, 9999);
+        CastState state = new CastState();
+        TrueNames.inherit(projectile,state);
         state.triggerBurn = projectile.getTags().contains(TAG_TRIGGER_BURN);
-        state.triggerHaste = projectile.getTags().contains(TAG_TRIGGER_HASTE);
+        if (projectile.getTags().contains(TAG_TRIGGER_HASTE)) state.statusEffects.add("haste");
         state.effectAmp = intTagValue(projectile, TAG_EFFECT_AMP_PREFIX, 0);
         state.effectDurationTicks = intTagValue(projectile, TAG_EFFECT_DURATION_PREFIX, 1200);
         state.purify = projectile.getTags().contains(TAG_PURIFY);
@@ -862,73 +889,108 @@ public final class StaffCasting {
     }
 
     private static void applyHitEffects(CastState state, LivingEntity living) {
-        if (isProtectedSelfHit(state, living, false)) {
-            return;
+        if (state.purify && !skipHitEffect(state, living, false)) {
+            int category = state.option("cleanse",0);
+            if (category==0) living.removeAllEffects();
+            else for (var effect : java.util.List.copyOf(living.getActiveEffects())) {
+                if (effect.getEffect().value().getCategory()==(category==1
+                        ? net.minecraft.world.effect.MobEffectCategory.HARMFUL
+                        : net.minecraft.world.effect.MobEffectCategory.BENEFICIAL))
+                    living.removeEffect(effect.getEffect());
+            }
         }
-        int ticks = Math.max(20, state.effectDurationTicks);
-        int amp = Math.max(0, state.effectAmp);
-        if (state.purify && !isProtectedSelfHit(state, living, false)) living.removeAllEffects();
-        if (state.triggerBurn && !isProtectedSelfHit(state, living, true)) living.igniteForSeconds(Math.max(1, ticks / 20));
-        if (state.triggerHaste) living.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, ticks, 0));
+        if (state.triggerBurn && !skipHitEffect(state, living, true)) {
+            int ticks = state.option("burnTime",1200) + state.effectDurationTicks - 1200;
+            if (state.options.contains("burnTime")) living.setRemainingFireTicks(Math.max(living.getRemainingFireTicks(), ticks));
+            else living.igniteForSeconds(Math.max(1, ticks / 20));
+        }
+        var seen = new java.util.HashSet<String>();
         for (String effect : state.statusEffects) {
-            if (isProtectedSelfHit(state, living, isNegativeEffect(effect))) {
-                continue;
+            var rows = state.options.getList("status/" + effect, net.minecraft.nbt.Tag.TAG_COMPOUND);
+            if (rows.isEmpty()) applyStatus(state,living,effect,null);
+            else if (seen.add(effect)) for (int i=0; i<rows.size(); i++) applyStatus(state,living,effect,rows.getCompound(i));
+        }
+    }
+
+    private static void applyStatus(CastState state, LivingEntity hit, String effect, CompoundTag row) {
+        int chance = TrueNames.get(row,"chance",100);
+        if (chance < 100 && hit.getRandom().nextInt(100) >= chance) return;
+        int recipient = TrueNames.get(row,"receiver",0);
+        if (recipient != 1) applyTo(state,hit,effect,row);
+        if (recipient != 0 && state.casterUuid != null && hit.level() instanceof ServerLevel server
+                && server.getEntity(state.casterUuid) instanceof LivingEntity caster && (caster != hit || recipient == 1))
+            applyTo(state,caster,effect,row);
+    }
+
+    private static void applyTo(CastState state, LivingEntity living, String effect, CompoundTag row) {
+        if (skipHitEffect(state,living,isNegativeEffect(effect))) return;
+        Holder<MobEffect> mobEffect = RuneCatalog.effect(effect);
+        if (mobEffect == null) return;
+        int amp = Math.clamp(TrueNames.get(row,"statusLevel",1)-1 + state.effectAmp,0,255);
+        if (mobEffect == MobEffects.HEAL || mobEffect == MobEffects.HARM) {
+            float before=living.getHealth();
+            mobEffect.value().applyInstantenousEffect(null,null,living,Math.min(amp,20),1.0D);
+            if (mobEffect==MobEffects.HEAL && living.getHealth()>before && state.casterUuid!=null
+                    && !living.getUUID().equals(state.casterUuid) && living.level() instanceof ServerLevel server)
+                StaffProgress.give(server.getServer().getPlayerList().getPlayer(state.casterUuid),"heal");
+        } else {
+            int ticks = Math.max(1, TrueNames.get(row,"statusTime",1200) + state.effectDurationTicks - 1200);
+            var old = living.getEffect(mobEffect);
+            if (old != null) switch (TrueNames.get(row,"refresh",0)) {
+                case 1 -> ticks = old.isInfiniteDuration() ? -1 : Math.min(1728000,ticks + old.getDuration());
+                case 2 -> living.removeEffect(mobEffect);
             }
-            Holder<MobEffect> mobEffect = mobEffect(effect);
-            if (mobEffect != null) {
-                living.addEffect(new MobEffectInstance(mobEffect, ticks, amp));
-            }
+            living.addEffect(new MobEffectInstance(mobEffect,ticks,amp));
         }
     }
 
     private static void markRefineTarget(CastState state, LivingEntity living) {
-        if (state.refine) {
-            living.addTag(TAG_REFINED_TARGET);
+        if (state.refine && !(state.guardsCaster() && living.getUUID().equals(state.casterUuid))) {
+            refine(living,state.option("xpRate",2),state.option("keepLoot",0));
         }
     }
 
+    public static void refine(LivingEntity target,int rate,int loot) {
+        target.addTag(TAG_REFINED_TARGET);
+        var data = target.getPersistentData();
+        if (rate==2) data.remove("ps_xp"); else data.putInt("ps_xp",rate);
+        if (loot==0) data.remove("ps_keep"); else data.putBoolean("ps_keep",true);
+    }
+
     public static void summonLightning(ServerLevel level, Vec3 position) {
+        summonLightning(level, position, null);
+    }
+
+    public static void summonLightning(ServerLevel level, Vec3 position, UUID protectedCaster) {
         SpellVfx.lightning(level, position);
         var lightning = net.minecraft.world.entity.EntityType.LIGHTNING_BOLT.create(level);
         if (lightning != null) {
+            SpellGuard.mark(lightning, protectedCaster, false);
             lightning.moveTo(position.x, position.y, position.z);
             level.addFreshEntity(lightning);
         }
     }
 
-    public static void spawnTaggedEntitiesFromTags(Entity source, Vec3 position) {
-        CastState state = new CastState(0, true, 9999);
-        casterUuid(source).ifPresent(uuid -> state.casterUuid = uuid);
-        for (String tag : source.getTags()) {
-            if (tag.startsWith(TAG_SPAWN_ENTITY_PREFIX)) {
-                state.spawnEntities.add(tag.substring(TAG_SPAWN_ENTITY_PREFIX.length()));
-            }
-        }
-        spawnTaggedEntities(state, source.level(), position);
+    /** Each summon shot can spawn a creature only once, even on repeated contact. */
+    public static void summonOnImpact(Entity source, HitResult hit) {
+        if (!(source.level() instanceof ServerLevel server)) return;
+        String key = tagValue(source, TAG_SPAWN_ENTITY_PREFIX, "");
+        if (key.isEmpty() || !source.removeTag(TAG_SPAWN_ENTITY_PREFIX + key)) return;
+        casterUuid(source).ifPresent(owner -> SurvivalSummons.summon(server, owner, key, hit.getLocation(),
+                hit instanceof BlockHitResult block ? block.getDirection() : null, TrueNames.snapshot(source),
+                SpellGuard.protectedCaster(source) != null, SpellGuard.isolated(source)));
     }
 
-    private static void spawnTaggedEntities(CastState state, Level level, Vec3 position) {
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        for (String entityKey : state.spawnEntities) {
-            SurvivalSummons.summon(serverLevel, state.casterUuid, entityKey, position);
-        }
-    }
-
-    private static boolean isProtectedSelfHit(CastState state, LivingEntity living, boolean negativeOnly) {
-        if (!living.getUUID().equals(state.casterUuid)) {
-            return false;
-        }
-        return state.selfIsolation || (state.selfProtection && negativeOnly);
+    private static boolean skipHitEffect(CastState state, LivingEntity living, boolean negativeOnly) {
+        if (living.getUUID().equals(state.casterUuid))
+            return state.selfIsolation || (state.selfProtection && negativeOnly);
+        return negativeOnly && living instanceof Player victim && living.level() instanceof ServerLevel level
+                && level.getEntity(state.casterUuid) instanceof Player caster && !caster.canHarmPlayer(victim);
     }
 
     private static boolean isNegativeEffect(String effect) {
-        return switch (effect) {
-            case "weakness", "poison", "wither", "blindness", "slowness", "harm", "unluck", "bad_omen",
-                    "darkness", "nausea", "hunger", "levitation" -> true;
-            default -> false;
-        };
+        var holder = RuneCatalog.effect(effect);
+        return holder != null && holder.value().getCategory() == net.minecraft.world.effect.MobEffectCategory.HARMFUL;
     }
 
     public static int intTagValue(Entity entity, String prefix, int fallback) {
@@ -969,163 +1031,82 @@ public final class StaffCasting {
         return casterUuid(source).orElse(fallback.getUUID());
     }
 
-    private static boolean isProjectileRune(ResourceLocation rune) {
-        String path = rune.getPath();
-        return path.equals("spell_rune_v2")
-                || path.startsWith("rune_spark_")
-                || path.startsWith("rune_fireball")
-                || path.startsWith("rune_arrow")
-                || path.startsWith("rune_tnt")
-                || path.startsWith("rune_magic_arrow")
-                || path.startsWith("rune_magic_bolt")
-                || path.startsWith("rune_saw_blade")
-                || path.equals("rune_time_stop")
-                || path.equals("rune_supernova")
-                || path.equals("rune_scarlet_wastes")
-                || path.equals("rune_heaven_gate")
-                || path.startsWith("rune_lightsaber");
+    static boolean isSpellRune(ResourceLocation id) {
+        return GreekCopies.spell(id) != null;
     }
 
-    private static ProjectileDef projectileDef(ResourceLocation rune) {
-        if (StaffData.isEmptySlot(rune)) {
-            return projectileDef("spark", TriggerMode.NONE);
+    // Adjacent modifiers feed one cast. A later spell or a trigger payload can have its own rank.
+    private static RuneCost installedCost(List<ResourceLocation> runes) {
+        return installedCost(runes,null);
+    }
+
+    private static RuneCost installedCost(List<ResourceLocation> runes, CompoundTag settings) {
+        int slot=0;
+        int mana = 0, chant = 0, range = 0;
+        RuneCost tracking = RuneCost.FREE;
+        for (var id : runes) {
+            slot++;
+            var rune = RuneItem.find(id);
+            if (rune == null || !rune.available()) continue;
+            var name = TrueNames.at(settings,slot-1);
+            if (!TrueNames.enabled(name)) continue;
+            var cost = rune.cost();
+            if (name != null) cost = new RuneCost(cost.mana(),TrueNames.get(name,"chant",cost.chantTicks()));
+            if (rune instanceof ModifierRuneItem modifier
+                    && modifier.rule().directive() == ModifierRule.Directive.HOMING) {
+                int radius = TrueNames.get(name,"homing",modifier.rule().value());
+                if (radius <= range) continue;
+                range = radius;
+                mana -= tracking.mana();
+                chant -= tracking.chantTicks();
+                tracking = cost;
+            } else if (rune instanceof SpellRuneItem) {
+                range = 0;
+                tracking = RuneCost.FREE;
+            }
+            mana += cost.mana();
+            chant += cost.chantTicks();
         }
-        String path = rune.getPath();
-        if (path.equals("spell_rune_v2")) {
-            return projectileDef("spark", TriggerMode.NONE);
+        return new RuneCost(mana, chant);
+    }
+
+    static int adjustedLifetime(ProjectileDef def, CastState state) {
+        return adjustedLifetime(def.lifetimeTicks, state);
+    }
+
+    static int adjustedLifetime(int baseTicks, CastState state) {
+        // Each extension contributes one original lifetime, irrespective of rune order.
+        long ticks = baseTicks * (1L + state.lifetimeExtensions) + state.lifetimeOffsetTicks;
+        return Math.clamp(ticks, 10, 72000);
+    }
+
+    private static Vec3 elevate(Vec3 v, double degrees) {
+        var right = v.cross(Math.abs(v.y) > .999 ? new Vec3(0,0,1) : new Vec3(0,1,0)).normalize();
+        double a = Math.toRadians(degrees);
+        return v.scale(Math.cos(a)).add(right.cross(v).scale(Math.sin(a))).normalize();
+    }
+
+    static Vec3 inscriptionSpread(Vec3 v, int i, int count, double spread, int pattern) {
+        if (count <= 1 || pattern == 3) return v.normalize();
+        if (pattern == 1) {
+            double angle = Math.toRadians((i - (count - 1) * .5) * SPLIT_STEP_DEGREES * spread);
+            Vec3 right = v.cross(Math.abs(v.y) > .999 ? new Vec3(0,0,1) : new Vec3(0,1,0)).normalize();
+            return v.scale(Math.cos(angle)).add(right.scale(Math.sin(angle))).normalize();
         }
-        String kind = path.substring("rune_".length());
-        TriggerMode mode = TriggerMode.NONE;
-        if (kind.endsWith("_collision")) {
-            kind = kind.substring(0, kind.length() - "_collision".length());
-            mode = TriggerMode.COLLISION;
-        } else if (kind.endsWith("_timer")) {
-            kind = kind.substring(0, kind.length() - "_timer".length());
-            mode = TriggerMode.TIMER;
-        } else if (kind.endsWith("_expire")) {
-            kind = kind.substring(0, kind.length() - "_expire".length());
-            mode = TriggerMode.EXPIRE;
-        }
-        return projectileDef(kind, mode);
+        if (pattern == 2) return v.yRot((float)(Math.TAU * i / count));
+        return spread(v, i, count, spread);
     }
 
-    private static ProjectileDef projectileDef(String kind, TriggerMode mode) {
-        return switch (kind) {
-            case "magic_arrow" -> new ProjectileDef(kind, mode, 6.0F, 2.2D, 220, 1.0D, 0.0F, 0.0F);
-            case "magic_bolt" -> new ProjectileDef(kind, mode, 10.0F, 1.4D, 120, 1.0D, 10.0F, 0.0F);
-            case "saw_blade" -> new ProjectileDef(kind, mode, 4.0F, 2.8D, 120, 1.0D, 4.0F, 0.0F);
-            case "time_stop" -> new ProjectileDef(kind, mode, 0, 0, TimeStop.DURATION, 0, 0, 0);
-            case "supernova" -> new ProjectileDef(kind, mode, Supernova.DAMAGE, 0, Supernova.DURATION, 0, 0, 0);
-            case "scarlet_wastes" -> new ProjectileDef(kind, mode, 0, 0, ScarletWastes.DURATION, 0, 0, 0);
-            case "heaven_gate" -> new ProjectileDef(kind, mode, 40.0F, 0, HeavenGate.DURATION, 0, 0, 0);
-            case "lightsaber" -> new ProjectileDef(kind, mode, 7.0F, 0.0D, 1, 0.4D, 0.0F, 0.0F);
-            case "fireball" -> new ProjectileDef(kind, mode, 6.0F, 0.9D, 100, 1.0D, 0.0F, 2.0F);
-            case "arrow" -> new ProjectileDef(kind, mode, 4.0F, 2.4D, 200, 1.0D, 0.0F, 0.0F);
-            case "tnt" -> new ProjectileDef(kind, mode, 8.0F, 0.7D, 60, 1.3D, 0.0F, 1.3F);
-            default -> new ProjectileDef("spark", mode, 3.0F, 1.0D, 50, 0.7D, 0.0F, 0.0F);
-        };
-    }
-
-    private static int manaCost(ResourceLocation rune) {
-        if (ToolRuneResolver.isToolRune(rune)) return 0;
-        if (isProjectileRune(rune)) {
-            return switch (projectileDef(rune).kind) {
-                case "magic_bolt" -> 45;
-                case "magic_arrow" -> 35;
-                case "saw_blade" -> 30;
-                case "time_stop" -> 440;
-                case "supernova" -> 480;
-                case "scarlet_wastes" -> 400;
-                case "heaven_gate" -> 320;
-                case "lightsaber" -> 25;
-                case "tnt" -> 50;
-                case "fireball" -> 30;
-                case "arrow" -> 25;
-                default -> 15;
-            };
-        }
-        if (matches(rune, ModItems.RUNE_EXTRA_MANA.get())) return 0;
-        if (matches(rune, ModItems.RUNE_MANA_RESTORE.get())) return -20;
-        if (matches(rune, ModItems.RUNE_CAST_EXHAUST.get())) return 10;
-        return 5;
-    }
-
-    private static int castDelay(ResourceLocation rune) {
-        if (ToolRuneResolver.isToolRune(rune)) return 0;
-        if (StaffData.isEmptySlot(rune)) return 0;
-        if (!isProjectileRune(rune)) {
-            Item item = BuiltInRegistries.ITEM.get(rune);
-            return item instanceof ModifierRuneItem modifierRune
-                    ? getModifierChantTicks(modifierRune.getModifierType())
-                    : 1;
-        }
-        return switch (projectileDef(rune).kind) {
-            case "magic_bolt", "tnt" -> 10;
-            case "saw_blade" -> 6;
-            case "time_stop" -> 50;
-            case "supernova" -> 70;
-            case "scarlet_wastes" -> 60;
-            case "heaven_gate" -> 40;
-            case "lightsaber" -> 3;
-            case "magic_arrow" -> 8;
-            case "fireball" -> 6;
-            default -> 4;
-        };
-    }
-
-    private static int adjustedLifetime(ProjectileDef def, CastState state) {
-        return Mth.clamp(def.lifetimeTicks + state.lifetimeOffsetTicks, 10, 72000);
-    }
-
-    private static String statusEffectKey(ResourceLocation rune) {
-        String path = rune.getPath();
-        if (!path.startsWith("rune_effect_")) {
-            return null;
-        }
-        return path.substring("rune_effect_".length());
-    }
-
-    private static Holder<MobEffect> mobEffect(String effect) {
-        return switch (effect) {
-            case "weakness" -> MobEffects.WEAKNESS;
-            case "poison" -> MobEffects.POISON;
-            case "wither" -> MobEffects.WITHER;
-            case "glowing" -> MobEffects.GLOWING;
-            case "blindness" -> MobEffects.BLINDNESS;
-            case "night_vision" -> MobEffects.NIGHT_VISION;
-            case "jump" -> MobEffects.JUMP;
-            case "speed" -> MobEffects.MOVEMENT_SPEED;
-            case "slowness" -> MobEffects.MOVEMENT_SLOWDOWN;
-            case "water_breathing" -> MobEffects.WATER_BREATHING;
-            case "heal" -> MobEffects.HEAL;
-            case "harm" -> MobEffects.HARM;
-            case "regeneration" -> MobEffects.REGENERATION;
-            case "strength" -> MobEffects.DAMAGE_BOOST;
-            case "slow_falling" -> MobEffects.SLOW_FALLING;
-            case "luck" -> MobEffects.LUCK;
-            case "conduit_power" -> MobEffects.CONDUIT_POWER;
-            case "dolphins_grace" -> MobEffects.DOLPHINS_GRACE;
-            case "unluck" -> MobEffects.UNLUCK;
-            case "bad_omen" -> MobEffects.BAD_OMEN;
-            case "hero_of_the_village" -> MobEffects.HERO_OF_THE_VILLAGE;
-            case "darkness" -> MobEffects.DARKNESS;
-            case "resistance" -> MobEffects.DAMAGE_RESISTANCE;
-            case "nausea" -> MobEffects.CONFUSION;
-            case "invisibility" -> MobEffects.INVISIBILITY;
-            case "hunger" -> MobEffects.HUNGER;
-            case "health_boost" -> MobEffects.HEALTH_BOOST;
-            case "absorption" -> MobEffects.ABSORPTION;
-            case "saturation" -> MobEffects.SATURATION;
-            case "levitation" -> MobEffects.LEVITATION;
-            default -> null;
-        };
+    static int timer(ProjectileDef def, CastState state) {
+        int ticks = def.option("timer", 0);
+        return ticks > 0 ? ticks : Math.max(20, adjustedLifetime(def, state) * def.option("timerRatio",50) / 100);
     }
 
     private static Vec3 spread(Vec3 view, int index, int total, double spreadModifier) {
         if (total <= 1) {
             return view.normalize();
         }
-        double angle = (index - (total - 1) / 2.0D) * 5.0D * spreadModifier * Mth.DEG_TO_RAD;
+        double angle = (index - (total - 1) / 2.0D) * SPLIT_STEP_DEGREES * spreadModifier * Mth.DEG_TO_RAD;
         Vec3 forward = view.normalize();
         Vec3 upSeed = Math.abs(forward.y) > 0.95D ? new Vec3(1.0D, 0.0D, 0.0D) : new Vec3(0.0D, 1.0D, 0.0D);
         Vec3 right = forward.cross(upSeed).normalize();
@@ -1134,40 +1115,6 @@ public final class StaffCasting {
         double radius = total <= 2 ? 1.0D : Math.sqrt((index + 0.5D) / total);
         Vec3 offset = right.scale(Math.cos(ringAngle) * radius).add(up.scale(Math.sin(ringAngle) * radius));
         return forward.scale(Math.cos(angle)).add(offset.scale(Math.sin(angle))).normalize();
-    }
-
-    private static boolean matches(ResourceLocation rune, Item item) {
-        ResourceLocation id = ModItems.getRuneId(item);
-        return id != null && id.equals(rune);
-    }
-
-    private static int getDigitTarget(ResourceLocation rune) {
-        String path = rune.getPath();
-        if (!path.startsWith("rune_digit_")) {
-            return 0;
-        }
-        try {
-            return Mth.clamp(Integer.parseInt(path.substring("rune_digit_".length())), 1, 10);
-        } catch (NumberFormatException ignored) {
-            return 0;
-        }
-    }
-
-    private static String findNextProjectileKind(List<ResourceLocation> runes, int startIndex) {
-        for (int i = startIndex; i < runes.size(); i++) {
-            ResourceLocation next = runes.get(i);
-            if (isProjectileRune(next)) {
-                return projectileDef(next).kind;
-            }
-        }
-        return "spark";
-    }
-
-    private static List<ResourceLocation> remainingRunes(List<ResourceLocation> runes, int startIndex) {
-        if (startIndex < 0 || startIndex >= runes.size()) {
-            return List.of();
-        }
-        return List.copyOf(runes.subList(startIndex, runes.size()));
     }
 
     private static String encodePayloadRunes(List<ResourceLocation> runes) {
@@ -1198,20 +1145,32 @@ public final class StaffCasting {
         return List.copyOf(result);
     }
 
-    private static double getProjectileSpeed(double base, CastState state) {
-        return Mth.clamp(base + state.speedBoost, 0.15D, 4.0D);
+    static double getProjectileSpeed(double base, CastState state) {
+        return Mth.clamp(base + state.speedBoost, base == 0 ? 0 : 0.15D, 4.0D);
     }
 
     private static EntityHitResult rayTraceLiving(LivingEntity caster, Vec3 start, Vec3 end) {
+        return rayTraceLiving(caster, start, end, java.util.Set.of());
+    }
+
+    private static EntityHitResult rayTraceLiving(LivingEntity caster, Vec3 start, Vec3 end,
+                                                  java.util.Set<LivingEntity> crossed) {
         Level level = caster.level();
         AABB search = new AABB(start, end).inflate(1.0);
+        return closestLiving(caster, start, end, crossed, level.getEntities((Entity) null, search, Entity::isPickable));
+    }
+
+    static EntityHitResult closestLiving(LivingEntity caster, Vec3 start, Vec3 end,
+                                         java.util.Set<LivingEntity> crossed, List<Entity> candidates) {
         EntityHitResult best = null;
         double bestDist = Double.MAX_VALUE;
-        for (Entity entity : level.getEntities(caster, search, Entity::isPickable)) {
+        for (Entity entity : candidates) {
             LivingEntity living = resolveLivingHit(entity);
-            if (living == null || living == caster || !living.isAlive() || living.isSpectator()) {
+            if (living == null || !living.isAlive() || living.isSpectator() || crossed.contains(living)) {
                 continue;
             }
+            // Skip the outgoing segment from inside the caster, but allow re-entry and remote casts.
+            if (living == caster && entity.getBoundingBox().contains(start)) continue;
             Optional<Vec3> hit = entity.getBoundingBox().clip(start, end);
             if (hit.isPresent()) {
                 double d = start.distanceTo(hit.get());
@@ -1238,103 +1197,175 @@ public final class StaffCasting {
         SpellVfx.beam(level, from, to, kind);
     }
 
-    private enum TriggerMode {
-        NONE,
-        COLLISION,
-        TIMER,
-        EXPIRE
+    public enum TriggerMode {
+        NONE, COLLISION, TIMER, EXPIRE, PERIODIC;
+
+        public boolean derived() { return this != NONE && this != PERIODIC; }
+
+        Item material(Item expiry) {
+            return switch (this) {
+                case COLLISION -> ContentRules.INSTANCE.collisionIngredient();
+                case TIMER -> ContentRules.INSTANCE.timerIngredient();
+                case EXPIRE -> expiry;
+                default -> throw new IllegalStateException("Not a derived rune: " + this);
+            };
+        }
     }
 
-    private record ProjectileDef(String kind, TriggerMode mode, float damage, double speed, int lifetimeTicks,
-                                 double spreadModifier, float extraImpactDamage, float radius) {
+    @FunctionalInterface
+    public interface Shot {
+        void fire(Level level, LivingEntity caster, CastState state, Vec3 eye, Vec3 view, ProjectileDef def);
     }
 
-    private static final class CastState {
-        private int mana;
-        private final boolean creative;
-        private int projectilesCast;
-        private int lastNeededMana;
-        private int remainingCasts;
-        private boolean castLimitReached;
-        private int cooldownReduceTicks;
-        private float damageBoost;
-        private int effectAmp;
-        private int effectDurationTicks = 1200;
-        private int lifetimeOffsetTicks;
-        private double speedBoost;
-        private int split = 1;
-        private int multicast = 1;
-        private final List<Vec3> targetDirections;
-        private int targetDirectionIndex;
-        private final double rayRange;
-        private boolean triggerBurn;
-        private boolean triggerHaste;
-        private boolean homing;
-        private boolean shortHoming;
-        private boolean accelerateHoming;
-        private boolean blinkHoming;
-        private boolean phasing;
-        private boolean piercing;
-        private boolean noGravity;
-        private boolean gravity;
-        private boolean hover;
-        private boolean harmless;
-        private boolean noBlast;
-        private boolean trueStrike;
-        private boolean purify;
-        private boolean illuminate;
-        private boolean eternal;
-        private boolean delegate;
-        private int delegateRange;
-        private boolean refine;
-        private boolean teleport;
-        private boolean repel;
-        private boolean orbit;
-        private int orbitRange;
-        private boolean magicEater;
-        private boolean worldHeart;
-        private boolean lightningRing;
-        private boolean selfIsolation;
-        private boolean selfProtection;
-        private boolean deferredProjectile;
-        private String nextPayloadKind = "spark";
-        private List<ResourceLocation> payloadRunes = List.of();
-        private boolean triggered;
-        private String firstProjectileType;
-        private Vec3 firstVisualDirection;
-        private UUID casterUuid = new UUID(0L, 0L);
-        private final List<String> releasedTypes = new ArrayList<>();
-        private final List<String> statusEffects = new ArrayList<>();
-        private final List<String> spawnEntities = new ArrayList<>();
+    @FunctionalInterface
+    public interface OpenField {
+        boolean open(ServerLevel level, LivingEntity caster, Vec3 eye, Vec3 view, CastState state);
+    }
 
-        private CastState(int mana, boolean creative, int castLimit) {
-            this(mana, creative, castLimit, List.of(), StaffTargeting.BASE_CAST_RANGE);
+    public record Ritual(String milestone) {}
+
+    public record Field(boolean silent, String message, java.util.function.BiPredicate<ServerLevel, UUID> active, OpenField open) {}
+
+    public record ProjectileDef(String kind, TriggerMode mode, float damage, double speed, int lifetimeTicks,
+                                double spreadModifier, float extraImpactDamage, float radius, Shot shot,
+                                boolean periodic, Field field, String creature, Ritual ritual, Integer gravityOverride, CompoundTag edits) {
+        int option(String k, int fallback) { return TrueNames.get(edits, k, fallback); }
+        public ProjectileDef(String kind, TriggerMode mode, float damage, double speed, int lifetimeTicks,
+                             double spreadModifier, float extraImpactDamage, float radius, Shot shot,
+                             boolean periodic, Field field, String creature, Ritual ritual) {
+            this(kind,mode,damage,speed,lifetimeTicks,spreadModifier,extraImpactDamage,radius,shot,
+                    periodic,field,creature,ritual,null,null);
+        }
+        // Farsight can guide a saber, but cannot extend its reach or a reflected segment.
+        public static final int SABER_RANGE = 5;
+
+        private double rayRange(CastState state) {
+            return option("reach", "lightsaber".equals(kind) ? SABER_RANGE : (int)state.rayRange);
         }
 
-        private CastState(int mana, boolean creative, int castLimit, List<Vec3> targetDirections, double rayRange) {
+        static ProjectileDef shot(String kind, float damage, double speed, int ticks, double spread, float extra,
+                                  float radius, Shot shot, boolean periodic) {
+            return new ProjectileDef(kind, TriggerMode.NONE, damage, speed, ticks, spread, extra, radius,
+                    shot, periodic, null, null, null);
+        }
+
+        static ProjectileDef field(String kind, float damage, double speed, int ticks, double spread, float extra,
+                                   float radius, Field field) {
+            return new ProjectileDef(kind, TriggerMode.NONE, damage, speed, ticks, spread, extra, radius,
+                    null, false, field, null, null);
+        }
+
+        static ProjectileDef summon(String key, Ritual ritual, double speed, int lifetime) {
+            return new ProjectileDef("spawn_" + key, TriggerMode.NONE, 0, speed, lifetime, 1, 0, 0,
+                    StaffCasting::castSummon, true, null, key, ritual);
+        }
+
+        public String type() {
+            return mode.derived() ? kind + "_" + mode.name().toLowerCase(java.util.Locale.ROOT) : kind;
+        }
+
+        public ProjectileDef withMode(TriggerMode newMode) {
+            if (newMode == mode) return this;
+            return new ProjectileDef(kind, newMode, damage, speed, lifetimeTicks, spreadModifier, extraImpactDamage,
+                    radius, shot, periodic, field, creature, ritual, gravityOverride, edits);
+        }
+    }
+
+    private static void castSummon(Level level, LivingEntity caster, CastState state, Vec3 eye, Vec3 view, ProjectileDef def) {
+        if (level.isClientSide()) return;
+        var bolt = new MagicBoltProjectile(caster, level);
+        bolt.setPos(eye.add(view.scale(.5)).add(0, -.1, 0));
+        bolt.shoot(view.x, view.y, view.z, (float) getProjectileSpeed(def.speed, state), 0);
+        bolt.setSummonVariant(true);
+        tagProjectile(bolt, state, def);
+        launch(bolt, state, def);
+    }
+
+    public static final class CastState {
+        int mana, storedMana;
+        int projectilesCast;
+        boolean inscribed, overLimit;
+        SpellProgress.Layer progress;
+        int cooldownReduceTicks;
+        SpellEnchantments enchantments = SpellEnchantments.NONE;
+        float damageBoost;
+        int effectAmp;
+        int effectDurationTicks = 1200;
+        int lifetimeExtensions;
+        int lifetimeOffsetTicks;
+        double speedBoost;
+        int split = 1;
+        final List<StaffTargeting.Aim> aims;
+        int targetDirectionIndex;
+        final double rayRange;
+        boolean triggerBurn;
+        int homingRange;
+        UUID targetId;
+        double lockRange;
+        boolean phasing;
+        boolean piercing;
+        boolean noGravity;
+        boolean gravity;
+        boolean hover;
+        boolean harmless;
+        boolean noBlast;
+        boolean trueStrike;
+        boolean purify;
+        boolean illuminate;
+        boolean eternal;
+        boolean delegate;
+        int delegateRange;
+        boolean refine;
+        boolean teleport;
+        boolean repel;
+        boolean orbit;
+        int orbitRange;
+        boolean magicEater;
+        boolean worldHeart;
+        boolean localHeart, localPhase;
+        boolean lightningRing;
+        boolean selfIsolation;
+        boolean selfProtection;
+
+        boolean guardsCaster() { return selfProtection || selfIsolation; }
+        UUID protectedCaster() { return guardsCaster() ? casterUuid : null; }
+
+        final CompoundTag options = new CompoundTag();
+        CompoundTag names, periodSettings, fieldSettings;
+        int pattern, rearAngle = 180;
+        int option(String key, int fallback) { return TrueNames.get(options, key, fallback); }
+        int field(String key, int fallback) { return TrueNames.get(fieldSettings, key, fallback); }
+        Integer gravityOverride;
+        int payloadStart;
+        List<ResourceLocation> payloadRunes = List.of();
+        boolean triggered;
+        boolean periodic;
+        final java.util.EnumSet<FlightRune> flight = java.util.EnumSet.noneOf(FlightRune.class);
+        Vec3 focus;
+        LivingEntity caster;
+        int rayMana;
+        Vec3 firstVisualDirection;
+        Vec3 saberOutward = Vec3.ZERO;
+        UUID casterUuid = new UUID(0L, 0L);
+        final List<ProjectileDef> releasedTypes = new ArrayList<>();
+        final List<String> statusEffects = new ArrayList<>();
+
+        CastState() {
+            this(0, List.of(), StaffTargeting.BASE_CAST_RANGE);
+        }
+
+        CastState(int mana, List<StaffTargeting.Aim> aims, double rayRange) {
             this.mana = Math.max(0, mana);
-            this.creative = creative;
-            this.remainingCasts = Math.max(0, castLimit);
-            this.targetDirections = targetDirections.stream()
-                    .filter(direction -> direction.lengthSqr() >= 1.0E-6D)
-                    .map(Vec3::normalize)
-                    .toList();
-            this.rayRange = Mth.clamp(rayRange, StaffTargeting.BASE_CAST_RANGE, 72.0D);
+            this.aims = aims;
+            this.rayRange = Mth.clamp(rayRange, 1.0D, 96.0D);
         }
 
-        private Vec3 nextTargetDirection(Vec3 fallback) {
-            if (targetDirections.isEmpty()) {
-                return fallback;
-            }
-            Vec3 direction = targetDirections.get(targetDirectionIndex % targetDirections.size());
-            targetDirectionIndex++;
-            return direction;
-        }
-
-        private int consumeMulticast() {
-            int count = multicast;
-            multicast = 1;
-            return count;
+        Vec3 nextTargetDirection(Vec3 fallback) {
+            if (aims.isEmpty()) return fallback;
+            var aim = aims.get(targetDirectionIndex++ % aims.size());
+            targetId = aim.target();
+            lockRange = rayRange;
+            return aim.direction();
         }
     }
 }

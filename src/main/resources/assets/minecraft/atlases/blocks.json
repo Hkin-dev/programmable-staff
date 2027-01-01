@@ -1,0 +1,1430 @@
+{
+ "sources": [
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/haste",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/haste00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/haste01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/haste10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/haste11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/instant_health",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/instant_health00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/instant_health01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/instant_health10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/instant_health11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/conduit_power",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/conduit_power00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/conduit_power01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/conduit_power10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/conduit_power11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/dolphins_grace",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/dolphins_grace00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/dolphins_grace01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/dolphins_grace10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/dolphins_grace11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/unluck",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/unluck00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/unluck01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/unluck10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/unluck11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/bad_omen",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/bad_omen00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/bad_omen01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/bad_omen10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/bad_omen11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/hero_of_the_village",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/hero_of_the_village00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/hero_of_the_village01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/hero_of_the_village10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/hero_of_the_village11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/darkness",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/darkness00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/darkness01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/darkness10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/darkness11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/glowing",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/glowing00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/glowing01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/glowing10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/glowing11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/weakness",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/weakness00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/weakness01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/weakness10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/weakness11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/poison",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/poison00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/poison01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/poison10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/poison11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/wither",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/wither00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/wither01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/wither10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/wither11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/blindness",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/blindness00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/blindness01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/blindness10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/blindness11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/night_vision",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/night_vision00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/night_vision01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/night_vision10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/night_vision11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/jump_boost",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/jump_boost00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/jump_boost01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/jump_boost10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/jump_boost11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/speed",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/speed00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/speed01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/speed10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/speed11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/slowness",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/slowness00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/slowness01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/slowness10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/slowness11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/water_breathing",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/water_breathing00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/water_breathing01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/water_breathing10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/water_breathing11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/instant_damage",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/instant_damage00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/instant_damage01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/instant_damage10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/instant_damage11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/regeneration",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/regeneration00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/regeneration01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/regeneration10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/regeneration11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/strength",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/strength00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/strength01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/strength10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/strength11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/slow_falling",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/slow_falling00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/slow_falling01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/slow_falling10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/slow_falling11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/luck",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/luck00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/luck01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/luck10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/luck11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/resistance",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/resistance00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/resistance01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/resistance10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/resistance11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/nausea",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/nausea00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/nausea01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/nausea10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/nausea11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/invisibility",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/invisibility00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/invisibility01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/invisibility10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/invisibility11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/hunger",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/hunger00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/hunger01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/hunger10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/hunger11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/health_boost",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/health_boost00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/health_boost01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/health_boost10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/health_boost11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/absorption",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/absorption00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/absorption01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/absorption10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/absorption11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/saturation",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/saturation00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/saturation01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/saturation10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/saturation11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:unstitch",
+   "resource": "minecraft:mob_effect/levitation",
+   "divisor_x": 18,
+   "divisor_y": 18,
+   "regions": [
+    {
+     "sprite": "programmable_staff:r16/status/levitation00",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/levitation01",
+     "x": 0,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/levitation10",
+     "x": 2,
+     "y": 0,
+     "width": 16,
+     "height": 16
+    },
+    {
+     "sprite": "programmable_staff:r16/status/levitation11",
+     "x": 2,
+     "y": 2,
+     "width": 16,
+     "height": 16
+    }
+   ]
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/blaze",
+   "sprite": "minecraft:entity/blaze"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/creeper/creeper",
+   "sprite": "minecraft:entity/creeper/creeper"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/guardian_elder",
+   "sprite": "minecraft:entity/guardian_elder"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/ghast/ghast",
+   "sprite": "minecraft:entity/ghast/ghast"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/guardian",
+   "sprite": "minecraft:entity/guardian"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/illager/evoker",
+   "sprite": "minecraft:entity/illager/evoker"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/hoglin/hoglin",
+   "sprite": "minecraft:entity/hoglin/hoglin"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/zombie/husk",
+   "sprite": "minecraft:entity/zombie/husk"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/hoglin/zoglin",
+   "sprite": "minecraft:entity/hoglin/zoglin"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/piglin/piglin_brute",
+   "sprite": "minecraft:entity/piglin/piglin_brute"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/skeleton/skeleton",
+   "sprite": "minecraft:entity/skeleton/skeleton"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/illager/pillager",
+   "sprite": "minecraft:entity/illager/pillager"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/illager/ravager",
+   "sprite": "minecraft:entity/illager/ravager"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/skeleton/stray",
+   "sprite": "minecraft:entity/skeleton/stray"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/skeleton/stray_overlay",
+   "sprite": "minecraft:entity/skeleton/stray_overlay"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/illager/vex",
+   "sprite": "minecraft:entity/illager/vex"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/warden/warden",
+   "sprite": "minecraft:entity/warden/warden"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/witch",
+   "sprite": "minecraft:entity/witch"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/skeleton/wither_skeleton",
+   "sprite": "minecraft:entity/skeleton/wither_skeleton"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/illager/vindicator",
+   "sprite": "minecraft:entity/illager/vindicator"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/piglin/zombified_piglin",
+   "sprite": "minecraft:entity/piglin/zombified_piglin"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/zombie/zombie",
+   "sprite": "minecraft:entity/zombie/zombie"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/zombie_villager/zombie_villager",
+   "sprite": "minecraft:entity/zombie_villager/zombie_villager"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/allay/allay",
+   "sprite": "minecraft:entity/allay/allay"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/bat",
+   "sprite": "minecraft:entity/bat"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/camel/camel",
+   "sprite": "minecraft:entity/camel/camel"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/chicken",
+   "sprite": "minecraft:entity/chicken"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/horse/donkey",
+   "sprite": "minecraft:entity/horse/donkey"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/squid/glow_squid",
+   "sprite": "minecraft:entity/squid/glow_squid"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/horse/horse_brown",
+   "sprite": "minecraft:entity/horse/horse_brown"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/cow/red_mooshroom",
+   "sprite": "minecraft:entity/cow/red_mooshroom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/horse/mule",
+   "sprite": "minecraft:entity/horse/mule"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/pig/pig",
+   "sprite": "minecraft:entity/pig/pig"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/rabbit/brown",
+   "sprite": "minecraft:entity/rabbit/brown"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/sheep/sheep_fur",
+   "sprite": "minecraft:entity/sheep/sheep_fur"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/sheep/sheep",
+   "sprite": "minecraft:entity/sheep/sheep"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/horse/horse_skeleton",
+   "sprite": "minecraft:entity/horse/horse_skeleton"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/squid/squid",
+   "sprite": "minecraft:entity/squid/squid"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/strider/strider",
+   "sprite": "minecraft:entity/strider/strider"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/wandering_trader",
+   "sprite": "minecraft:entity/wandering_trader"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/horse/horse_zombie",
+   "sprite": "minecraft:entity/horse/horse_zombie"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/villager/villager",
+   "sprite": "minecraft:entity/villager/villager"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/cat/tabby",
+   "sprite": "minecraft:entity/cat/tabby"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/cat/ocelot",
+   "sprite": "minecraft:entity/cat/ocelot"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/snow_golem",
+   "sprite": "minecraft:entity/snow_golem"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/dolphin",
+   "sprite": "minecraft:entity/dolphin"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/fox/fox",
+   "sprite": "minecraft:entity/fox/fox"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/iron_golem/iron_golem",
+   "sprite": "minecraft:entity/iron_golem/iron_golem"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/llama/creamy",
+   "sprite": "minecraft:entity/llama/creamy"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/panda/panda",
+   "sprite": "minecraft:entity/panda/panda"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/bear/polarbear",
+   "sprite": "minecraft:entity/bear/polarbear"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/wolf/wolf",
+   "sprite": "minecraft:entity/wolf/wolf"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/spider/cave_spider",
+   "sprite": "minecraft:entity/spider/cave_spider"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/spider_eyes",
+   "sprite": "minecraft:entity/spider_eyes"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/zombie/drowned",
+   "sprite": "minecraft:entity/zombie/drowned"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/zombie/drowned_outer_layer",
+   "sprite": "minecraft:entity/zombie/drowned_outer_layer"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/enderman/enderman",
+   "sprite": "minecraft:entity/enderman/enderman"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/enderman/enderman_eyes",
+   "sprite": "minecraft:entity/enderman/enderman_eyes"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/piglin/piglin",
+   "sprite": "minecraft:entity/piglin/piglin"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/spider/spider",
+   "sprite": "minecraft:entity/spider/spider"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/enderdragon/dragon",
+   "sprite": "minecraft:entity/enderdragon/dragon"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/wither/wither",
+   "sprite": "minecraft:entity/wither/wither"
+  }
+ ]
+}

@@ -30,6 +30,29 @@ sourceSets.main.resources {
     exclude(".opencode/**")
 }
 
+// Freeze the numbered series at build time. Resource packs cannot change registry IDs.
+def staffAssets = layout.projectDirectory.dir("src/main/resources/assets/${mod_id}")
+def numberedMeshes = staffAssets.dir("staff_meshes").asFileTree.matching { include "material_staff_*.json" }
+def numberedIcons = staffAssets.dir("textures/item/material_staff").asFileTree.matching { include "material_staff_*.png" }
+def generateStaffIndex = tasks.register('generateStaffIndex') {
+    def output = layout.buildDirectory.dir('generated/staffIndex')
+    inputs.files(numberedMeshes, numberedIcons).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(output)
+    doLast {
+        def ids = { files -> files.files.collect { it.name.take(it.name.lastIndexOf('.')) }
+                .findAll { it ==~ /material_staff_[0-9]+/ }.toSet() }
+        def meshes = ids(numberedMeshes)
+        def icons = ids(numberedIcons)
+        if (meshes != icons || meshes.empty) {
+            throw new GradleException("Numbered staff assets disagree. Missing icons: ${meshes - icons}, missing meshes: ${icons - meshes}")
+        }
+        def index = output.get().file("programmable_staff/numbered_staffs.txt").asFile
+        index.parentFile.mkdirs()
+        index.setText(meshes.sort { it.tokenize('_').last().toInteger() }.join('\n') + '\n', 'UTF-8')
+    }
+}
+sourceSets.main.resources.srcDir generateStaffIndex
+
 repositories {
     maven { url = uri("https://maven.aliyun.com/repository/public") }
     mavenCentral()
@@ -232,4 +255,34 @@ neoForge.runs.named('gameTestServer') {
     loadedMods = [gameTestMod.get()]
     gameDirectory = layout.buildDirectory.dir('gameTestServer')
     systemProperty 'programmable_staff.testLocales', project.release_locales
+}
+
+// Reuse the mapped 1.21.1 classpath for the universal NeoForge build.
+tasks.register('writeStaffClasspath') {
+    dependsOn tasks.named('jar')
+    doLast {
+        def file = layout.buildDirectory.file('matrix/1.21.1/classpath.txt').get().asFile
+        file.parentFile.mkdirs()
+        file.setText(sourceSets.main.compileClasspath.files.collect { it.absolutePath.replace('\\', '/') }.join(File.pathSeparator), 'UTF-8')
+    }
+}
+
+// Exercise the classes and metadata from the distribution with the same GameTests.
+if (providers.gradleProperty("staffUniversalTest").isPresent()) {
+    def playerJar = layout.buildDirectory.file("libs/programmable_staff-" + project.mod_version + "-universal.jar")
+    def unpack = tasks.register("unpackUniversalForTest", Sync) {
+        from zipTree(playerJar)
+        into layout.buildDirectory.dir("universalTest/mod")
+    }
+    def distribution = sourceSets.create("staffDistribution")
+    distribution.output.dir(unpack)
+    def testedMod = neoForge.mods.register('universalTestBundle') {
+        sourceSet distribution
+        sourceSet sourceSets.gameTest
+    }
+    neoForge.runs.named('gameTestServer') {
+        loadedMods = [testedMod.get()]
+        gameDirectory = layout.buildDirectory.dir("universalTest/game")
+    }
+    tasks.named("runGameTestServer") { dependsOn unpack }
 }

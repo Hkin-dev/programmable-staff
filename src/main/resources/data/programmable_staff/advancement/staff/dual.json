@@ -1,0 +1,23 @@
+{
+  "parent": "programmable_staff:staff/modify",
+  "display": {
+    "icon": {
+      "id": "programmable_staff:rune_cast_double"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.staff.dual.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.staff.dual.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

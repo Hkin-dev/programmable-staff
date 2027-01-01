@@ -1,0 +1,23 @@
+{
+  "parent": "programmable_staff:staff/lucky",
+  "display": {
+    "icon": {
+      "id": "minecraft:ghast_tear"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.staff.summon.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.staff.summon.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

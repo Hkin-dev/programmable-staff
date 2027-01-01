@@ -1,0 +1,41 @@
+{
+  "creativeIcon": "apprentice_staff_v2",
+  "runeBase": "blank_rune",
+  "runeUpgradeCorner": "amethyst_shard",
+  "runeUpgradeSteps": ["iron_ingot", "gold_ingot", "diamond", "netherite_scrap"],
+  "triggerMana": 5,
+  "slayerDamagePerLevel": 2.5,
+  "staffPriorWorkPenalty": false,
+  "allowConflictingStaffEnchantments": true,
+  "collisionIngredient": "flint",
+  "timerIngredient": "clock",
+  "template": {
+    "pattern": [
+      "CAC",
+      "ALA",
+      "CAC"
+    ],
+    "keys": {
+      "C": "copper_ingot",
+      "A": "amethyst_shard",
+      "L": "lapis_lazuli"
+    },
+    "unlock": "amethyst_shard",
+    "criterion": "has_amethyst"
+  },
+  "maxUpgrades": 7,
+  "slots": [
+    {
+      "id": "staff_slot_upgrade",
+      "staff": "apprentice_staff_v2",
+      "material": "amethyst_shard",
+      "requires": 0
+    },
+    {
+      "id": "staff_slot_upgrade_second",
+      "staff": "apprentice_staff_v2",
+      "material": "diamond",
+      "requires": 1
+    }
+  ]
+}

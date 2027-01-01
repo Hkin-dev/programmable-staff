@@ -1,0 +1,23 @@
+{
+  "parent": "programmable_staff:staff/mine",
+  "display": {
+    "icon": {
+      "id": "programmable_staff:rune_tool_hoe_iron"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.staff.farm.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.staff.farm.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

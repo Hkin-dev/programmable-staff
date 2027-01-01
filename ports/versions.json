@@ -1,0 +1,52 @@
+{
+  "1.21.2": {
+    "url": "https://piston-meta.mojang.com/v1/packages/ab1662f40bf30eabc970c578caf0029915f547de/1.21.2.json",
+    "sha1": "ab1662f40bf30eabc970c578caf0029915f547de",
+    "installer": "e4b6e64c9192e3baacb6223bfaa65ce2d677b4f4ad74ac051335681fd6a70e34"
+  },
+  "1.21.3": {
+    "url": "https://piston-meta.mojang.com/v1/packages/6523b0615977f23eeb55de7d3e9c9c162aa34217/1.21.3.json",
+    "sha1": "6523b0615977f23eeb55de7d3e9c9c162aa34217",
+    "installer": "8e6cde696f86e20d6d5b95d95d67baf7fbfc6370f1afc82c2323137f5a255dc8"
+  },
+  "1.21.4": {
+    "url": "https://piston-meta.mojang.com/v1/packages/6b88792cda317a9938d4ada0245ed9f114b795e0/1.21.4.json",
+    "sha1": "6b88792cda317a9938d4ada0245ed9f114b795e0",
+    "installer": "3696ad5d47dee24b09a557c98289a82834ef539fee7634ebd26e1e6ea92b881b"
+  },
+  "1.21.5": {
+    "url": "https://piston-meta.mojang.com/v1/packages/2bbaa747a2917aa58a9a596b7ee76ce40f2871a4/1.21.5.json",
+    "sha1": "2bbaa747a2917aa58a9a596b7ee76ce40f2871a4",
+    "installer": "a337d3d6de4b0bc5e0c38bde829078b071ddd55352395b944f4f9020a1b37974"
+  },
+  "1.21.6": {
+    "url": "https://piston-meta.mojang.com/v1/packages/f997ba559b1ced610d02d5069950b0162db33d00/1.21.6.json",
+    "sha1": "f997ba559b1ced610d02d5069950b0162db33d00",
+    "installer": "e85b8ed2614f2ab3f10d2d179064e3e81f5836519a074d22b8a8460f2e91b5d5"
+  },
+  "1.21.7": {
+    "url": "https://piston-meta.mojang.com/v1/packages/c697757757215b00117724583df3afd130cfd85e/1.21.7.json",
+    "sha1": "c697757757215b00117724583df3afd130cfd85e",
+    "installer": "1ceecf4fad699ec5ff1f02dbfd9b08b49069ac158adb1f1b9133f9db524f0fe1"
+  },
+  "1.21.8": {
+    "url": "https://piston-meta.mojang.com/v1/packages/f66bfcd08d0935fa057515172329eea519146b3b/1.21.8.json",
+    "sha1": "f66bfcd08d0935fa057515172329eea519146b3b",
+    "installer": "5143db4f3ea53b7f58f92cc32271f9ecdfc773b1e04ac1681836f7a0e471f839"
+  },
+  "1.21.9": {
+    "url": "https://piston-meta.mojang.com/v1/packages/00f0e4eed3851cd8793674245dbe39def1806d9f/1.21.9.json",
+    "sha1": "00f0e4eed3851cd8793674245dbe39def1806d9f",
+    "installer": "fde025c65f042a39308e5313b6023db9f17f3d77c35a27c66d9065115759a78e"
+  },
+  "1.21.10": {
+    "url": "https://piston-meta.mojang.com/v1/packages/922b73bf70b2c48275524f8e92afbd089e4d08d8/1.21.10.json",
+    "sha1": "922b73bf70b2c48275524f8e92afbd089e4d08d8",
+    "installer": "6adb1f063358b22b050834323a4f68df47c93d082bc49a8a0a97aec22b789427"
+  },
+  "1.21.11": {
+    "url": "https://piston-meta.mojang.com/v1/packages/bda29aadf2d68522df61f4d69bd74fe17c32b354/1.21.11.json",
+    "sha1": "bda29aadf2d68522df61f4d69bd74fe17c32b354",
+    "installer": "e54350cc68d7dec6cb0523a0597a6a2fa664c1acd878b456af4564ee126da00a"
+  }
+}

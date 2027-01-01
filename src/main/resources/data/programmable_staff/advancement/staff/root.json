@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "programmable_staff:master_staff"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.staff.root.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.staff.root.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "minecraft:textures/gui/advancements/backgrounds/stone.png"
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": {
+              "type": "programmable_staff:staves"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

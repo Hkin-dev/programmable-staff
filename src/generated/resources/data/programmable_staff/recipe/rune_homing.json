@@ -2,20 +2,23 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "E": {
-      "item": "minecraft:ender_eye"
+    "D": {
+      "item": "minecraft:amethyst_shard"
     },
     "R": {
-      "item": "programmable_staff:spell_rune_v2"
+      "item": "programmable_staff:rune_short_homing"
+    },
+    "X": {
+      "item": "minecraft:iron_ingot"
     }
   },
   "pattern": [
-    " E ",
-    "ERE",
-    " E "
+    "DXD",
+    "XRX",
+    "DXD"
   ],
   "result": {
-    "count": 3,
+    "count": 1,
     "id": "programmable_staff:rune_homing"
   }
 }

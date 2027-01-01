@@ -71,11 +71,11 @@ public final class TimeStopGameTests {
     public static void timeStopRecipe(GameTestHelper test) {
         var level = test.getLevel();
         var input = CraftingInput.of(2, 2, List.of(new ItemStack(Items.AMETHYST_SHARD),
-                new ItemStack(Items.NETHER_STAR), new ItemStack(ModItems.SPELL_RUNE.get()), new ItemStack(Items.CLOCK)));
-        var recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level).orElseThrow().value();
-        test.assertTrue(recipe.assemble(input, level.registryAccess()).is(ModItems.RUNE_TIME_STOP.get()), "Recipe");
-        var runes = List.of(ModItems.RUNE_TIME_STOP.getId());
-        test.assertTrue(StaffCasting.getManaCost(runes) == 440 && StaffCasting.getChantTicks(runes, 1.) == 60, "Cost");
+                new ItemStack(Items.NETHER_STAR), new ItemStack(ModItems.BLANK_RUNE.get()), new ItemStack(Items.CLOCK)));
+        test.assertTrue(level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level).isEmpty(),
+                "Retired TIME_STOP ingredients should not craft anything");
+        var runes = List.of(ContentFixtures.RUNE_TIME_STOP.getId());
+        test.assertTrue(StaffCasting.getManaCost(runes) == 1000 && StaffCasting.getChantTicks(runes, 1.) == 110, "Cost");
         test.assertTrue(TimeStop.RADIUS == 128 && TimeStop.RELEASE - TimeStop.CHARGE == 600, "Space and time");
         test.succeed();
     }
@@ -86,9 +86,16 @@ public final class TimeStopGameTests {
         var caster = test.makeMockPlayer(GameType.SURVIVAL);
         var base = test.absoluteVec(new Vec3(4.5, 5, 4.5)).with(Direction.Axis.Y, 157);
         caster.setPos(base);
-        var staff = new ItemStack(ModItems.MASTER_STAFF.get());
-        var data = new StaffData(800, 0, 0, 0, List.of(ModItems.RUNE_HARMLESS.getId(),
-                ModItems.RUNE_SPLIT_THREE.getId(), ModItems.RUNE_TIME_STOP.getId()));
+        var staff = new ItemStack(ContentFixtures.MASTER_STAFF.get());
+        staff.enchant(level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.INFINITY), 1);
+        staff.enchant(level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY), 3);
+        var data = new StaffData(1000, 0, 0, 0, List.of(ContentFixtures.RUNE_MANA_RESTORE.getId(),
+                ContentFixtures.RUNE_MANA_RESTORE.getId(),
+                ContentFixtures.RUNE_MANA_RESTORE.getId(),
+                ContentFixtures.RUNE_HARMLESS.getId(),
+                ContentFixtures.RUNE_SPLIT_THREE.getId(), ContentFixtures.RUNE_TIME_STOP.getId()));
         staff.set(ModDataComponents.STAFF_DATA.get(), data);
         caster.setItemInHand(InteractionHand.MAIN_HAND, staff);
         int result = StaffCasting.performCast(level, caster, InteractionHand.MAIN_HAND, staff,
@@ -115,16 +122,19 @@ public final class TimeStopGameTests {
         var caster = player(level, GameType.SURVIVAL, base);
         var creative = player(level, GameType.CREATIVE, base.add(2, -3, 0));
         var observer = player(level, GameType.SPECTATOR, base.add(5, 2, 0));
-        var staff = new ItemStack(ModItems.MASTER_STAFF.get());
-        var data = new StaffData(800, 0, 0, 0, List.of(ModItems.RUNE_TIME_STOP.getId()));
-        staff.set(ModDataComponents.STAFF_DATA.get(), data);
+        var staff = new ItemStack(ContentFixtures.MASTER_STAFF.get());
+        staff.enchant(level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.POWER), 4);
+        staff.set(ModDataComponents.STAFF_DATA.get(), new StaffData(-1, 0, 0, 0, List.of(ContentFixtures.RUNE_TIME_STOP.getId())));
+        var staffItem = (com.hkin.programmable_staff.item.StaffItem) staff.getItem();
+        test.assertTrue(staffItem.resolveData(staff, level).mana() == 1000, "Power IV pays for time stop without Infinity");
         caster.setItemInHand(InteractionHand.MAIN_HAND, staff);
         for (int i = 0; i < 2; i++) {
             var current = staff.get(ModDataComponents.STAFF_DATA.get());
             int result = StaffCasting.performCast(level, caster, InteractionHand.MAIN_HAND, staff,
                     current, current.runes(), 60, 4, new Vec3(0, 1, 0));
             test.assertTrue(result == (i == 0 ? 60 : 0), "Duplicate cast");
-            test.assertTrue(staff.get(ModDataComponents.STAFF_DATA.get()).mana() == 360, "Duplicate cost");
+            test.assertTrue(staff.get(ModDataComponents.STAFF_DATA.get()).mana() == 0, "Duplicate cost");
         }
         TimeStopPayload packet = TimeStop.fields(level).iterator().next();
         test.assertTrue(packet.center().distanceTo(base) < .01, "Field did not target the caster plane");

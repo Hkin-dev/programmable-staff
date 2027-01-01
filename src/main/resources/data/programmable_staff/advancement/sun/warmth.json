@@ -1,0 +1,23 @@
+{
+  "parent": "programmable_staff:sun/sun",
+  "display": {
+    "icon": {
+      "id": "minecraft:wither_skeleton_skull"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.sun.warmth.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.sun.warmth.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

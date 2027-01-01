@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "minecraft:iron_nugget"
+    },
+    "R": {
+      "item": "programmable_staff:blank_rune"
+    },
+    "X": {
+      "item": "minecraft:slime_ball"
+    }
+  },
+  "pattern": [
+    "DXD",
+    "XRX",
+    "DXD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "programmable_staff:rune_ricochet"
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "items": [
+    {
+      "id": "apprentice_staff_v2",
+      "role": "apprentice",
+      "rarity": "uncommon",
+      "mana": 100,
+      "regen": 2,
+      "cooldown": 5,
+      "slots": 4,
+      "durability": 250,
+      "casts": 1,
+      "speed": 0.8,
+      "visible": true,
+      "repair": "copper_ingot",
+      "thumbnail": "apprentice_staff_thumbnail",
+      "craft": {
+        "pattern": [
+          " CI",
+          " S ",
+          "S  "
+        ],
+        "keys": {
+          "C": "copper_ingot",
+          "I": "iron_ingot",
+          "S": "stick"
+        },
+        "unlock": "iron_ingot",
+        "criterion": "has_iron"
+      }
+    },
+    {
+      "id": "sorcerer_staff",
+      "role": "sorcerer",
+      "rarity": "uncommon",
+      "mana": 200,
+      "regen": 5,
+      "cooldown": 5,
+      "slots": 6,
+      "durability": 350,
+      "casts": 2,
+      "speed": 1.0,
+      "visible": true,
+      "repair": "amethyst_shard",
+      "thumbnail": "material_staff/{id}",
+      "upgrade": {
+        "from": "apprentice_staff_v2",
+        "material": "gold_ingot"
+      }
+    },
+    {
+      "id": "expert_staff",
+      "role": "expert",
+      "rarity": "rare",
+      "mana": 400,
+      "regen": 10,
+      "cooldown": 4,
+      "slots": 8,
+      "durability": 500,
+      "casts": 3,
+      "speed": 1.2,
+      "visible": true,
+      "repair": "quartz",
+      "thumbnail": "material_staff/{id}",
+      "upgrade": {
+        "from": "sorcerer_staff",
+        "material": "netherite_ingot"
+      }
+    },
+    {
+      "id": "master_staff",
+      "role": "master",
+      "rarity": "epic",
+      "mana": 800,
+      "regen": 20,
+      "cooldown": 3,
+      "slots": 10,
+      "durability": 800,
+      "casts": 4,
+      "speed": 1.4,
+      "visible": true,
+      "repair": "blaze_rod",
+      "thumbnail": "material_staff/{id}",
+      "upgrade": {
+        "from": "expert_staff",
+        "material": "nether_star"
+      }
+    },
+    {
+      "id": "gale_staff",
+      "appearance": 18,
+      "role": "gale",
+      "rarity": "uncommon",
+      "mana": 160,
+      "regen": 18,
+      "cooldown": 1,
+      "slots": 5,
+      "durability": 320,
+      "casts": 1,
+      "speed": 1.8
+    },
+    {
+      "id": "weaver_staff",
+      "appearance": 19,
+      "role": "weaver",
+      "rarity": "rare",
+      "mana": 360,
+      "regen": 8,
+      "cooldown": 4,
+      "slots": 12,
+      "durability": 480,
+      "casts": 2,
+      "speed": 0.85
+    },
+    {
+      "id": "siege_staff",
+      "appearance": 20,
+      "role": "siege",
+      "rarity": "rare",
+      "mana": 900,
+      "regen": 3,
+      "cooldown": 8,
+      "slots": 8,
+      "durability": 650,
+      "casts": 6,
+      "speed": 0.6
+    },
+    {
+      "id": "conduit_staff",
+      "appearance": 21,
+      "role": "conduit",
+      "rarity": "rare",
+      "mana": 300,
+      "regen": 30,
+      "cooldown": 3,
+      "slots": 8,
+      "durability": 500,
+      "casts": 2,
+      "speed": 1.35
+    },
+    {
+      "id": "chaos_staff",
+      "appearance": 22,
+      "role": "chaos",
+      "rarity": "epic",
+      "mana": 650,
+      "regen": 12,
+      "cooldown": 3,
+      "slots": 14,
+      "durability": 550,
+      "casts": 4,
+      "speed": 1.1,
+      "shuffle": true
+    },
+    {
+      "id": "test_staff",
+      "role": "test",
+      "rarity": "epic",
+      "mana": 1000000,
+      "regen": 1000000,
+      "cooldown": 0,
+      "slots": 64,
+      "durability": 9999,
+      "casts": 64,
+      "speed": 10.0
+    }
+  ],
+  "numbered": [
+    {
+      "through": 6,
+      "stats": "sorcerer_staff"
+    },
+    {
+      "through": 12,
+      "stats": "expert_staff"
+    },
+    {
+      "stats": "master_staff"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "parent": "programmable_staff:staff/mana_4",
+  "display": {
+    "icon": {
+      "id": "minecraft:enchanted_book"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.staff.mana_5.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.staff.mana_5.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

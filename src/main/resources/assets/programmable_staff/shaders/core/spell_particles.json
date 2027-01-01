@@ -1,0 +1,7 @@
+{
+  "vertex": "programmable_staff:spell_particles",
+  "fragment": "programmable_staff:spell_particles",
+  "attributes": ["Position"],
+  "samplers": [],
+  "uniforms": []
+}

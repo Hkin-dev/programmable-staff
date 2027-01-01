@@ -1,16 +1,28 @@
 package com.hkin.programmable_staff.item;
 
+import com.hkin.programmable_staff.event.StaffProgress;
+
 import com.hkin.programmable_staff.component.ModDataComponents;
+import com.hkin.programmable_staff.spell.TrueNames;
 import com.hkin.programmable_staff.component.StaffData;
+import com.hkin.programmable_staff.component.Exploration;
+import com.hkin.programmable_staff.content.ContentRules;
 import com.hkin.programmable_staff.menu.StaffEditMenu;
+import com.hkin.programmable_staff.spell.ManaTide;
+import com.hkin.programmable_staff.spell.ModifierRule;
 import com.hkin.programmable_staff.spell.StaffCasting;
 import com.hkin.programmable_staff.spell.StaffTargeting;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.neoforge.common.ItemAbility;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -24,57 +36,89 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
+import java.util.function.UnaryOperator;
 
 public class StaffItem extends Item {
-    private static final int RUNES_PER_CHAIN_LINE = 4;
     private static final int MAX_USE_DURATION_TICKS = 72_000;
 
+    /** Default to a hidden staff with a conventional icon and vanilla repair behaviour. */
+    public record Traits(boolean showInCreative, @Nullable Item repairMaterial, UnaryOperator<String> thumbnail) {
+        public static final Traits DEFAULT = new Traits(false, null, id -> id + "_thumbnail");
+        public static final Traits NUMBERED = new Traits(false, null, id -> "material_staff/" + id);
+    }
+
     private final StaffStats stats;
+    private final Traits traits;
 
     public StaffItem(Properties properties, StaffStats stats) {
+        this(properties, stats, Traits.DEFAULT);
+    }
+
+    public StaffItem(Properties properties, StaffStats stats, Traits traits) {
         super(properties.component(ModDataComponents.STAFF_DATA.get(), StaffData.EMPTY));
         this.stats = stats;
+        this.traits = traits;
+    }
+
+    public boolean showInCreative() {
+        return traits.showInCreative();
+    }
+
+    public ResourceLocation thumbnail() {
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(this);
+        return id.withPath("textures/item/" + traits.thumbnail().apply(id.getPath()) + ".png");
     }
 
     public StaffStats stats() {
         return stats;
     }
 
+    public int maxMana(ItemStack stack) {
+        return stats.maxMana() + Exploration.of(stack).manaDelta() + StaffEnchantments.manaBonus(stack);
+    }
+
     public int slotCapacity(ItemStack stack) {
         StaffData data = stack.getOrDefault(ModDataComponents.STAFF_DATA.get(), StaffData.EMPTY);
-        return Math.max(stats.slots() + Math.max(0, Math.min(7, data.upgradeCount())), data.runes().size());
+        int upgrades = Math.clamp(data.upgradeCount(), 0, ContentRules.INSTANCE.maxUpgrades());
+        return Math.max(stats.slots() + Exploration.of(stack).count() + upgrades, data.runes().size());
     }
 
     public static boolean isExhausted(ItemStack stack) {
         return stack.isDamageableItem() && stack.getDamageValue() >= stack.getMaxDamage() - 1;
     }
 
+    // Anvils and old saves can omit trailing empty slots. Reverse digits count them.
+    public List<ResourceLocation> physicalSlots(ItemStack stack, List<ResourceLocation> slots) {
+        int capacity = slotCapacity(stack);
+        if (capacity <= slots.size() || slots.stream().map(ModifierRuneItem::ruleOf)
+                .noneMatch(rule -> rule != null && rule.directive() == ModifierRule.Directive.REVERSE_DIGIT)) {
+            return slots;
+        }
+        var padded = new java.util.ArrayList<>(slots);
+        while (padded.size() < capacity) padded.add(StaffData.EMPTY_SLOT);
+        return List.copyOf(padded);
+    }
+
     @Override
     public boolean isValidRepairItem(ItemStack stack, ItemStack repair) {
-        if (this == ModItems.APPRENTICE_STAFF.get()) return repair.is(Items.COPPER_INGOT);
-        if (this == ModItems.SORCERER_STAFF.get()) return repair.is(Items.AMETHYST_SHARD);
-        if (this == ModItems.EXPERT_STAFF.get()) return repair.is(Items.QUARTZ);
-        if (this == ModItems.MASTER_STAFF.get()) return repair.is(Items.BLAZE_ROD);
-        return super.isValidRepairItem(stack, repair);
+        Item material = traits.repairMaterial();
+        return material != null ? repair.is(material) : super.isValidRepairItem(stack, repair);
     }
 
     public StaffData resolveData(ItemStack stack, Level level) {
         int gameTime = (int) Math.min(Integer.MAX_VALUE, level.getGameTime());
         StaffData oldData = stack.getOrDefault(ModDataComponents.STAFF_DATA.get(), StaffData.EMPTY);
-        StaffData data = stack.getOrDefault(ModDataComponents.STAFF_DATA.get(), StaffData.EMPTY)
-                .regenerated(gameTime, stats.maxMana(), stats.manaRegenPerSecond());
+        StaffData data = oldData.regeneratedTenths(gameTime, maxMana(stack), regenTenths(stack));
         if (!data.equals(oldData)) {
             stack.set(ModDataComponents.STAFF_DATA.get(), data);
         }
@@ -83,8 +127,14 @@ public class StaffItem extends Item {
 
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
-        if (!level.isClientSide() && stack.getOrDefault(ModDataComponents.STAFF_DATA.get(), StaffData.EMPTY).isUninitialized()) {
-            resolveData(stack, level);
+        if (!level.isClientSide()) {
+            StaffData data = stack.getOrDefault(ModDataComponents.STAFF_DATA.get(), StaffData.EMPTY);
+            if (entity.tickCount % 10 == 0) StaffProgress.series(entity,"mana",StaffProgress.MANA,maxMana(stack));
+            // A grindstone can lower capacity without touching the staff data component.
+            int base = stats.maxMana() + Exploration.of(stack).manaDelta();
+            if (data.isUninitialized() || (data.mana() > base && data.mana() > maxMana(stack))) {
+                resolveData(stack, level);
+            }
         }
         super.inventoryTick(stack, level, entity, slotId, isSelected);
     }
@@ -95,6 +145,10 @@ public class StaffItem extends Item {
 
         if (player.isShiftKeyDown()) {
             if (!level.isClientSide()) {
+                if (!ManaTide.canOpenEditor(player)) {
+                    player.displayClientMessage(Component.translatable("message.programmable_staff.mana_tide_required"), true);
+                    return InteractionResultHolder.fail(stack);
+                }
                 resolveData(stack, level);
                 int staffIndex = hand == InteractionHand.MAIN_HAND ? player.getInventory().selected : 40;
                 player.openMenu(new SimpleMenuProvider(
@@ -119,18 +173,21 @@ public class StaffItem extends Item {
                 player.displayClientMessage(Component.translatable("message.programmable_staff.no_runes"), true);
                 return InteractionResultHolder.fail(stack);
             }
-            if (!StaffCasting.hasSpellRune(data)) {
+            if (!StaffCasting.canStartCast(data)) {
                 player.displayClientMessage(Component.translatable("message.programmable_staff.need_spell_rune"), true);
                 return InteractionResultHolder.fail(stack);
             }
             int gameTime = (int) Math.min(Integer.MAX_VALUE, level.getGameTime());
-            if (!player.getAbilities().instabuild && data.cooldownUntilTick() > gameTime) {
+            boolean auto = isAutomatic(stack);
+            if (!auto && !player.getAbilities().instabuild && data.cooldownUntilTick() > gameTime) {
                 int remainingTicks = data.cooldownUntilTick() - gameTime;
-                player.displayClientMessage(Component.translatable("message.programmable_staff.staff_on_cooldown", (remainingTicks + 19) / 20), true);
+                player.displayClientMessage(Component.translatable("message.programmable_staff.staff_on_cooldown", seconds(remainingTicks)), true);
                 return InteractionResultHolder.fail(stack);
             }
-            int manaCost = Math.max(0, StaffCasting.getManaCost(data));
-            if (!player.getAbilities().instabuild && data.mana() < manaCost) {
+            int manaCost = StaffCasting.getManaCost(data);
+            int spendable = auto ? maxMana(stack) : data.mana();
+            if (!player.getAbilities().instabuild && !TrueNames.active(stack) && manaCost > spendable
+                    && manaCost - spendable > StaffArcana.bloodReserve(stack, player)) {
                 player.displayClientMessage(Component.translatable(
                         "message.programmable_staff.not_enough_mana", data.mana(), manaCost), true);
                 return InteractionResultHolder.fail(stack);
@@ -159,14 +216,14 @@ public class StaffItem extends Item {
 
     @Override
     public void releaseUsing(ItemStack stack, Level level, LivingEntity livingEntity, int timeLeft) {
-        if (level.isClientSide() || !(livingEntity instanceof Player player)) {
+        if (level.isClientSide() || !(livingEntity instanceof Player player) || isAutomatic(stack)) {
             return;
         }
 
         if (!player.getAbilities().instabuild && isExhausted(stack)) return;
         StaffData data = resolveData(stack, level);
         int usedTicks = getUseDuration(stack, livingEntity) - timeLeft;
-        if (usedTicks < StaffCasting.getChantTicks(data, stats.castSpeed())) {
+        if (usedTicks < chantDurationTicks(stack)) {
             return;
         }
 
@@ -174,18 +231,20 @@ public class StaffItem extends Item {
         if (!player.getAbilities().instabuild && data.cooldownUntilTick() > gameTime) {
             int remainingTicks = data.cooldownUntilTick() - gameTime;
             player.displayClientMessage(Component.translatable(
-                    "message.programmable_staff.staff_on_cooldown", (remainingTicks + 19) / 20), true);
+                    "message.programmable_staff.staff_on_cooldown", seconds(remainingTicks)), true);
             return;
         }
 
-        List<ResourceLocation> runeProgram = stats.shuffleRunes()
-                ? shuffledRuneProgram(data.runes(), level)
-                : data.runes();
+        cast(level, player, stack, data);
+    }
+
+    private void cast(Level level, Player player, ItemStack stack, StaffData data) {
         Vec3 viewDirection = player.getViewVector(1.0F);
-        StaffTargeting.TargetSelection targetSelection = StaffTargeting.selectTargets(player, data, viewDirection);
-        StaffCasting.performCast(level, player, player.getUsedItemHand(), stack, data, runeProgram,
+        var profile = StaffTargeting.resolveProfile(data.runes(),stack);
+        var targetSelection = new StaffTargeting.TargetSelection(profile, StaffTargeting.findAssistedTargets(player,profile,viewDirection));
+        StaffCasting.performCast(level, player, player.getUsedItemHand(), stack, data, data.runes(),
                 stats.cooldownSeconds() * 20, stats.castLimit(), viewDirection,
-                targetSelection.directions(player), targetSelection.profile().castRange());
+                targetSelection.aims(player), targetSelection.profile().castRange());
     }
 
     @Override
@@ -200,7 +259,25 @@ public class StaffItem extends Item {
             return;
         }
 
-        if (usedTicks == requiredTicks && !StaffCasting.isSilentSupernova(
+        if (isAutomatic(stack) && livingEntity instanceof Player player) {
+            if (!player.getAbilities().instabuild && isExhausted(stack)) {
+                player.stopUsingItem();
+                return;
+            }
+            if (activeChantTicks(player, stack, usedTicks) >= requiredTicks) {
+                StaffData ready = resolveData(stack, level);
+                cast(level, player, stack, ready);
+                // A rejected cast (e.g. an existing large spell) must not retry every tick.
+                if (ready.equals(stack.get(ModDataComponents.STAFF_DATA.get()))
+                        || !StaffCasting.canStartCast(stack.getOrDefault(ModDataComponents.STAFF_DATA.get(), StaffData.EMPTY))
+                        || (!player.getAbilities().instabuild && isExhausted(stack))) {
+                    player.stopUsingItem();
+                }
+            }
+            return;
+        }
+
+        if (usedTicks == requiredTicks && !StaffCasting.isSilentCast(
                 stack.getOrDefault(ModDataComponents.STAFF_DATA.get(), StaffData.EMPTY).runes())) {
             Vec3 focus = chantFocus(livingEntity);
             level.playSound(null, focus.x, focus.y, focus.z,
@@ -208,9 +285,52 @@ public class StaffItem extends Item {
         }
     }
 
+    public static boolean isAutomatic(ItemStack stack) {
+        var settings = TrueNames.edits(stack);
+        int slot = 0;
+        for (var id : stack.getOrDefault(ModDataComponents.STAFF_DATA.get(), StaffData.EMPTY).runes()) {
+            var rule = ModifierRuneItem.ruleOf(id);
+            if (rule != null && rule.directive() == com.hkin.programmable_staff.spell.ModifierRule.Directive.AUTO
+                    && TrueNames.enabled(TrueNames.at(settings,slot))) return true;
+            slot++;
+        }
+        return false;
+    }
+
+    private int regenTenths(ItemStack stack) {
+        return StaffEnchantments.regenTenths(stack, stats.manaRegenPerSecond() + Exploration.of(stack).regenDelta());
+    }
+
+    // Derive the same cycle on both sides without resetting the held-use action or
+    // committing fractional mana gains on every tick. A successful cast resets lastRegenTick.
+    public int activeChantTicks(LivingEntity holder, ItemStack stack, int heldTicks) {
+        if (!isAutomatic(stack)) return heldTicks;
+        StaffData data = stack.getOrDefault(ModDataComponents.STAFF_DATA.get(), StaffData.EMPTY);
+        long ready = data.lastRegenTick();
+        if (!(holder instanceof Player p && p.getAbilities().instabuild)) {
+            int missing = TrueNames.active(stack) ? 0 : StaffCasting.getManaCost(data) - data.mana();
+            if (missing > 0) missing -= StaffArcana.bloodReserve(stack, holder);
+            if (missing > 0) {
+                int rate = regenTenths(stack);
+                if (rate <= 0) return 0;
+                ready += (missing * 200L + rate - 1) / rate;
+            }
+            ready = Math.max(ready, data.cooldownUntilTick());
+        }
+        return (int) Math.max(0L, Math.min(heldTicks, holder.level().getGameTime() - ready));
+    }
+
+    public String baseCooldownSeconds(ItemStack stack) {
+        return seconds(StaffEnchantments.cooldownTicks(stack, stats.cooldownSeconds() * 20));
+    }
+
+    private static String seconds(int ticks) {
+        return java.math.BigDecimal.valueOf(ticks * 5L, 2).stripTrailingZeros().toPlainString();
+    }
+
     public int chantDurationTicks(ItemStack stack) {
         StaffData data = stack.getOrDefault(ModDataComponents.STAFF_DATA.get(), StaffData.EMPTY);
-        return StaffCasting.getChantTicks(data, stats.castSpeed());
+        return StaffEnchantments.chantTicks(stack, StaffCasting.getChantTicks(data.runes(), stats.castSpeed(),stack));
     }
 
     private static Vec3 chantFocus(LivingEntity livingEntity) {
@@ -247,25 +367,28 @@ public class StaffItem extends Item {
             return super.mineBlock(stack, level, state, pos, miningEntity);
         }
         if (!level.isClientSide() && state.getDestroySpeed(level, pos) != 0.0F) {
-            stack.hurtAndBreak(1, miningEntity, EquipmentSlot.MAINHAND);
+            StaffProgress.mined(miningEntity,stack,state,selection.rune());
+            stack.hurtAndBreak(selection.wear(), miningEntity, EquipmentSlot.MAINHAND);
         }
         return true;
     }
 
     @Override
     public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
-        ToolRuneItem swordRune = ToolRuneResolver.strongestSword(stack);
-        return swordRune != null
-                ? swordRune.referenceAttributeModifiers()
+        var melee = ToolRuneResolver.melee(stack);
+        return melee != null
+                ? melee.attributes()
                 : super.getDefaultAttributeModifiers(stack);
     }
 
     @Override
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        if (ToolRuneResolver.strongestSword(stack) == null) {
+        var melee = ToolRuneResolver.melee(stack);
+        if (melee == null) {
             return super.hurtEnemy(stack, target, attacker);
         }
-        stack.hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND);
+        StaffProgress.tool(attacker,stack,16);
+        stack.hurtAndBreak(melee.wear(), attacker, EquipmentSlot.MAINHAND);
         return true;
     }
 
@@ -273,47 +396,80 @@ public class StaffItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         StaffData data = stack.getOrDefault(ModDataComponents.STAFF_DATA.get(), StaffData.EMPTY);
         appendExperimentalWarnings(data, tooltip);
-        tooltip.add(Component.translatable("tooltip.programmable_staff.summary.mana")
-                .withStyle(ChatFormatting.GRAY)
-                .append(Component.literal(Math.max(0, data.mana()) + " / " + stats.maxMana())
-                        .withStyle(ChatFormatting.AQUA)));
-        tooltip.add(Component.translatable("tooltip.programmable_staff.summary.regen", stats.manaRegenPerSecond())
-                .withStyle(ChatFormatting.GREEN)
-                .append(Component.literal("  ·  ").withStyle(ChatFormatting.DARK_GRAY))
-                .append(Component.translatable("tooltip.programmable_staff.summary.cooldown", stats.cooldownSeconds())
-                        .withStyle(ChatFormatting.GOLD)));
-        tooltip.add(Component.translatable("tooltip.programmable_staff.summary.chant",
-                        String.format(Locale.ROOT, "%.2f", chantDurationTicks(stack) / 20.0D),
-                        String.format(Locale.ROOT, "%.2f", stats.castSpeed()))
-                .withStyle(ChatFormatting.LIGHT_PURPLE));
-        tooltip.add(Component.translatable("tooltip.programmable_staff.summary.cast_limit", stats.castLimit())
-                .withStyle(ChatFormatting.WHITE)
-                .append(Component.literal("  ·  ").withStyle(ChatFormatting.DARK_GRAY))
-                .append(Component.translatable("tooltip.programmable_staff.summary.slots",
-                        data.filledRuneCount(), slotCapacity(stack)).withStyle(ChatFormatting.AQUA)));
+        if (StaffCasting.hasZeta(data.runes())) tooltip.add(ModifierRuneItem.zetaWarning());
+
+        int capacity = maxMana(stack);
+        int bonus = StaffEnchantments.manaBonus(stack);
+        int current = data.isUninitialized() ? capacity : Math.min(data.mana(), capacity);
+        var mana = ItemTooltip.line("summary.mana").append(ItemTooltip.number(TrueNames.active(stack) ? "∞" : current + " / " + capacity));
+        if (TrueNames.active(stack)) mana.append(Component.literal("  ")).append(Component.translatable("item.programmable_staff.philosophers_stone").withStyle(ChatFormatting.LIGHT_PURPLE));
+        else if (bonus > 0) mana.append(ItemTooltip.number(" (+" + bonus + ")"));
+        tooltip.add(mana);
+        if (TrueNames.active(stack)) tooltip.add(Component.translatable("opus.programmable_staff.edit").withStyle(ChatFormatting.GOLD));
+        int limit = StaffEnchantments.castLimit(stack, stats.castLimit());
+        var count = ItemTooltip.line("summary.cast_limit", ItemTooltip.number(limit));
+        if (limit > stats.castLimit()) count.append(ItemTooltip.number(" (+" + (limit - stats.castLimit()) + ")"));
+        tooltip.add(ItemTooltip.line(stats.shuffleRunes() ? "summary.cast_order.shuffled" : "summary.cast_order.ordered"));
+        tooltip.add(count);
+        var roll = Exploration.of(stack);
+        if (roll.count() > 0) {
+            tooltip.add(ItemTooltip.line("exploration", slotCapacity(stack) - roll.count(), roll.count()));
+            for (int i = 0; i < data.runes().size(); i++) {
+                if (roll.fixed(i)) {
+                    tooltip.add(Component.literal("  " + (i + 1) + " · ")
+                            .append(BuiltInRegistries.ITEM.get(data.runes().get(i)).getDescription())
+                            .withStyle(ChatFormatting.GOLD));
+                }
+            }
+        }
         if (stack.isDamaged()) {
             int remainingDurability = Math.max(0, stack.getMaxDamage() - 1 - stack.getDamageValue());
-            tooltip.add(Component.translatable("tooltip.programmable_staff.summary.durability")
-                    .withStyle(ChatFormatting.GRAY)
+            tooltip.add(ItemTooltip.line("summary.durability")
                     .append(Component.literal(remainingDurability + " / " + stack.getMaxDamage())
                             .withStyle(ChatFormatting.YELLOW)));
         }
 
-        tooltip.add(Component.empty());
-        tooltip.add(Component.translatable(stats.roleTranslationKey())
-                .withStyle(ChatFormatting.GOLD)
-                .append(Component.literal("  ·  ").withStyle(ChatFormatting.DARK_GRAY))
-                .append(Component.translatable(stats.shuffleRunes()
-                                ? "tooltip.programmable_staff.summary.cast_order.shuffled"
-                                : "tooltip.programmable_staff.summary.cast_order.ordered")
-                        .withStyle(ChatFormatting.LIGHT_PURPLE)));
-        if (Screen.hasShiftDown()) {
-            appendRuneChainTooltip(data, tooltip);
+        if (!ItemTooltip.expanded()) {
+            tooltip.add(ItemTooltip.hint());
+            return;
         }
 
-        if (data.upgradeCount() > 0) {
-            tooltip.add(Component.translatable("tooltip.programmable_staff.upgrades", data.upgradeCount()));
+        appendTiming(stack, tooltip);
+        int power = StaffEnchantments.level(stack, Enchantments.POWER);
+        if (StaffEnchantments.preservesRunes(stack)) {
+            tooltip.add(ItemTooltip.line("summary.infinity"));
         }
+        if (power > 0) {
+            tooltip.add(ItemTooltip.line("summary.enchanted",
+                    ItemTooltip.number(StaffCasting.getManaCost(data)), ItemTooltip.number(power * 10)));
+        }
+        for (var enchantment : stack.getTagEnchantments().keySet()) {
+            if (!StaffArcana.disabled(enchantment) && !StaffEnchantments.active(stack, enchantment)) {
+                var label = enchantment.value().description();
+                tooltip.add(enchantment.is(Enchantments.VANISHING_CURSE)
+                        ? label.copy().withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.STRIKETHROUGH)
+                        : Component.translatable("tooltip.programmable_staff.summary.dormant", label)
+                                .withColor(ItemTooltip.MUTED));
+            }
+        }
+        for (var key : StaffArcana.ALL) {
+            int rank = StaffEnchantments.level(stack, key);
+            if (rank > 0) {
+                tooltip.add(Component.translatable("tooltip.programmable_staff.arcana." + key.location().getPath(),
+                        rank * 10, rank * 20, rank * 5).withStyle(ChatFormatting.GRAY));
+            }
+        }
+        if (data.upgradeCount() > 0) {
+            tooltip.add(ItemTooltip.line("upgrades", ItemTooltip.number(data.upgradeCount())));
+        }
+    }
+
+    public void appendTiming(ItemStack stack, List<Component> tooltip) {
+        String regen = java.math.BigDecimal.valueOf(regenTenths(stack), 1).stripTrailingZeros().toPlainString();
+        tooltip.add(Component.empty());
+        if (!TrueNames.active(stack)) tooltip.add(ItemTooltip.line("summary.regen", ItemTooltip.number(regen)));
+        tooltip.add(ItemTooltip.line("summary.cooldown", ItemTooltip.number(baseCooldownSeconds(stack))));
+        tooltip.add(ItemTooltip.line("summary.chant", ItemTooltip.number(seconds(chantDurationTicks(stack)))));
     }
 
     private static void appendExperimentalWarnings(StaffData data, List<Component> tooltip) {
@@ -322,96 +478,40 @@ public class StaffItem extends Item {
             if (StaffData.isEmptySlot(id) || !(BuiltInRegistries.ITEM.get(id) instanceof SpellRuneItem spell)
                     || !spell.isExperimental() || !seen.add(spell)) continue;
             if (seen.size() == 1) tooltip.add(SpellRuneItem.experimentalLabel());
-            tooltip.add(Component.translatable(spell.getDescriptionId()).withStyle(ChatFormatting.GRAY)
-                    .append(" · ").append(spell.riskWarning()));
+            tooltip.add(Component.translatable(spell.getDescriptionId()).withStyle(ChatFormatting.GRAY));
+            tooltip.add(spell.riskWarning());
         }
     }
 
-    private static void appendRuneChainTooltip(StaffData data, List<Component> tooltip) {
-        List<ResourceLocation> runeIds = new ArrayList<>();
-        for (ResourceLocation runeId : data.runes()) {
-            if (!StaffData.isEmptySlot(runeId)) {
-                runeIds.add(runeId);
-            }
-        }
-        if (runeIds.isEmpty()) {
-            return;
-        }
-        tooltip.add(Component.translatable("tooltip.programmable_staff.summary.program_title")
-                .withStyle(ChatFormatting.GRAY));
-        appendRuneProgramSegment(runeIds, tooltip, 0);
+    @Override
+    public boolean canPerformAction(ItemStack stack, ItemAbility action) {
+        if (action == ItemAbilities.SWORD_SWEEP) return ToolRuneResolver.strongestSword(stack) != null;
+        return super.canPerformAction(stack, action);
     }
 
-    private static void appendRuneProgramSegment(List<ResourceLocation> runeIds,
-                                                 List<Component> tooltip, int packageDepth) {
-        int triggerIndex = -1;
-        for (int index = 0; index < runeIds.size(); index++) {
-            if (isProjectileTriggerRune(runeIds.get(index))) {
-                triggerIndex = index;
-                break;
-            }
-        }
-
-        int visibleEnd = triggerIndex >= 0 ? triggerIndex + 1 : runeIds.size();
-        ChatFormatting color = packagedRuneColor(packageDepth);
-        for (int start = 0; start < visibleEnd; start += RUNES_PER_CHAIN_LINE) {
-            int end = Math.min(start + RUNES_PER_CHAIN_LINE, visibleEnd);
-            tooltip.add(buildRuneChainLine(runeIds.subList(start, end)).withStyle(color));
-        }
-
-        if (triggerIndex >= 0 && visibleEnd < runeIds.size()) {
-            tooltip.add(Component.empty());
-            appendRuneProgramSegment(runeIds.subList(visibleEnd, runeIds.size()), tooltip, packageDepth + 1);
-        }
+    @Override
+    public int getEnchantmentLevel(ItemStack stack, Holder<Enchantment> enchantment) {
+        return StaffEnchantments.active(stack, enchantment) ? super.getEnchantmentLevel(stack, enchantment) : 0;
     }
 
-    private static boolean isProjectileTriggerRune(ResourceLocation runeId) {
-        String path = runeId.getPath();
-        return path.endsWith("_collision") || path.endsWith("_timer") || path.endsWith("_expire");
+    @Override
+    public ItemEnchantments getAllEnchantments(ItemStack stack, HolderLookup.RegistryLookup<Enchantment> lookup) {
+        return StaffEnchantments.activeEnchantments(stack);
     }
 
-    private static ChatFormatting packagedRuneColor(int packageDepth) {
-        if (packageDepth <= 0) {
-            return ChatFormatting.AQUA;
-        }
-        return switch ((packageDepth - 1) % 3) {
-            case 1 -> ChatFormatting.GOLD;
-            case 2 -> ChatFormatting.GREEN;
-            default -> ChatFormatting.LIGHT_PURPLE;
-        };
+    @Override
+    public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
+        return StaffEnchantments.supports(stack, enchantment) || super.supportsEnchantment(stack, enchantment);
     }
 
-    private static MutableComponent buildRuneChainLine(List<ResourceLocation> runeIds) {
-        MutableComponent line = Component.empty();
-        for (int i = 0; i < runeIds.size(); i++) {
-            if (i > 0) {
-                line.append(Component.literal("→").withStyle(ChatFormatting.DARK_GRAY));
-            }
-            line.append(Component.literal("["));
-            line.append(runeName(runeIds.get(i)));
-            line.append(Component.literal("]"));
-        }
-        return line;
-    }
-
-    private static Component runeName(ResourceLocation runeId) {
-        return Component.translatable("item." + runeId.getNamespace() + "." + runeId.getPath().replace('/', '.'));
-    }
-
-    private static List<ResourceLocation> shuffledRuneProgram(List<ResourceLocation> runes, Level level) {
-        List<ResourceLocation> shuffled = new ArrayList<>(runes);
-        for (int i = shuffled.size() - 1; i > 0; i--) {
-            int swapIndex = level.getRandom().nextInt(i + 1);
-            ResourceLocation current = shuffled.get(i);
-            shuffled.set(i, shuffled.get(swapIndex));
-            shuffled.set(swapIndex, current);
-        }
-        return List.copyOf(shuffled);
+    @Override
+    public boolean isPrimaryItemFor(ItemStack stack, Holder<Enchantment> enchantment) {
+        return StaffEnchantments.supports(stack, enchantment) || super.isPrimaryItemFor(stack, enchantment);
     }
 
     @Override
     public boolean isEnchantable(ItemStack stack) {
-        return true;
+        return !stack.isEnchanted();
     }
 
     @Override

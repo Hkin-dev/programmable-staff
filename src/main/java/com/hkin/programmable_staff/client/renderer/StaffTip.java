@@ -12,12 +12,12 @@ import java.util.WeakHashMap;
 
 /** Render-only attachment. The server still traces and damages from the original ray. */
 public final class StaffTip {
-    private record Sample(int tick, Vec3 point, boolean firstPerson) { }
+    private record Sample(int tick, Vec3 point, boolean firstPerson, boolean drawing) { }
     private static final WeakHashMap<LivingEntity, Sample> TIPS = new WeakHashMap<>();
 
     private StaffTip() { }
 
-    static void remember(PoseStack.Pose pose, float x, float y, float z, boolean firstPerson) {
+    static void remember(PoseStack.Pose pose, float x, float y, float z, boolean firstPerson, boolean drawing) {
         var holder = StaffHeldContext.holder();
         var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
         if (holder == null || firstPerson && camera.getEntity() != holder) return;
@@ -28,11 +28,11 @@ public final class StaffTip {
             // Hand and world FOV may differ. Save normalized screen coordinates.
             RenderSystem.getProjectionMatrix().transformProject(point);
             if (!point.isFinite() || Math.abs(point.x) > 1 || Math.abs(point.y) > 1) return;
-            TIPS.put(holder, new Sample(holder.tickCount, new Vec3(point), true));
+            TIPS.put(holder, new Sample(holder.tickCount, new Vec3(point), true, false));
         } else {
             Vec3 world = camera.getPosition().add(new Vec3(point.rotate(camera.rotation())));
             if (world.distanceToSqr(holder.getEyePosition()) < 9) {
-                TIPS.put(holder, new Sample(holder.tickCount, world, false));
+                TIPS.put(holder, new Sample(holder.tickCount, world, false, drawing));
             }
         }
     }
@@ -54,9 +54,15 @@ public final class StaffTip {
         return nearest;
     }
 
+    /** Only the vanilla third-person cast needs to finish the forward push. */
+    public static boolean drawing(LivingEntity shooter) {
+        Sample tip = shooter == null ? null : TIPS.get(shooter);
+        return tip != null && tip.drawing && shooter.tickCount - tip.tick <= 2;
+    }
+
     public static Vec3 start(LivingEntity holder, Camera camera, Vec3 origin, Vec3 delta) {
         Sample tip = holder == null ? null : TIPS.get(holder);
-        if (tip == null || holder.tickCount - tip.tick > 6 || delta.lengthSqr() <= 1) return origin;
+        if (tip == null || holder.tickCount - tip.tick > 6) return origin;
         if (!tip.firstPerson) {
             Vec3 offset = tip.point.subtract(camera.getPosition()).subtract(origin);
             return origin.add(offset.scale(Math.min(1, .85 * delta.length() / Math.max(.01, offset.length()))));

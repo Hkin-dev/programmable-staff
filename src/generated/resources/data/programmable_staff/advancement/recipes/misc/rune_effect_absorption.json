@@ -5,7 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": "minecraft:enchanted_golden_apple"
+            "items": "minecraft:gold_ingot"
           }
         ]
       },

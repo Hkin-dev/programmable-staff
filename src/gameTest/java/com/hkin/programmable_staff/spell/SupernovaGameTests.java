@@ -1,5 +1,6 @@
 package com.hkin.programmable_staff.spell;
 
+import static com.hkin.programmable_staff.spell.TriggerFixtures.*;
 import com.hkin.programmable_staff.ProgrammableStaff;
 import com.hkin.programmable_staff.component.ModDataComponents;
 import com.hkin.programmable_staff.component.StaffData;
@@ -67,21 +68,28 @@ public final class SupernovaGameTests {
     public static void starRecipeAndClock(GameTestHelper test) {
         var level = test.getLevel();
         var input = CraftingInput.of(2, 2, List.of(new ItemStack(Items.END_CRYSTAL),
-                new ItemStack(Items.CRYING_OBSIDIAN), new ItemStack(ModItems.SPELL_RUNE.get()),
+                new ItemStack(Items.CRYING_OBSIDIAN), new ItemStack(ModItems.BLANK_RUNE.get()),
                 new ItemStack(Items.NETHER_STAR)));
-        var recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level).orElseThrow().value();
-        test.assertTrue(recipe.assemble(input, level.registryAccess()).is(ModItems.RUNE_SUPERNOVA.get()), "Recipe");
-        var runes = List.of(ModItems.RUNE_SUPERNOVA.getId());
-        test.assertTrue(StaffCasting.isSilentSupernova(runes), "Supernova should not play wand cues");
-        test.assertTrue(StaffCasting.isSilentSupernova(List.of(ModItems.RUNE_HARMLESS.getId(), runes.getFirst())),
+        test.assertTrue(level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level).isEmpty(),
+                "Retired SUPERNOVA ingredients should not craft anything");
+        var runes = List.of(ContentFixtures.RUNE_SUPERNOVA.getId());
+        test.assertTrue(StaffCasting.isSilentCast(runes), "Supernova should not play wand cues");
+        test.assertTrue(StaffCasting.isSilentCast(List.of(ContentFixtures.RUNE_HARMLESS.getId(), runes.getFirst())),
                 "Harmless preview should stay silent");
-        test.assertTrue(!StaffCasting.isSilentSupernova(List.of(ModItems.SPELL_RUNE.getId()))
-                && !StaffCasting.isSilentSupernova(List.of(ModItems.RUNE_SPARK_COLLISION.getId(), runes.getFirst())),
+        test.assertTrue(!StaffCasting.isSilentCast(List.of(ContentFixtures.SPELL_RUNE.getId()))
+                && !StaffCasting.isSilentCast(List.of(RUNE_SPARK_COLLISION.getId(), runes.getFirst())),
                 "Other spells should keep their wand cues");
-        test.assertTrue(StaffCasting.getManaCost(runes) == 480 && StaffCasting.getChantTicks(runes, 1.) == 80, "Cost");
+        test.assertTrue(StaffCasting.getManaCost(runes) == 1000 && StaffCasting.getChantTicks(runes, 1.) == 110, "Cost");
         test.assertTrue(Supernova.horizon(0) == 0 && Supernova.horizon(252) > 14
                 && Supernova.horizon(298) == 0, "The shadow should vanish before the nova");
         test.assertTrue(Supernova.shock(300) == 0 && Supernova.shock(360) == 90, "Shock radius");
+        test.assertTrue(Supernova.audioProgress(0) == 0
+                && Math.abs(Supernova.audioProgress(Supernova.HUM) - .18f) < .0001
+                && Math.abs(Supernova.audioProgress(Supernova.CRUSH) - .63f) < .0001
+                && Supernova.audioProgress(Supernova.CUT) == 1
+                && Supernova.FLASH - Supernova.CUT == 4, "Audio landmarks");
+        for (int t = 0; t < Supernova.CUT; ++t)
+            test.assertTrue(Supernova.audioProgress(t) < Supernova.audioProgress(t+1), "Audio progress stalled");
         for (int i=300; i<360; i++) test.assertTrue(Supernova.shock(i) < Supernova.shock(i+1), "Wave reversed");
         test.succeed();
     }
@@ -124,8 +132,13 @@ public final class SupernovaGameTests {
         cart.setNoGravity(true);
         cart.setItem(0, new ItemStack(Items.LAPIS_LAZULI, 51));
         level.addFreshEntity(cart);
-        var staff = new ItemStack(ModItems.MASTER_STAFF.get());
-        var data = new StaffData(800,0,0,0,List.of(ModItems.RUNE_SPLIT_THREE.getId(),ModItems.RUNE_SUPERNOVA.getId()));
+        var staff = new ItemStack(ContentFixtures.MASTER_STAFF.get());
+        staff.enchant(level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.INFINITY), 1);
+        staff.enchant(level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY), 3);
+        var data = new StaffData(1000,0,0,0,List.of(ContentFixtures.RUNE_MANA_RESTORE.getId(),
+                ContentFixtures.RUNE_SPLIT_THREE.getId(),ContentFixtures.RUNE_SUPERNOVA.getId()));
         staff.set(ModDataComponents.STAFF_DATA.get(),data);
         caster.setItemInHand(InteractionHand.MAIN_HAND, staff);
         for (int i=0;i<2;i++){
@@ -133,7 +146,7 @@ public final class SupernovaGameTests {
             int cooldown=StaffCasting.performCast(level,caster,InteractionHand.MAIN_HAND,staff,current,
                     current.runes(),60,4,new Vec3(0,1,0));
             test.assertTrue(cooldown==(i==0?60:0),"Duplicate cast");
-            test.assertTrue(staff.get(ModDataComponents.STAFF_DATA.get()).mana()==800-StaffCasting.getManaCost(data),
+            test.assertTrue(staff.get(ModDataComponents.STAFF_DATA.get()).mana()==40,
                     "Duplicate mana cost");
         }
         test.runAfterDelay(40,()->test.assertTrue(cow.getX()==core.x+15 && !drop.isRemoved()
@@ -354,9 +367,15 @@ public final class SupernovaGameTests {
         level.addFreshEntity(item);
         for (var caster:List.of(visual,combat)) {
             level.setBlockAndUpdate(caster.blockPosition().below(),Blocks.OAK_PLANKS.defaultBlockState());
-            var staff=new ItemStack(ModItems.MASTER_STAFF.get());
-            var modifier=caster==visual?ModItems.RUNE_HARMLESS:ModItems.RUNE_NO_BLAST;
-            var data=new StaffData(800,0,0,0,List.of(modifier.getId(),ModItems.RUNE_SUPERNOVA.getId()));
+            var staff=new ItemStack(ContentFixtures.MASTER_STAFF.get());
+            staff.enchant(level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                    .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.INFINITY), 1);
+            staff.enchant(level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                    .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY), 3);
+            var modifier=caster==visual?ContentFixtures.RUNE_HARMLESS:ContentFixtures.RUNE_NO_BLAST;
+            var data=new StaffData(1000,0,0,0,List.of(ContentFixtures.RUNE_MANA_RESTORE.getId(),
+                    ContentFixtures.RUNE_MANA_RESTORE.getId(),
+                    modifier.getId(),ContentFixtures.RUNE_SUPERNOVA.getId()));
             staff.set(ModDataComponents.STAFF_DATA.get(),data);
             caster.setItemInHand(InteractionHand.MAIN_HAND,staff);
             int result=StaffCasting.performCast(level,caster,InteractionHand.MAIN_HAND,staff,data,data.runes(),60,4,new Vec3(0,1,0));

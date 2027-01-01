@@ -1,6 +1,7 @@
 package com.hkin.programmable_staff.compat;
 
 import com.hkin.programmable_staff.ProgrammableStaff;
+import com.hkin.programmable_staff.item.ModItems;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -12,7 +13,7 @@ import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
 
 import java.util.function.UnaryOperator;
 
-/** Reads names used through 0.18.2. Newly saved data uses the registered names. */
+/** Reads historical namespaces and merged rune IDs. Newly saved data uses the registered names. */
 public final class PreviousRelease {
     private static final String NAMESPACE = "noitastaff";
     private static final String PREFIX = NAMESPACE + "_";
@@ -28,6 +29,10 @@ public final class PreviousRelease {
     }
 
     public static void registerAliases(DeferredRegister<?>... registries) {
+        for (String namespace : new String[]{NAMESPACE, ProgrammableStaff.MODID}) {
+            ModItems.ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(namespace, "rune_heal_self"),
+                    ModItems.ref("rune_effect_heal").getId());
+        }
         for (var registry : registries) {
             for (var entry : registry.getEntries()) {
                 ResourceLocation id = entry.getId();
@@ -37,12 +42,19 @@ public final class PreviousRelease {
     }
 
     public static ResourceLocation currentId(ResourceLocation id) {
-        return NAMESPACE.equals(id.getNamespace())
-                ? ResourceLocation.fromNamespaceAndPath(ProgrammableStaff.MODID, id.getPath()) : id;
+        if (!NAMESPACE.equals(id.getNamespace()) && !ProgrammableStaff.MODID.equals(id.getNamespace())) return id;
+        String path = switch (id.getPath()) {
+            case "rune_heal_self" -> "rune_effect_heal";
+            case "recipes/misc/rune_heal_self" -> "recipes/misc/rune_effect_heal";
+            default -> id.getPath();
+        };
+        return ResourceLocation.fromNamespaceAndPath(ProgrammableStaff.MODID, path);
     }
 
     private static String currentId(String id) {
-        return id.startsWith(NAMESPACE + ":") ? ProgrammableStaff.MODID + id.substring(NAMESPACE.length()) : id;
+        if (!id.startsWith(NAMESPACE + ":") && !id.startsWith(ProgrammableStaff.MODID + ":")) return id;
+        ResourceLocation parsed = ResourceLocation.tryParse(id);
+        return parsed == null ? id : currentId(parsed).toString();
     }
 
     public static void readEntity(CompoundTag entity) {
@@ -62,8 +74,9 @@ public final class PreviousRelease {
     }
 
     private static String currentEntityTag(String tag) {
-        if (!tag.startsWith(PREFIX)) return tag;
-        String suffix = tag.substring(PREFIX.length());
+        String prefix = tag.startsWith(PREFIX) ? PREFIX : ProgrammableStaff.MODID + "_";
+        if (!tag.startsWith(prefix)) return tag;
+        String suffix = tag.substring(prefix.length());
         if (suffix.startsWith(PAYLOAD)) {
             String[] runes = suffix.substring(PAYLOAD.length()).split("\\|", -1);
             for (int i = 0; i < runes.length; i++) runes[i] = currentId(runes[i]);

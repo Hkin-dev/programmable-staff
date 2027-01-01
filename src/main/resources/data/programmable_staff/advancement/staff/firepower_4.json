@@ -1,0 +1,26 @@
+{
+  "parent": "programmable_staff:staff/firepower_3",
+  "display": {
+    "icon": {
+      "id": "programmable_staff:rune_cast_double"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.staff.firepower_4.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.staff.firepower_4.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

@@ -4,7 +4,11 @@
 
 同一版本在 GitHub Releases、Modrinth 和 CurseForge 分发同一份玩家 JAR。代码中的模组 ID 为 `programmable_staff`，中文名为「可编程法杖」，英文名为 **Programmable Staff**。平台上选用同一个项目持续更新，各语言共用一份 JAR。16 套平台简介、正文、安装说明和图注可从[多语言上架文案](listings/README.md)选择。
 
-## 当前支持矩阵
+## 0.91.0-beta.3 通用包
+
+[11 个目标和验证范围](compatibility.md) · [通用构建步骤](build.zh-CN.md)。发布附件只放一份玩家 JAR，另附同一提交的源码 ZIP 和 SHA256SUMS.txt。
+
+## 0.25.0 历史支持矩阵
 
 其余游戏版本、加载器的官方构件和移植次序见[兼容性与移植清单](compatibility.md)。
 
@@ -36,14 +40,14 @@
 
 ## 版本、分支与发布包
 
-- 当前 GitHub 版本为 **0.25.0 Beta**。对应 Git 标签为 `v0.25.0`，GitHub 勾选 pre-release，Modrinth 和 CurseForge 选择 Beta。正式版 `1.0.0` 按项目计划另行确定。
+- 本轮版本为 **0.91.0-beta.3**。对应 Git 标签为 `v0.91.0-beta.3`，GitHub 勾选 pre-release，Modrinth 和 CurseForge 选择 Beta。正式版 `1.0.0` 按项目计划另行确定。
 - 从需要发布的提交生成版本。对齐 `gradle.properties` 的 `mod_version`、JAR 内元数据、发布标题、变更记录与文件名。文件已有用户下载后，修订内容请递增版本号。
 - 一个游戏版本和加载器足够时，继续在仓库主分支维护。增加并行维护线时，可使用 `mc/<游戏版本>/<加载器>` 分支，例如 `mc/1.21.1/neoforge`；每条线各自持有正确的依赖、资源格式和测试。
-- 同一发布只包含一个目标时，沿用 `programmable_staff-<版本>.jar`。未来一个版本号对应多个不同 JAR 时，可在发布副本文件名加后缀，例如 `programmable_staff-<版本>-mc<游戏版本>-<加载器>.jar`。若多个文件由同一提交构建，可以挂在同一个版本标签下；若来自不同维护分支，为每个目标打独立标签，例如 `v<版本>-mc1.21.1-neoforge`，以便追溯其源码。Modrinth 和 CurseForge 的游戏版本、加载器、更新日志及文件哈希均按实际上传的文件记录。
+- 同一发布只包含一个玩家包时，沿用 `programmable_staff-<版本>.jar`。未来一个版本号对应多个不同 JAR 时，可在发布副本文件名加后缀，例如 `programmable_staff-<版本>-mc<游戏版本>-<加载器>.jar`。若多个文件由同一提交构建，可以挂在同一个版本标签下；若来自不同维护分支，为每个目标打独立标签，例如 `v<版本>-mc1.21.1-neoforge`，以便追溯其源码。Modrinth 和 CurseForge 的游戏版本、加载器、更新日志及文件哈希均按实际上传的文件记录。
 
 ## 生成与验收
 
-1. 使用 JDK 21 和仓库内 Gradle Wrapper。在 Windows 运行 `.\gradlew.bat build`，在 Linux 或 macOS 运行 `sh ./gradlew build`。从 `build/libs/` 取正式 JAR，项目维护工作区将同一文件保存到 `CODEX_AREA/dist/`。
+1. 使用 JDK 21 和仓库内 Gradle Wrapper。在 Windows 运行 `.\gradlew.bat build`，在 Linux 或 macOS 运行 `sh ./gradlew build`。按[通用包流程](build.zh-CN.md)继续执行，取带 -universal 后缀的 JAR，项目维护工作区将同一文件保存到 `CODEX_AREA/dist/`。
 2. 打开 JAR 内 `META-INF/neoforge.mods.toml`，检查 ID、显示名、版本、目标范围和许可证。对照上游署名文件，确认许可证已进包。0.19.1 的变化集中在发布标识与许可随包分发，旧存档兼容从 0.19.0 延续。
 3. 核对配方、模型引用、网格和数据资源。0.25.0 包内有 260 条配方、255 条进度、288 个物品模型、261 处本模组贴图引用、27 份手持网格。新版本若有增减，按该版玩法或资源变更逐项核对。
 4. 使用目标游戏和加载器打开独立存档，检查创造栏、潜行右键配装、装入符文并施法。涉及迁移时，用旧存档副本检查关键物品、槽序、进度和存盘后重开。单独留存客户端运行结果、服务端 GameTest 和多人联机结果，以及各自对应的加载器版本。
@@ -53,7 +57,7 @@
 ## GitHub Releases
 
 1. 将本次发布的源码、许可证和双语说明推送到目标仓库，核对目标提交。仓库首页可使用 `README.md` 与 `README.en.md` 互链。GitHub 根据标签生成的源码归档供开发者使用，玩家从 Release 附件下载 JAR。
-2. 在 **Releases → Draft a new release** 选择对应提交的标签，填写版本标题与中英变更日志，附上玩家 JAR、对应提交的源码 ZIP 和 `SHA256SUMS.txt`，在正文给出玩家 JAR 的 SHA-256。0.25.0 选 **This is a pre-release**。先保存草稿以检查附件，再发布。
+2. 在 **Releases → Draft a new release** 选择对应提交的标签，填写版本标题与中英变更日志，附上玩家 JAR、对应提交的源码 ZIP 和 `SHA256SUMS.txt`，在正文给出玩家 JAR 的 SHA-256。测试版选 **This is a pre-release**。先保存草稿以检查附件，再发布。
 3. 发布后打开实际 Release 页，核对标签、下载文件和校验值；取得真实仓库与 Issues 地址后再填入其他平台。[GitHub 创建与管理 Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository) · [源码归档与发布附件](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)
 
 ## Modrinth

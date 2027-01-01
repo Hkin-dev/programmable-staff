@@ -1,0 +1,7 @@
+{
+  "vertex": "programmable_staff:projectile_mesh",
+  "fragment": "programmable_staff:projectile_mesh",
+  "attributes": ["Position", "Color"],
+  "samplers": [],
+  "uniforms": []
+}

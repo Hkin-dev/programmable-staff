@@ -1,0 +1,23 @@
+{
+  "parent": "programmable_staff:sun/sun",
+  "display": {
+    "icon": {
+      "id": "minecraft:golden_boots"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.sun.walk.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.sun.walk.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

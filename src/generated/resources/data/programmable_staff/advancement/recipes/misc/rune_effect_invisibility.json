@@ -5,7 +5,12 @@
       "conditions": {
         "items": [
           {
-            "items": "minecraft:glass"
+            "components": {
+              "minecraft:potion_contents": {
+                "potion": "minecraft:invisibility"
+              }
+            },
+            "items": "minecraft:potion"
           }
         ]
       },

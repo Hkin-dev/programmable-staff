@@ -1,0 +1,23 @@
+{
+  "parent": "programmable_staff:sun/child",
+  "display": {
+    "icon": {
+      "id": "programmable_staff:storm_heart"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.sun.air.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.sun.air.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

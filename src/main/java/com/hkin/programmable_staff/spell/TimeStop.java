@@ -1,5 +1,7 @@
 package com.hkin.programmable_staff.spell;
 
+import com.hkin.programmable_staff.event.StaffProgress;
+
 import com.hkin.programmable_staff.ProgrammableStaff;
 import com.hkin.programmable_staff.network.TimeStopPayload;
 import net.minecraft.core.BlockPos;
@@ -48,20 +50,26 @@ public final class TimeStop {
 
     static boolean open(ServerLevel level, LivingEntity caster, Vec3 origin, Vec3 direction,
                         boolean triggered, boolean harmless) {
+        return open(level,caster,origin,direction,triggered,harmless,null);
+    }
+
+    static boolean open(ServerLevel level, LivingEntity caster, Vec3 origin, Vec3 direction,
+                        boolean triggered, boolean harmless, net.minecraft.nbt.CompoundTag edits) {
         if (active(level, caster.getUUID())) return false;
         Vec3 center = StaffCasting.skyTarget(level, caster, origin, direction, triggered);
         Vec3 offset = center.add(0, FACE_HEIGHT, 0).subtract(caster.getEyePosition());
         float tilt = (float) Math.atan2(offset.y, Math.max(.01, offset.horizontalDistance()));
         TimeStopPayload field = new TimeStopPayload(level.dimension().location(), caster.getUUID(), center,
                 level.getGameTime(), (float) Math.atan2(direction.x, direction.z), tilt, harmless,
-                level.getServer().isPvpAllowed(), true);
+                level.getServer().isPvpAllowed(), true,TrueNames.get(edits,"freezeRadius",RADIUS),
+                TrueNames.get(edits,"freezeTime",HOLD),TrueNames.get(edits,"ownerSafe",0)!=0);
         LEVELS.computeIfAbsent(level, k -> new TimeStop()).fields.put(field.owner(), field);
         sync(level, field);
         return true;
     }
 
     private static boolean allowed(Level level, TimeStopPayload field, Player player) {
-        if (field.owner().equals(player.getUUID())) return true;
+        if (field.owner().equals(player.getUUID())) return !field.exempt();
         if (level.isClientSide && player.isLocalPlayer()) return field.affectsViewer();
         if (level instanceof ServerLevel server ? !server.getServer().isPvpAllowed() : !field.pvp()) return false;
         Player owner = level.getPlayerByUUID(field.owner());
@@ -73,20 +81,20 @@ public final class TimeStop {
             if (player.distanceToSqr(field.center()) > VISIBLE * VISIBLE || !player.connection.hasChannel(field)) continue;
             TimeStopPayload packet = new TimeStopPayload(field.dimension(), field.owner(), field.center(),
                     field.start(), field.yaw(), field.tilt(), field.harmless(), level.getServer().isPvpAllowed(),
-                    allowed(level, field, player));
+                    allowed(level, field, player),field.radius(),field.hold(),field.exempt());
             PacketDistributor.sendToPlayer(player, packet);
         }
     }
 
     public static void receive(Level level, TimeStopPayload field) {
         if (!level.isClientSide || !field.dimension().equals(level.dimension().location())
-                || level.getGameTime() >= field.start() + DURATION) return;
+                || level.getGameTime() >= field.start() + field.duration()) return;
         LEVELS.computeIfAbsent(level, k -> new TimeStop()).fields.put(field.owner(), field);
     }
 
     private static boolean holding(TimeStopPayload field, long now) {
         long age = now - field.start();
-        return !field.harmless() && age >= CHARGE && age < RELEASE;
+        return !field.harmless() && age >= CHARGE && age < field.release();
     }
 
     /** Used by both sides of the simulation, including the renderer's frozen-entity interpolation. */
@@ -97,7 +105,7 @@ public final class TimeStop {
         if (state == null || entity.isRemoved() || entity.isSpectator()
                 || entity instanceof Player player && (player.isCreative() || !player.isAlive())) return false;
         for (TimeStopPayload field : state.fields.values()) {
-            if (holding(field, level.getGameTime()) && entity.distanceToSqr(field.center()) <= RADIUS * RADIUS
+            if (holding(field, level.getGameTime()) && entity.distanceToSqr(field.center()) <= field.radius() * field.radius()
                     && (!(entity instanceof Player player) || allowed(level, field, player))) return true;
         }
         return false;
@@ -115,8 +123,8 @@ public final class TimeStop {
         int ticks = 0;
         long now = level.getGameTime();
         for (TimeStopPayload field : state.fields.values()) {
-            if (holding(field, now) && field.center().distanceToSqr(x, y, z) <= RADIUS * RADIUS)
-                ticks = Math.max(ticks, (int)(field.start() + RELEASE - now));
+            if (holding(field, now) && field.center().distanceToSqr(x, y, z) <= field.radius() * field.radius())
+                ticks = Math.max(ticks, (int)(field.start() + field.release() - now));
         }
         return ticks;
     }
@@ -175,7 +183,11 @@ public final class TimeStop {
         for (var it = state.fields.values().iterator(); it.hasNext();) {
             TimeStopPayload field = it.next();
             long age = now - field.start();
-            if (age >= DURATION || age < -DURATION) it.remove();
+            if (age >= field.duration() || age < -field.duration()) {
+                if (age >= field.duration() && level instanceof ServerLevel server)
+                    StaffProgress.give(server.getPlayerByUUID(field.owner()),"time");
+                it.remove();
+            }
             else if (level instanceof ServerLevel server && age > 0 && age % 10 == 0) sync(server, field);
         }
         if (level instanceof ServerLevel server) state.releaseHits(server);

@@ -19,11 +19,6 @@ import java.util.List;
 public final class StaffTargeting {
     public static final double BASE_CAST_RANGE = 20.0D;
     public static final double BASE_ASSIST_ANGLE_DEGREES = 8.0D;
-    private static final int MAX_RUNE_LEVEL = 5;
-    private static final double[] FARSIGHT_RANGES = {0.0D, 32.0D, 40.0D, 48.0D, 60.0D, 72.0D};
-    private static final double[] WIDE_ANGLES = {0.0D, 12.0D, 16.0D, 20.0D, 25.0D, 30.0D};
-    private static final int[] WIDE_TARGET_COUNTS = {0, 2, 3, 4, 6, 8};
-
     private StaffTargeting() {
     }
 
@@ -32,13 +27,28 @@ public final class StaffTargeting {
     }
 
     public static TargetingProfile resolveProfile(List<ResourceLocation> runes) {
-        int farsightLevel = highestLevel(runes, "rune_farsight_");
-        int wideLevel = highestLevel(runes, "rune_wide_perception_");
-        boolean enabled = farsightLevel > 0 || wideLevel > 0;
-        double range = farsightLevel > 0 ? FARSIGHT_RANGES[farsightLevel] : BASE_CAST_RANGE;
-        double angle = wideLevel > 0 ? WIDE_ANGLES[wideLevel] : BASE_ASSIST_ANGLE_DEGREES;
-        int targetCount = wideLevel > 0 ? WIDE_TARGET_COUNTS[wideLevel] : 1;
-        return new TargetingProfile(enabled, range, angle, targetCount, farsightLevel, wideLevel);
+        return resolveProfile(runes,net.minecraft.world.item.ItemStack.EMPTY);
+    }
+
+    public static TargetingProfile resolveProfile(List<ResourceLocation> runes, net.minecraft.world.item.ItemStack stack) {
+        var settings = TrueNames.edits(stack);
+        int slot = 0;
+        ModifierRule.Target range = null;
+        ModifierRule.Target wide = null;
+        for (var id : runes) {
+            var name = TrueNames.at(settings,slot++);
+            if (!TrueNames.enabled(name)) continue;
+            var rule = com.hkin.programmable_staff.item.ModifierRuneItem.ruleOf(id);
+            if (rule == null || rule.target() == null) continue;
+            var target = rule.target();
+            if (name != null) target = new ModifierRule.Target(target.level(),TrueNames.get(name,"targetRange",target.range()),
+                    TrueNames.get(name,"cone",target.angle()),TrueNames.get(name,"targets",target.count()));
+            if (target.range() > 0 && (range == null || target.level() > range.level())) range = target;
+            if (target.count() > 0 && (wide == null || target.level() > wide.level())) wide = target;
+        }
+        return new TargetingProfile(range != null || wide != null, range == null ? BASE_CAST_RANGE : range.range(),
+                wide == null ? BASE_ASSIST_ANGLE_DEGREES : wide.angle(), wide == null ? 1 : wide.count(),
+                range == null ? 0 : range.level(), wide == null ? 0 : wide.level());
     }
 
     public static TargetSelection selectTargets(LivingEntity caster, StaffData data, Vec3 view) {
@@ -107,38 +117,22 @@ public final class StaffTargeting {
         return target.position().add(0.0D, target.getBbHeight() * 0.55D, 0.0D);
     }
 
-    private static int highestLevel(List<ResourceLocation> runes, String prefix) {
-        int highest = 0;
-        for (ResourceLocation rune : runes) {
-            String path = rune.getPath();
-            if (!path.startsWith(prefix)) {
-                continue;
-            }
-            try {
-                int level = Integer.parseInt(path.substring(prefix.length()));
-                highest = Math.max(highest, Math.min(MAX_RUNE_LEVEL, level));
-            } catch (NumberFormatException ignored) {
-                // Unknown variants do not silently enable target acquisition.
-            }
-        }
-        return highest;
-    }
-
     public record TargetingProfile(boolean enabled, double castRange, double angleDegrees, int maxTargets,
                                    int farsightLevel, int widePerceptionLevel) {
     }
+
+    public record Aim(java.util.UUID target, Vec3 direction) {}
 
     public record TargetSelection(TargetingProfile profile, List<LivingEntity> targets) {
         public TargetSelection {
             targets = List.copyOf(targets);
         }
 
-        public List<Vec3> directions(LivingEntity caster) {
+        public List<Aim> aims(LivingEntity caster) {
             Vec3 origin = caster.getEyePosition(1.0F);
             return targets.stream()
-                    .map(target -> targetPoint(target).subtract(origin))
-                    .filter(direction -> direction.lengthSqr() >= 1.0E-6D)
-                    .map(Vec3::normalize)
+                    .map(target -> new Aim(target.getUUID(), targetPoint(target).subtract(origin).normalize()))
+                    .filter(aim -> aim.direction().lengthSqr() >= 1.0E-6D)
                     .toList();
         }
     }

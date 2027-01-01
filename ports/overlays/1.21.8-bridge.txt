@@ -1,0 +1,8 @@
+    @Override public void render(Frame frame,PoseStack stack,net.minecraft.client.renderer.MultiBufferSource buffers,int light) {
+        var view=entityRenderDispatcher.cameraOrientation();
+        draw(frame,stack,buffers.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(getTextureLocation(frame))),view,false);
+        var extra=trail(frame);
+        if(extra!=null)draw(frame,stack,buffers.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(extra)),view,true);
+        super.render(frame,stack,buffers,light);
+    }
+}

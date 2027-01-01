@@ -1,0 +1,23 @@
+{
+  "parent": "programmable_staff:sun/sun",
+  "display": {
+    "icon": {
+      "id": "minecraft:beacon"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.sun.zenith.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.sun.zenith.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

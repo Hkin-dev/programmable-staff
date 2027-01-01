@@ -1,0 +1,23 @@
+{
+  "parent": "programmable_staff:staff/repair",
+  "display": {
+    "icon": {
+      "id": "minecraft:enchanted_book"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.staff.bound.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.staff.bound.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

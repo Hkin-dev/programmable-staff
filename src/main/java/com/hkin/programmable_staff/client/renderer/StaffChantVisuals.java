@@ -5,6 +5,7 @@ import com.hkin.programmable_staff.component.ModDataComponents;
 import com.hkin.programmable_staff.component.StaffData;
 import com.hkin.programmable_staff.item.StaffItem;
 import com.hkin.programmable_staff.spell.StaffTargeting;
+import com.hkin.programmable_staff.spell.TimeStop;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -59,14 +60,20 @@ public final class StaffChantVisuals {
         poseStack.pushPose();
         poseStack.translate(-camera.x, -camera.y, -camera.z);
 
-        float progress = context.progress();
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float progress = context.progress(partial);
         float alpha = 0.58F + progress * 0.42F;
         MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
         VertexConsumer lines = buffers.getBuffer(RenderType.lines());
 
         for (int index = 0; index < context.targets().size(); index++) {
             LivingEntity target = context.targets().get(index);
-            AABB bounds = target.getBoundingBox().inflate(index == 0 ? 0.07D : 0.045D);
+            if (!target.isAlive()) continue;
+            double t = TimeStop.frozen(target) ? 1 : partial;
+            AABB bounds = target.getBoundingBox().move(
+                    (target.xOld - target.getX()) * (1 - t),
+                    (target.yOld - target.getY()) * (1 - t),
+                    (target.zOld - target.getZ()) * (1 - t)).inflate(index == 0 ? 0.07D : 0.045D);
             if (index == 0) {
                 LevelRenderer.renderLineBox(poseStack, lines, bounds, 0.33F, 0.95F, 1.0F, alpha);
             } else {
@@ -98,17 +105,18 @@ public final class StaffChantVisuals {
         GuiGraphics graphics = event.getGuiGraphics();
         int left = (graphics.guiWidth() - BAR_WIDTH) / 2;
         int top = graphics.guiHeight() / 2 + 18;
-        int filled = Math.round((BAR_WIDTH - 2) * context.progress());
-        int fillColor = context.progress() >= 1.0F ? 0xFF55F2FF : 0xFFB34DFF;
+        float progress = context.progress(event.getPartialTick().getGameTimeDeltaPartialTick(true));
+        int filled = context.ready() ? BAR_WIDTH - 2 : Math.min(BAR_WIDTH - 3, (int) ((BAR_WIDTH - 2) * progress));
+        int fillColor = context.ready() ? 0xFF55F2FF : 0xFFB34DFF;
 
         graphics.fill(left, top, left + BAR_WIDTH, top + BAR_HEIGHT, 0xB0000000);
         graphics.fill(left + 1, top + 1, left + 1 + filled, top + BAR_HEIGHT - 1, fillColor);
-        Component label = Component.translatable(context.progress() >= 1.0F
-                ? "hud.programmable_staff.chant.ready"
+        Component label = Component.translatable(context.ready()
+                && !StaffItem.isAutomatic(context.stack()) ? "hud.programmable_staff.chant.ready"
                 : "hud.programmable_staff.chant.progress");
         graphics.drawCenteredString(minecraft.font, label,
                 graphics.guiWidth() / 2, top + BAR_HEIGHT + 3,
-                context.progress() >= 1.0F ? 0xFFB8FBFF : 0xFFE4B8FF);
+                context.ready() ? 0xFFB8FBFF : 0xFFE4B8FF);
     }
 
     @SubscribeEvent
@@ -143,7 +151,7 @@ public final class StaffChantVisuals {
         if (context == null || !ItemStack.isSameItemSameComponents(context.stack(), renderedStack)) {
             return 0.0F;
         }
-        return context.progress();
+        return context.progress(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true));
     }
 
     private static ChantContext resolveContext(Minecraft minecraft) {
@@ -156,16 +164,17 @@ public final class StaffChantVisuals {
 
         ItemStack stack = minecraft.player.getUseItem();
         int requiredTicks = staff.chantDurationTicks(stack);
-        float progress = Mth.clamp((float) minecraft.player.getTicksUsingItem() / requiredTicks, 0.0F, 1.0F);
+        int elapsed = staff.activeChantTicks(minecraft.player, stack, minecraft.player.getTicksUsingItem());
+        if (elapsed == 0 && StaffItem.isAutomatic(stack)) return null;
         StaffData data = stack.getOrDefault(ModDataComponents.STAFF_DATA.get(), StaffData.EMPTY);
-        StaffTargeting.TargetingProfile profile = StaffTargeting.resolveProfile(data);
+        StaffTargeting.TargetingProfile profile = StaffTargeting.resolveProfile(data.runes(),stack);
         if (!profile.enabled()) {
-            return new ChantContext(stack, progress, profile, List.of(), null);
+            return new ChantContext(stack, elapsed, requiredTicks, profile, List.of(), null);
         }
         List<LivingEntity> targets = StaffTargeting.findAssistedTargets(
                 minecraft.player, profile, minecraft.player.getViewVector(1.0F));
         BlockHitResult blockHit = targets.isEmpty() ? StaffTargeting.findBlockTarget(minecraft.player, profile) : null;
-        return new ChantContext(stack, progress, profile, targets, blockHit);
+        return new ChantContext(stack, elapsed, requiredTicks, profile, targets, blockHit);
     }
 
     private static float targetZoom(ChantContext context) {
@@ -176,10 +185,15 @@ public final class StaffChantVisuals {
         float fullStrength = farsightLevel > 0
                 ? 0.18F + farsightLevel * 0.045F
                 : 0.16F;
-        return fullStrength * context.progress();
+        return fullStrength * context.progress(0);
     }
 
-    private record ChantContext(ItemStack stack, float progress, StaffTargeting.TargetingProfile profile,
+    private record ChantContext(ItemStack stack, int elapsed, int required, StaffTargeting.TargetingProfile profile,
                                 List<LivingEntity> targets, BlockHitResult blockHit) {
+        boolean ready() { return elapsed >= required; }
+
+        float progress(float partial) {
+            return Math.clamp((elapsed + partial) / required, 0, 1);
+        }
     }
 }

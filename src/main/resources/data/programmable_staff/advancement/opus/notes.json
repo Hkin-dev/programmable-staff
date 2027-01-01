@@ -1,0 +1,100 @@
+{
+  "parent": "programmable_staff:opus/chaos",
+  "display": {
+    "icon": {
+      "id": "minecraft:written_book"
+    },
+    "title": {
+      "translate": "advancements.programmable_staff.opus.notes.title"
+    },
+    "description": {
+      "translate": "advancements.programmable_staff.opus.notes.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "note_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:written_book",
+            "predicates": {
+              "minecraft:written_book_content": {
+                "author": "佚名",
+                "title": "残页：裂隙之下"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "note_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:written_book",
+            "predicates": {
+              "minecraft:written_book_content": {
+                "author": "佚名",
+                "title": "残页：盈月"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "note_3": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:written_book",
+            "predicates": {
+              "minecraft:written_book_content": {
+                "author": "佚名",
+                "title": "残页：八与一"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "note_4": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:written_book",
+            "predicates": {
+              "minecraft:written_book_content": {
+                "author": "佚名",
+                "title": "残页：原点"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "note_5": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:written_book",
+            "predicates": {
+              "minecraft:written_book_content": {
+                "author": "佚名",
+                "title": "残页：真名"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

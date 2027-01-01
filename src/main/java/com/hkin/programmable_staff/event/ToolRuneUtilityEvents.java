@@ -57,6 +57,7 @@ public final class ToolRuneUtilityEvents {
                     InteractionHand.MAIN_HAND,
                     referenceStack,
                     hit);
+            boolean farmland = level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.FARMLAND);
             InteractionResult result = referenceStack.useOn(context);
             if (result == InteractionResult.PASS) {
                 continue;
@@ -64,6 +65,11 @@ public final class ToolRuneUtilityEvents {
 
             event.setCanceled(true);
             if (result.consumesAction()) {
+                if (!level.isClientSide() && !farmland && rune.toolKind()==ToolRuneItem.ToolKind.HOE
+                        && level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.FARMLAND)) {
+                    StaffProgress.give(player,"farm");
+                    StaffProgress.tool(player,staffStack,8);
+                }
                 NeoForge.EVENT_BUS.post(new UtilityUseEvent(player, pos, face, rune));
                 if (!level.isClientSide() && result.indicateItemUse()) {
                     staffStack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);

@@ -32,7 +32,6 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
 import org.joml.Vector3f;
 
 import java.util.List;
@@ -41,16 +40,14 @@ import java.util.UUID;
 
 @EventBusSubscriber(modid = ProgrammableStaff.MODID)
 public final class FlowerRot extends MobEffect {
-    public static final DeferredRegister<MobEffect> EFFECTS =
-            DeferredRegister.create(Registries.MOB_EFFECT, ProgrammableStaff.MODID);
-    public static final DeferredHolder<MobEffect, FlowerRot> ROT = EFFECTS.register("flower_rot", FlowerRot::new);
+    public static final DeferredHolder<MobEffect, FlowerRot> ROT = ModEffects.FLOWER_ROT;
     private static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE,
             ResourceLocation.fromNamespaceAndPath(ProgrammableStaff.MODID, "flower_rot"));
     private static final String DATA = ProgrammableStaff.MODID + ":flower_rot";
     private static final double CONTACT = 3.0;
     private static final DustParticleOptions CRIMSON = new DustParticleOptions(new Vector3f(.89f, .015f, .055f), 1.25f);
 
-    private FlowerRot() {
+    FlowerRot() {
         super(MobEffectCategory.HARMFUL, 0xb40832);
     }
 
@@ -99,9 +96,14 @@ public final class FlowerRot extends MobEffect {
     }
 
     static void infect(ServerLevel level, LivingEntity victim, UUID owner) {
+        infect(level, victim, owner, false);
+    }
+
+    static void infect(ServerLevel level, LivingEntity victim, UUID owner, boolean exempt) {
+        if (exempt && owner.equals(victim.getUUID())) return;
         if (TimeStop.frozen(victim) || !susceptible(victim) || protectedPlayer(level, victim, owner)) return;
         if (victim.addEffect(new MobEffectInstance(ROT, MobEffectInstance.INFINITE_DURATION, 0, false, true, true))) {
-            startClock(victim, owner, level.getGameTime());
+            startClock(victim, owner, level.getGameTime()).putBoolean("exempt", exempt);
             level.sendParticles(CRIMSON, victim.getX(), victim.getY(.6), victim.getZ(), 7, .25, .35, .25, .02);
         }
     }
@@ -126,7 +128,7 @@ public final class FlowerRot extends MobEffect {
             data.putLong("nextSpread", now + 20);
             for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class,
                     carrier.getBoundingBox().inflate(CONTACT), FlowerRot::susceptible)) {
-                if (carrier.distanceToSqr(other) <= CONTACT * CONTACT) infect(level, other, owner);
+                if (carrier.distanceToSqr(other) <= CONTACT * CONTACT) infect(level, other, owner, data.getBoolean("exempt"));
             }
         }
         if (now >= data.getLong("nextHurt")) {
